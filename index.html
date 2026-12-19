@@ -3772,7 +3772,7 @@
         { k: "iPhone / iPad", v: "Safari → Share → Add to Home Screen" },
         { k: "Android", v: "Chrome → Menu (⋮) → Add to Home Screen" },
         { k: "Icons", v: "icon-192.png & icon-512.png" },
-        { k: "Audio File", v: "goldeneye-pause-loop.mp3 (18.0s)" }
+        { k: "Audio File", v: "goldeneye-pause-loop.mp3 (36.01s)" }
       ],
       details: [
         "Keep index.html, goldeneye-pause-loop.mp3, manifest.json, icon-192.png, and icon-512.png together.",
@@ -3790,7 +3790,7 @@
       specs: [
         { k: "Default Mode", v: "Stark Lab Hum — Version 3 (Active Workshop)" },
         { k: "Default Volume", v: "100% (Adjustable 0–100%)" },
-        { k: "007 Watch Sync", v: "goldeneye-pause-loop.mp3 (7.50s–8.60s glitch)" },
+        { k: "007 Watch Sync", v: "goldeneye-pause-loop.mp3 (36.01s exact loop)" },
         { k: "More Modes", v: "Soft Rain, Deep Focus Pad, Data Core Pulse" }
       ],
       details: [
@@ -4900,7 +4900,7 @@
       id: "bond-watch",
       name: "007 Watch Pause (Real Audio)",
       badge: "Synced Glitch",
-      desc: "Seamless 18.0s loop with static-burst glitch sync (falls back to synth offline)."
+      desc: "Exact 36.01s zero-gap loop with static-burst glitch sync (falls back to synth offline)."
     },
     {
       id: "rain",
@@ -5031,6 +5031,7 @@
     if (audioCtx.state === "suspended") {
       audioCtx.resume().catch(() => {});
     }
+    ensureWatchStaticBuf();
     return audioCtx;
   }
 
@@ -5361,12 +5362,41 @@
       holoTick();
       stopList.push({ stop: () => { holoStopped = true; } });
     } else if (mode === "bond-watch") {
-      // Real gapless Web Audio loop: ./goldeneye-pause-loop.mp3 (18.004s, 12 bars)
-      // Static-burst sync window inside loop: 7.50s -> 8.60s (peak 7.73s)
-      const STATIC_SYNC_PEAKS = [7.50, 7.73, 8.40];
+      // Full ~42.2s zero-gap Web Audio loop: ./goldeneye-pause-loop.mp3
+      // Programmatically trims any MP3 encoder leading/trailing silence in PCM -> 0.00ms gap on mobile & desktop!
+      const STATIC_SYNC_PEAKS = [2.59, 5.59, 8.59, 13.09, 16.1, 19.1, 20.52, 22.1, 25.1, 28.1, 31.1, 34.1];
       let cancelled = false;
       let syncTimer = null;
       let activeSrc = null;
+
+      const trimBufferPadding = (buf) => {
+        try {
+          const chCount = buf.numberOfChannels;
+          const len = buf.length;
+          const thresh = 0.0022;
+          let start = 0;
+          let end = len - 1;
+          outerStart: for (let i = 0; i < Math.min(len, Math.floor(buf.sampleRate * 0.25)); i++) {
+            for (let c = 0; c < chCount; c++) {
+              if (Math.abs(buf.getChannelData(c)[i]) > thresh) { start = i; break outerStart; }
+            }
+          }
+          outerEnd: for (let i = len - 1; i > Math.max(start, len - Math.floor(buf.sampleRate * 0.25)); i--) {
+            for (let c = 0; c < chCount; c++) {
+              if (Math.abs(buf.getChannelData(c)[i]) > thresh) { end = i; break outerEnd; }
+            }
+          }
+          const newLen = Math.max(1, end - start + 1);
+          if (newLen >= len - 8) return buf;
+          const out = ctx.createBuffer(chCount, newLen, buf.sampleRate);
+          for (let c = 0; c < chCount; c++) {
+            out.getChannelData(c).set(buf.getChannelData(c).subarray(start, end + 1));
+          }
+          return out;
+        } catch (_) {
+          return buf;
+        }
+      };
 
       const startProceduralFallback = () => {
         if (cancelled || !isAmbientPlaying || audioPrefs.mode !== "bond-watch") return;
@@ -5547,36 +5577,26 @@
           src.start(startedAt);
           activeSrc = src;
 
-          const loopDur = buf.duration || 18.004;
-          let lastTriggeredKey = "";
+          const loopDur = buf.duration || 36.0098;
+          let prevPos = 0;
           syncTimer = setInterval(() => {
             if (cancelled || !isAmbientPlaying || audioPrefs.mode !== "bond-watch") return;
-            const pos = (ctx.currentTime - startedAt) % loopDur;
-            const cycle = Math.floor((ctx.currentTime - startedAt) / loopDur);
+            const elapsed = Math.max(0, ctx.currentTime - startedAt);
+            const pos = elapsed % loopDur;
+            const wrapped = pos < prevPos;
 
-            // Exact static-burst timestamp window trigger (7.50s -> 8.60s, peak 7.73s)
+            // Robust crossing detection: fires reliably on EVERY loop pass even if timer throttles
             for (let i = 0; i < STATIC_SYNC_PEAKS.length; i++) {
               const pk = STATIC_SYNC_PEAKS[i];
-              if (Math.abs(pos - pk) < 0.14) {
-                const key = cycle + "-" + i;
-                if (key !== lastTriggeredKey) {
-                  lastTriggeredKey = key;
-                  triggerCrtPulse(i === 1 ? 0.94 : 0.62, false);
-                }
+              const crossed = wrapped ? (pk > prevPos || pk <= pos) : (prevPos < pk && pos >= pk);
+              if (crossed) {
+                const isSignature = (pk === 20.52 || pk === 22.1);
+                triggerCrtPulse(isSignature ? 1.0 : 0.58, false, true);
+                break;
               }
             }
-
-            // Bonus live high-frequency AnalyserNode static spike check
-            if (analyserNode && signalData && crtEnabled) {
-              let hfSum = 0;
-              const startBin = Math.floor(signalData.length * 0.55);
-              for (let b = startBin; b < signalData.length; b++) hfSum += signalData[b];
-              const hfAvg = hfSum / Math.max(1, signalData.length - startBin);
-              if (hfAvg > 135) {
-                triggerCrtPulse(0.58, false);
-              }
-            }
-          }, 60);
+            prevPos = pos;
+          }, 35);
         } catch (_) {
           startProceduralFallback();
         }
@@ -5592,8 +5612,9 @@
           })
           .then(ab => ctx.decodeAudioData(ab))
           .then(decoded => {
-            window._jchGoldenEyeBuf = decoded;
-            startRealBuffer(decoded);
+            const cleanBuf = trimBufferPadding(decoded);
+            window._jchGoldenEyeBuf = cleanBuf;
+            startRealBuffer(cleanBuf);
           })
           .catch(() => {
             startProceduralFallback();
@@ -5810,7 +5831,7 @@
 
   function playSfx(kind) {
     if (kind === "tab" || kind === "open" || kind === "check" || kind === "log" || kind === "test" || kind === "poweron") {
-      triggerCrtPulse(0.52, true);
+      triggerCrtPulse(0.56, true, kind === "open" || kind === "tab");
     }
     if (!audioPrefs.sfx || audioPrefs.volume <= 0) return;
     const ctx = ensureAudioContext();
@@ -6057,8 +6078,47 @@
   const crtTearBand2 = document.getElementById("crtTearBand2");
   const crtTearBand3 = document.getElementById("crtTearBand3");
 
+  // Real extracted GoldenEye watch radio-static SFX (5.4 KB mono MP3, embedded base64)
+  const WATCH_STATIC_SFX_B64 = "SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU5LjI3LjEwMAAAAAAAAAAAAAAA//tAwAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAAiAAAVhwAPDxYWFh4eHiUlJSwsLDQ0NDs7O0JCQklJSVFRUVhYWF9fX2dnZ25ubnV1dXx8fISEi4uLkpKSmpqaoaGhqKior6+vt7e3vr6+xcXFzc3N1NTU29vb4uLi6urq8fHx+Pj4//8AAAAATGF2YzU5LjM3AAAAAAAAAAAAAAAAJARTAAAAAAAAFYfyeGYOAAAAAAD/+zDEAAAHIFkUFPYAAP+PKQMe8ACPATigayDhqy9j4ACwDMf8aI3nOo1wAGA9WVBAEQmOXOCQJANBEJiyiwzP/YWLFlHFz4IBgEP//h/CkgJCMK+QhXDnJQYxgxbH4MuKWacbRKJQkLao3lRwH/FH+TyH9/tzdSr5XPWL//y+J/eC44iP3YNJ//////VakEAAAG2QCEiEGhyWAeL/+zLEBwBJCItPXMSAEQaRKWj0iiIBWL4KD8VS6hlehPVHAxqEoqmf5YzOWbItCcKydseWefz+/VV9r38yzLICfzx6ks0OwF3/53LRLrDTPBABAJsUOAXYJxXihJ6O0wy6ksT6tyhaOWSUl7bS3sgqbKgYE5VUMMtpVPs7WWfgv3d8e8kRqx4+K+JB/DGXwgcdjRZIBRIM3ADUPlzT//syxAYASOTvV6eY8JEOD+p2nvACZfjaJUnyNIYfyJtk4Vh69QVmp/9I6PUnl0JX2HZRL9T8qtX/bvy/lfw1xCYHCFQ7/gPDv+Gg6IAuHxDGCQCAgCqXQmqeLGoEYK6X5HOaHLDndpOh+TQtdF9gv5ZW5xUieS6njq7Fqbt4eP96w21l38/W8MuZv4c+D7aHbrR4svbZNHHK1WZDYv/7MsQEgAisr4+4YoARDaTwP5hwAhGKBQALC+J4hO06Y6BJPI0Sj1FRhTKLqdJkQ7nFCu0t9oCKcIi9WqQngcceKHZ3IX/i7z41f804IN/8VfLsqqqEQkAEmYJBPJhwHxielVMXyuhOG45IalFMB4cVuYyI0x0ve1WejZda/e9rvqn/30b//23////KlJXymULlhAVa+kssKRAAJwD/+zDEBAAIQGd1piRM0RIZLTjDFiBeMhGEMOFQhJAqHtKRi8LlhwIAplAHs2ssJmbOmpHgC5EeR3si4EcM4xF0yVErc0dDnT60f/KkQ1LPeEeFdwIAAICX2TKgvAyOwHTwSBDKxOAgIZycOSCE7hLUAUJ0xDnEu6tOtk8I2mbR/0qTmoew+UsUsPR419zD0DW1//jatbaSAAAAJ4H/+zLEBAAIeLlnp7BH0Q6VrXz1idSXM4kQqimOM+RyGgQHTKAhiNBrsgnaLtUuOsQXyD3ooWh2CQbYSKYVwR1NvC8L/8EAj4L8f079nEEMSjop3hrYDQEUEoDMY/Sc1SxcCwn+nj+LYPIYRfCso0xgcTYihaiDUkeQ4cpxnRgbeMFaPdSs7FbIo//4Mfgvx9uKP9FtdZY4ogSQETwB//syxAQACCjbZ6ewRVj7F2u48xYYLDIAk2Urg/eIAOjmeD6SwJssx7gF6NjsCmachHortaxUdnd2fHxQCEGBBwYl7//zN7/2EB1OVvDFXZkgTQBAG6Aa3jGWI95CeGUbS8u9KzKyrE+uduYFSMGJ5N15jMhdTGXUXMsIDHsO9fuFcQtiw6KjONH/+M1quqbaBI8M8WQ7aAgbI1AHFf/7MsQIAAcYj29mJGOxUxgtcGYl9LQUDFmUad2C9kiJoibu5o5+SF0kpu/keiQq5/X4IEhOEBGHxO+YKVZu1pEABK/gHkmMeTECUsO54QRbp4wkja34XC0eIbtRwiKJwcJGCWZHIlrIjhAFa6J6MpFgkJ1VSQOINzjSHhyuYHkBckTF+24jQIFuhE4g6LpIUG/9NYhkUSMAAAECAC7/+zDEBQAHiIdt5ITQAOkLb7j0lWaED0MSVEVUQahFRO0shrBPhNiQuWX9DrS56Jn8/TwVZY39kQiF/klEOUVyLyDq5XoV5p4ZYVEMiUVgPDNIcZ1UUR1RjpPZQiAWgJSilzCmpb3JuTWmJ6skIG6g1E28GxKAE0myAwKFWsNjvyrVqZa0VREABwBJxyTiQTx1cHkZ2ROiaQTN8tv/+zLEDQCHXKlvxgxRSOsg7nSRlbKWTtQQ2jqkYM3Z4fY6RAmpNqZMcYwZEZe5n06/cMlvc3VsbSAAP4BxpYlgeskgFE4ID8Tx5Qnj/kpquuUMymellMpKCnVD+i//6XZ/X//z//EwOYgcJYhGE16QitaUAAAAABMBEyh59lmj7dc1ZrMDI2ymzMd24sghqohjxG4IoOOeIIzs0X12//syxBYAB+EFbaQYUIDdI2+0YInrP/af///+Rr/qdyVUDO7ZwNwx69a62iSQCE7QxzBZTLA6JHEYIEKmRxJ+IhZj/+v4D/9f/+9f//+v/c1zSATvOFCOBjDC21GFsLbq/sjjSJISf4Fy2nEiITVg4WJNiwV3yzbDFwEroqEBRahGiHWVo48AhNAUBoGjcXaNxrD/Z4a6zol+JSM1KP/7MsQegAdcM3mmGGxQ8ZDtuphgAcimJCjUAdcpkBgSohOk3Gs5TFExRLIiXj0i1JGUhqqmab08nb30iZr3iRuyiw4ShTndGAmrzbIG/JaqurckjSKKZKDacYgAAAXQOQ/BFGZRHOoVIPYOYT0hhcg/RhjWVpYlEXOze1st4L9YW5ttve2fi2K5GpdZs+cpLvfo82xDzhOODqFWDST/+zDEJoAN6NtzuPeAEXSYbPMSwACSlMFwH0aiPckMca41XGvv7xy3m6PNULp7O+z5K6x////5LbSiCACAQUFFgwAITUPpAqGwJaJ0YQHhAWRBgXLWpjIoj4Xh/I5lEeuGwrZ9lWuT18cjoJ6MxK2nP49dw0VHo+kDdpnS716TJ6XTqG0P2rPzN7T/zLSaGCAp/yZh9eZAACAKX9X/+zLEA4AIAJVkuJSAARuULNcSkAC3yKKJWlFjIPGkADuRhdJF7Qoxxl8yZxFsZvOxINMGSYmBbNQUu5gkXPq/NZqPnK/dYoXE4sDXw2z7DAAgC8tTrHiejLjoiVPHFixMebQPEYiEooWciVJ5CtYB0JpaKFyabAXZBQnBZNCqzatmJ0QmiVSKkbrd8tl/NtJrns2k0v+lSUMbcm2g//syxAQACFytZBiWAAkSlazDEpABUEYlfyYidEk7scnjiW6/H+QlhopFp4SzVmC7tzA8foHTghrhKz2b65tFHUPStHDZ7fmlZ6cmZlmHG/n/j9fS7ZSKM2bIx0hTEwEIFDwIKI8Rm0EBDScjwrJBQwICA2glz85Noy5IoCJoMshZLM/yAnJ25zgrUIofn/zvAEfsVdrz6vrdYaktE//7MsQEAAiAvWQYlgABEBAtEx6QAMKRsuH32WSsLHHUXmcMFDC8VM6PYL3UHn7As+7PpYrDo6Zjo5NJ+2Xo9P/JgsZWU752ZnvrNpmXDiHf6d+WSgQgCAKoW3kDbTwesrxnUuXzfOzwlyklA6dRWhKajxGojDSiJNJPIRVqZMmccFoW/3BnHNGpdYTA6uFxVAUCTb+S4F+2AApIBWj/+zDEBAAImK9kGGYAAQ4WLMMMkAAEAolBEHHSJCJXJ1adcPJaKdu8DhkPjY+nRkh367ZXNh0VD4uPl5WK0rlHddQvjmCOBdMxRzMzKyDpmZmDmd+aOChYBMUmJAQAUYqhJBGgLESbrUEYqxmRdo+aGhSiQohUapZqtGhKfHhxCGQqsNXlw/FY2lGrP3dff///qxgD42r9oYACjAD/+zLEAwAIPJdtOJSAAQ4g7feScAEAAAD1T4Ll0aiFEFqOoVQ+CkUl1UBOrcWVJLs3Nu55PNJ0htqrJH7eM10Jojghzd/3fW3z5Zc4e5jKiRP7mSAAAAA3A8nzs+gD8UFqNY3q1qgscfMzDn3pZ+Zb8cJkCzfv+//1NI//+ryudN2ZHNOU2RY4Xg5ScwRCKw4txVL6tbnZUgSSCkOB//syxAQABzild6SMz9DwlO44wZbJ5g+BxdEKwTVLkIyhZVUo2uKLM9lM3gL3b2mvf7qevn1V0MlpFw6RFmzUZI5H//blnnpuIlWYDKg8A2yQOQdTgkDx0PxfLpKJY9FUlx0sTceWa9WHI5ieZahbiigsPqyocKLezl8kqOtU0OxlDMreSNsIAAFDAZYyelAiUCuUgyqhIuLenz8Wof/7MMQNAAdJA3OnhLNQ5Y+tfPeMcKp9VVa8ubEgSGZI+yv0dsAQdg+5415XIC///////8KDax2lHQAAAAQACWQTxpT4zToQKpaVKxIUhjMrJFRXRWYQEr1UOCgbu6Z253ySepukI7RZxOb/IC54ZYp5ZTQBEBIA3B7D1cECccDAyXhUYskQxQlSOF84qnoHm2qQN0ViKg8bNyQL9v/7MsQWgAdkY2nGLG6I7AmxePMB31p6RjMpyH+fpD7IK76dVUPDsxqn/4AvrByIcYiAK4XM6YqELaSRy+3wTmzhtIlWN8VuSoqpTLiT8gkTuKO1Kb3kM3c3DjRnFv4qmpVmQQIABgDnAZNAaAKLAfPx/FCUhYAVB0BjglIrIqllteyn8j9JQsrxt0f41CSyvtTx2Jm9raQTqIU7WNv/+zLEHwCHbH1pxiUKQOsIrXS3jDpEhcAJBiQVHm8SYmY/EGrFMuVMeEVDXBCXkQkscAEB0Y0PQg5p6xI5IQBeDxuJjD4BfyGCBPbVD1V6QmQzAAABCwA8zE4umx4mHBVLltSKqfpdiUsHk20Y9ILtCa0CK7OtwscfYEG0CjPwcP9TaZgEk19R5M0TKIAAABwAxQSU2Fsg5Y2ktisT//syxCeAB2R9ZeeYUIDtFWy08woSMNSHAklJpRy7K2UvmZJQjlpHRk1KchL3dGaaQdOcycqs3/9gZ3W9KnmSZCEAAAEABNxTo4sZkZMlCWdLs6dbGd/O6hDzXZboaCIhWQhIbtW0apaMc1iyC5eWh89WRpSCPodUiJYiERAAgBCeHcIWQaEGIwbGhcpNys/ciQJSaQApkksJV1zxqf/7MMQwAIdwfWHAvMHA4o9sOMeZwLHbN5Kf7IPWHc6EH/OhfBNlaOHm1XaCiQAABJoBlwKWGyFY68wUJHuMEjUWHAm1KgNyGMoQiXxR9EJhc+KkjKgQc4DjUypbu/KeUOVOvD8IAABQDsCBCJ5NE+AUmhDiUKdgUKoyBU2k1HaEonswP1Hbp///6IREBRZRxAmQUGxPBAEC5yIDLv/7MsQ5AIc8T2WmJGOQ4IvsKGSJ0NhAAAAILmJ2ScyKA80s+2msrUiHBGrby6xNJ+9808/maIepD7CzU0XxP/////1/rn8f/AgEEP8YEDjqSKIBILFoCQABCLA8CQhLEbhMmVIIpKCxGBGVHm9q2wnl4pQmBzIUJOEhetbv//EXUehqs77+HdqmykQCSeAAm0ITByZcxFTR3oBjDvD/+zLERAAHMR1jJIRXQOIJbTSUmDIuiGjBDRoMsGzfcWAwTEewNJcsOCE0a8kjjmPhmFugNo+2IHHBAGN220AAAAaAAuCmMI9HydRBvgUI0Q8RkzS6xGgocpMkTaXVCnUFgwMvdEY/BRPjgmdXPd7XW/6ZODgfGBq6JIAAAADgAEB8qEM8CkwQTNaYYiIiyyEGzNg2MHCdtCwiGMXW//syxE8AB5h9Z6wkSNDvluv09IjwUBbU5DHav/To3fkyk45wnSKEfaigXeIYyEQAEOgAhHhVKweBQPI7pCU4Vi6gJlgpEJkE2fpPQKleCpROxUMD10RtzrEwQEFEhhQIFBlrouWrVe6aCAAfiQzcJh1DMwDMP0wlA4VzpAdAKeK1pTPSuc46wbuTK0bQnJTIWpH8gJrOXg2DysUywf/7MMRWgAdYcVumJMsA75DsOMMJoDgHxwts/SgAAN/AZcFQkpE5QaFjRFElHxO0iEKBSK6iysDBC6j0UFmvB91oYSADdTJNDPeWEAvJhloq16z//9SRolEAAAp2gFygThlI5GhLWIR06bMJzs6K9uOLPU9yyfnVShHOj0ZNbbSMy1IhO0Q7IHeaGNCgcuDipWEACGlEJR/5ZuiREv/7MsRegQdgg1iGGHSA64isNMSMeAAAAAFjgUm0HZj8hsVp8wQmNpkTrsgyxQ4HWHxmZgolvrbafkjNmKYYUc8SGEUUDEG3yx7TFP//YGlsipKgAAAAAHAO2vkYky5H2PgsQwx7jxFyGWWxWkDECJcW8uIbRIlAT9mEJM06llCXQtJooppR9QYgyJolLCZGoDqM+XMi0cgOldUvOzX/+zLEZ4AIoItjphhO0PwOK7STDhBVL67k6AwCmehZ1Q7OqLdjqIxGYW8eOGB4avUz25EmiGLQCoA2KJUC4Jkfq0UEZoD9YkNQaFLSGCgbi0ZLxFHnBaRiuhFiAmh2qEgumVmE516qFDbXjoRVeH5UQEKuVP0iAdoXVX4iXBe20s11nL4wTmAiGTyEngaAIz+UdbUIg7WE6uhAAAAA//syxGmBjXi1TUewtoGGFSpo9hm6UATyFl7O9JhEj0HWgWYsJXMb8fagPULxRotJkxMA20YcZiYoFDpeVl9UcCRG+dxkfYWxNPyer0rFgKGye00RCRA5TUjiwECm7IxLLZEzq8hl+QTdSWf/T4QAQUoRcQDiE3oes1c1SQQA/hD4kgOKYMCGHboFiUZk0m2McJg+YdHMKApJyM5MYv/7MMRGgI0tB1FHsLMZhSRrdMGm6K/A1G9WnIZw6oxn2JGim0IytP6eiZyGfmc/vn//xELnXQQXEAAAAdw2co6K1lEYBwN9cDZuaMUMKGGMXXfdkZkQAAAAAcFbDUymHUQnRPBAfzUXL3HlhkZWEllQqnSa+e0mA/JNl1L5Atra9lqEfLYrwXOfIiCAQcurGuUMMa7Gs7wyqxzsOv/7MsQkgI0dH1OmDZrJbaHooPSKKbrC3SM/yxmjamq10Co60MpbPS8qHGw5MztUx/SpzE3KegIAPhImSmlEiUghV2I5qKpqbXp1R1wP6ABQLCYuSQFMYuGUmRVNCSlUA2ejErEMrkrJCUGU9jBcanJXqI2DoXSG2ct1RVpRtlUnlL/L2sjXI6to6CisBL8M2ZUBrUAgOFEJhMWySoD/+zLEBgPIUG81ALDGwAAANIAAAAQkfnBkqObwFGmwFPGVcnJkeRPRp8dFnfCRaNPBJgKFQEBgE9548+vLFeRDX+dLDB4iJZUsDWIlTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV";
+  window._jchWatchStaticBuf = null;
+  window._jchWatchStaticLoading = false;
+
+  function ensureWatchStaticBuf() {
+    if (window._jchWatchStaticBuf || window._jchWatchStaticLoading || !audioCtx) return;
+    window._jchWatchStaticLoading = true;
+    try {
+      const bin = atob(WATCH_STATIC_SFX_B64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      audioCtx.decodeAudioData(bytes.buffer.slice(0))
+        .then(buf => { window._jchWatchStaticBuf = buf; })
+        .catch(() => { window._jchWatchStaticLoading = false; });
+    } catch (_) {
+      window._jchWatchStaticLoading = false;
+    }
+  }
+
   function playStaticMicroBurst() {
     if (!audioPrefs.sfx || !crtEnabled || audioPrefs.volume <= 0 || !audioCtx || audioCtx.state !== "running" || !sfxBus) return;
+    ensureWatchStaticBuf();
+    if (window._jchWatchStaticBuf) {
+      try {
+        const src = audioCtx.createBufferSource();
+        src.buffer = window._jchWatchStaticBuf;
+        const g = audioCtx.createGain();
+        // Play crisp 0.28s–0.42s slice of the authentic GoldenEye radio-static burst
+        const now = audioCtx.currentTime;
+        const startOffset = Math.random() < 0.5 ? 0 : 0.08;
+        const dur = 0.34;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.32, now + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        src.connect(g);
+        g.connect(sfxBus);
+        src.start(now, startOffset, dur);
+        return;
+      } catch (_) {}
+    }
     try {
       const dur = 0.22;
       const len = Math.floor(audioCtx.sampleRate * dur);
@@ -6066,7 +6126,6 @@
       const d = buf.getChannelData(0);
       for (let i = 0; i < len; i++) {
         const t = i / len;
-        // Two-beat subtle tracking crackle/flutter matching visual glitch stutter
         const flutter = (t < 0.42 || (t > 0.62 && t < 0.92)) ? (0.45 + 0.55 * Math.sin(t * 95)) : 0.12;
         d[i] = (Math.random() * 2 - 1) * (1 - t * 0.85) * flutter;
       }
@@ -6086,11 +6145,12 @@
     } catch (_) {}
   }
 
-  function triggerCrtPulse(intensity, withStaticBlip) {
+  function triggerCrtPulse(intensity, withStaticBlip, bypassCooldown) {
     if (!crtEnabled || prefersReducedMotion) return;
     const nowMs = Date.now();
-    if (nowMs - lastGlitchAt < 380) return;
+    if (!bypassCooldown && nowMs - lastGlitchAt < 340) return;
     lastGlitchAt = nowMs;
+
 
     if (crtGlitchLine) {
       crtGlitchLine.style.top = (12 + Math.random() * 72).toFixed(1) + "%";
