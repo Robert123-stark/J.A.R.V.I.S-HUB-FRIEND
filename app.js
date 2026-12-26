@@ -1,0 +1,7412 @@
+/* J.A.R.V.I.S. Command Hub v0.1.77 BETA — Core Application Module */
+
+// Module: core
+(function () {
+  "use strict";
+
+  const STORAGE_KEY_ITEMS = "jarvis_command_hub_open_items_v1";
+  const STORAGE_KEY_CHECKS = "jarvis_command_hub_usage_checks_v1";
+  const STORAGE_KEY_TAB = "jarvis_command_hub_active_tab_v1";
+  const STORAGE_KEY_AUDIO = "jarvis_command_hub_audio_v1";
+  const STORAGE_KEY_ACTIVITY = "jarvis_command_hub_activity_v1";
+  const STORAGE_KEY_NOW = "jarvis_command_hub_now_status_v1";
+  const STORAGE_KEY_CRT = "jarvis_command_hub_crt_v1";
+  const STORAGE_KEY_CMD_COUNT = "jarvis_command_hub_cmd_counter_v1";
+  const STORAGE_KEY_THEME = "jarvis_command_hub_theme_v1";
+  const STORAGE_KEY_CUSTOM_THEME = "jarvis_command_hub_custom_theme_v1";
+
+  const ICONS = {
+    clock: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>',
+    book: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 7h8M8 11h6" stroke-linecap="round"/></svg>',
+    mail: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    focus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke-linecap="round"/></svg>',
+    car: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 14l2-6h10l2 6M4 14h16v4H4z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="16.5" cy="18" r="1.5"/></svg>',
+    wrench: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.8-2.8z" stroke-linejoin="round"/></svg>',
+    list: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" stroke-linecap="round"/></svg>',
+    game: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="7" width="18" height="10" rx="4"/><path d="M8 10v4M6 12h4M15.5 11h.01M18 13h.01" stroke-linecap="round"/></svg>',
+    film: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"/></svg>',
+    link: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1L11.2 4.7"/><path d="M14 11a5 5 0 0 0-7.1 0L4.1 13.8a5 5 0 0 0 7.1 7.1l1.6-1.6" stroke-linecap="round"/></svg>',
+    cal: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18" stroke-linecap="round"/></svg>',
+    music: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    doc: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6" stroke-linecap="round"/></svg>'
+  };
+
+  const SCHEDULES = window.SCHEDULES;
+
+  const APPS = window.APPS;
+
+  const LINKS = window.LINKS;
+
+  const MEDIA_AND_GUIDES = window.MEDIA_AND_GUIDES;
+
+  const GMAIL_SWEEP = window.GMAIL_SWEEP;
+
+  const STORAGE_KEY_CONTACTS = "jarvis_command_hub_contacts_v1";
+  const STORAGE_KEY_AUDIO_PRESETS = "jarvis_command_hub_audio_presets_v1";
+  const STORAGE_KEY_CALENDAR = "jarvis_command_hub_calendar_v1";
+  const STORAGE_KEY_BRANDING = "jarvis_command_hub_branding_v1";
+  const STORAGE_KEY_CUSTOM_TILES = "jarvis_command_hub_custom_tiles_v1";
+  const STORAGE_KEY_TILE_EDITS = "jarvis_command_hub_tile_edits_v1";
+  const STORAGE_KEY_AUTOMATION = "jarvis_command_hub_automation_v1";
+  const STORAGE_KEY_KPI_EDITS = "jarvis_command_hub_kpi_edits_v1";
+  const STORAGE_KEY_SFX_VOLS = "jarvis_command_hub_sfx_vols_v1";
+  const STORAGE_KEY_GLITCH_CFG = "jarvis_command_hub_glitch_cfg_v1";
+
+  // 6 Safeguarded Gmail Categories (201+ Gmail API snapshot / capped estimate)
+  const SAFEGUARDED_CATEGORIES = window.SAFEGUARDED_CATEGORIES;
+
+  // Separated functional Apps vs Incubator cards
+  const READY_APPS_IDS = []; // v0.1.77: 0 Ready until graduated from App Incubator
+  const INCUBATOR_ITEMS = window.INCUBATOR_ITEMS;
+
+  // Deadlines (Real-Life + Video Games with live ticking countdowns)
+  const REAL_LIFE_DEADLINES = window.REAL_LIFE_DEADLINES;
+
+  const GAME_DEADLINES = window.GAME_DEADLINES;
+
+  // Crisp inline SVG character badges for Transmission Uplinks
+  const SPIDER_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7ceeff" stroke-width="1.6" stroke-linecap="round"><ellipse cx="12" cy="10" rx="2.4" ry="2.2" fill="#00e5ff"/><ellipse cx="12" cy="14.8" rx="3.1" ry="3.8" fill="#00e5ff"/><path d="M9.8 11.2L5.5 8.5L3.8 5.8M14.2 11.2L18.5 8.5L20.2 5.8M9.5 13L4.5 12.2M14.5 13L19.5 12.2M9.8 15.2L5.2 17.6L4.2 20.2M14.2 15.2L18.8 17.6L19.8 20.2"/></svg>';
+  const KUROMI_SVG = '<svg width="26" height="26" viewBox="0 0 28 28" fill="none"><path d="M6.5 14L4 5.5L10.5 9.5C11.6 9.1 12.8 8.9 14 8.9C15.2 8.9 16.4 9.1 17.5 9.5L24 5.5L21.5 14C22.4 15.8 22.1 18.6 20.4 20.5C18.7 22.2 16.5 22.9 14 22.9C11.5 22.9 9.3 22.2 7.6 20.5C5.9 18.6 5.6 15.8 6.5 14Z" fill="#1b1626" stroke="#c084fc" stroke-width="1.2"/><circle cx="4.5" cy="5.5" r="1.8" fill="#a855f7"/><circle cx="23.5" cy="5.5" r="1.8" fill="#a855f7"/><ellipse cx="14" cy="16.5" rx="6.2" ry="4.6" fill="#fffafd"/><circle cx="11.4" cy="16.2" r="1.15" fill="#1e152a"/><circle cx="16.6" cy="16.2" r="1.15" fill="#1e152a"/><ellipse cx="14" cy="17.8" rx="1.1" ry="0.75" fill="#c084fc"/><ellipse cx="14" cy="10.8" rx="2.3" ry="1.8" fill="#c084fc"/><circle cx="13.2" cy="10.6" r="0.45" fill="#1b1626"/><circle cx="14.8" cy="10.6" r="0.45" fill="#1b1626"/></svg>';
+  const KITTY_SVG = '<svg width="26" height="26" viewBox="0 0 28 28" fill="none"><path d="M7.5 12L6.5 5.5L11.5 9.2H16.5L21.5 5.5L20.5 12C22 13.5 22.5 15.8 21.8 18.2C20.8 21.2 17.8 22.5 14 22.5C10.2 22.5 7.2 21.2 6.2 18.2C5.5 15.8 6 13.5 7.5 12Z" fill="#fff7fb" stroke="#f9a8d4" stroke-width="1.3"/><circle cx="11" cy="15.5" r="1.2" fill="#1e1b24"/><circle cx="17" cy="15.5" r="1.2" fill="#1e1b24"/><ellipse cx="14" cy="17.4" rx="1.4" ry="1" fill="#fbbf24"/><path d="M4.5 15.5H8M4.5 17.6H8M20 15.5H23.5M20 17.6H23.5" stroke="#f9a8d4" stroke-width="1" stroke-linecap="round"/><ellipse cx="18.8" cy="8.2" rx="2.6" ry="1.9" fill="#ec4899"/><ellipse cx="22.8" cy="9.2" rx="2.5" ry="1.8" fill="#ec4899"/><circle cx="20.8" cy="8.7" r="1.4" fill="#f472b6"/></svg>';
+
+  const DEFAULT_CONTACTS = window.DEFAULT_CONTACTS;
+
+  let contactsList = loadJSON(STORAGE_KEY_CONTACTS, null);
+  if (!Array.isArray(contactsList) || !contactsList.length) {
+    contactsList = DEFAULT_CONTACTS.map(c => Object.assign({}, c));
+  } else {
+    // Ensure all 6 core defaults exist with updated badge imagery/group ordering while preserving custom contacts & phones
+    DEFAULT_CONTACTS.forEach(def => {
+      const idx = contactsList.findIndex(c => c.id === def.id || (c.name || "").toLowerCase() === def.name.toLowerCase());
+      if (idx === -1) {
+        contactsList.push(Object.assign({}, def));
+      } else {
+        contactsList[idx] = Object.assign({}, def, contactsList[idx], {
+          group: def.group,
+          badgeImg: contactsList[idx].badgeImg || def.badgeImg,
+          ringColor: contactsList[idx].ringColor || def.ringColor,
+          soundKey: contactsList[idx].soundKey || def.soundKey
+        });
+      }
+    });
+  }
+  const _coreOrder = ["ct-dad", "ct-ryan", "ct-alexis", "ct-joey", "ct-sammi", "ct-jose"];
+  contactsList.sort((a, b) => {
+    const ia = _coreOrder.indexOf(a.id), ib = _coreOrder.indexOf(b.id);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return 0;
+  });
+  let uplinksFilter = "all"; // "all" | "Family" | "Friends"
+  let uplinksDrawerOpen = false;
+
+  let activityOwner = "US"; // "ME" | "HIM" | "US"
+  let deadlineTab = "real"; // "real" | "games"
+  let countdownInterval = null;
+
+  // Theme-based audio presets (auto-loaded when switching between stark-v3 & bond-watch)
+  const DEFAULT_AUDIO_PRESETS = {
+    "stark-v3": { staticEnabled: true, staticFreq: 100, staticInterval: 22, humFreq: 100 },
+    "bond-watch": { staticEnabled: true, staticFreq: 100, staticInterval: 18, humFreq: 100 }
+  };
+  let audioPresetsByMode = loadJSON(STORAGE_KEY_AUDIO_PRESETS, null);
+  if (!audioPresetsByMode || typeof audioPresetsByMode !== "object") {
+    audioPresetsByMode = JSON.parse(JSON.stringify(DEFAULT_AUDIO_PRESETS));
+  }
+  let periodicStaticTimer = null;
+
+  // Calendar Integration (All / Games / Real-Life)
+  const DEFAULT_CAL_EVENTS = [
+    { id: "cal-church", title: "Church", date: "2026-12-26", category: "Real-Life", note: "Saved Calendar event (Dec 26, 2026)" },
+    { id: "cal-kalshi", title: "Kalshi tax-form notice due", date: "2026-12-27", category: "Real-Life", note: "Review required tax-form details" },
+    { id: "cal-baptism", title: "Baptism", date: "2027-01-16", category: "Real-Life", note: "Saved Calendar event (Jan 16, 2027)" },
+    { id: "cal-fn-crew", title: "Fortnite Crew Loyalty Resubscribe Window", date: "2026-12-31", category: "Games", note: "11:59 PM ET" },
+    { id: "cal-ow-ww", title: "Overwatch Winter Wanderland / 6v6 Comp Ends", date: "2027-01-04", category: "Games", note: "Event window closes" },
+    { id: "cal-ow-vault", title: "Overwatch Holiday Vault Sale Ends", date: "2027-01-11", category: "Games", note: "Shop window closes" },
+    { id: "cal-ow-drives", title: "Overwatch Season 6 Team Drives", date: "2027-01-14", category: "Games", note: "Jan 14–17, 2027" },
+    { id: "cal-ow-s6", title: "Overwatch Season 6 Expected End", date: "2027-02-09", category: "Games", note: "Estimated, unannounced" },
+    { id: "cal-fn-s1", title: "Fortnite Infinite Season 1 Ends", date: "2027-03-03", category: "Games", note: "ET; exact hour TBA" }
+  ];
+  let calEvents = loadJSON(STORAGE_KEY_CALENDAR, null);
+  if (!Array.isArray(calEvents) || !calEvents.length) calEvents = DEFAULT_CAL_EVENTS.map(e => Object.assign({}, e));
+  let calFilterTab = "All";
+
+  // Manual HUD Branding
+  let hubBranding = loadJSON(STORAGE_KEY_BRANDING, null);
+  if (!hubBranding || typeof hubBranding !== "object") {
+    hubBranding = { assistant: "J.A.R.V.I.S.", user: "M4VRIK" };
+  }
+
+  // Custom & Edited Tiles
+  let customTiles = loadJSON(STORAGE_KEY_CUSTOM_TILES, []);
+  if (!Array.isArray(customTiles)) customTiles = [];
+  let tileEdits = loadJSON(STORAGE_KEY_TILE_EDITS, {});
+  if (!tileEdits || typeof tileEdits !== "object") tileEdits = {};
+
+  // Automation & Schedules local preferences
+  const DEFAULT_AUTOMATION = {
+    keepSync: "Every 30m",
+    tasks: [
+      { id: "sched-briefing", title: "Deliver daily morning briefing", enabled: true, freq: "Daily", interval: 1, window: "Morning window (Tucson)" },
+      { id: "sched-notebook", title: "Send daily notebook check-in", enabled: true, freq: "Daily", interval: 1, window: "Morning window (Tucson)" },
+      { id: "sched-unsub", title: "Generate weekly unsubscribe report", enabled: true, freq: "Weekly", interval: 1, window: "Thursdays, daytime (Tucson)" }
+    ]
+  };
+  let automationPrefs = loadJSON(STORAGE_KEY_AUTOMATION, null);
+  if (!automationPrefs || typeof automationPrefs !== "object" || !Array.isArray(automationPrefs.tasks)) {
+    automationPrefs = JSON.parse(JSON.stringify(DEFAULT_AUTOMATION));
+  }
+
+  function applyBrandingUI() {
+    const aName = (hubBranding.assistant || "J.A.R.V.I.S.").trim();
+    const uName = (hubBranding.user || "M4VRIK").trim();
+    const h1 = document.querySelector(".brand-title");
+    if (h1) h1.textContent = aName + " Command Hub";
+    document.title = aName + " Command Hub";
+    const meta = document.getElementById("deckMetaLabel");
+    if (meta) meta.textContent = uName + " • " + aName + " Deck";
+    const ai = document.getElementById("brandAssistantInput");
+    const ui = document.getElementById("brandUserInput");
+    if (ai) ai.value = aName;
+    if (ui) ui.value = uName;
+  }
+
+  const DEFAULT_OPEN_ITEMS = window.DEFAULT_OPEN_ITEMS;
+
+  // Safe localStorage helpers
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed ?? fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function saveJSON(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (_) {}
+  }
+
+  // State
+  let openItems = loadJSON(STORAGE_KEY_ITEMS, null);
+  if (!Array.isArray(openItems)) {
+    openItems = DEFAULT_OPEN_ITEMS.map(item => Object.assign({}, item));
+  }
+  window._jchGetOpenItems = function () { return openItems; };
+  window._jchSetOpenItems = function (next) { openItems = next; saveJSON(STORAGE_KEY_ITEMS, openItems); renderAll(); };
+  let usageChecks = loadJSON(STORAGE_KEY_CHECKS, {});
+  if (!usageChecks || typeof usageChecks !== "object") usageChecks = {};
+  let activeTab = loadJSON(STORAGE_KEY_TAB, "overview");
+  if (!["overview", "apps", "schedules", "open", "activity"].includes(activeTab)) activeTab = "overview";
+  const DEFAULT_ACTIVITY = [
+    {
+      id: "act-hub-upgrade",
+      time: "Dec 18 · 6:35 AM",
+      owner: "HIM",
+      category: "SYNC",
+      title: "Hub Upgraded",
+      detail: "Added Activity Feed, HUD animations & offline Web Audio telemetry SFX.",
+      custom: false
+    },
+    {
+      id: "act-camry-brief",
+      time: "Dec 18 · 2:56 AM",
+      owner: "HIM",
+      category: "BUILD",
+      title: "2002 Camry Brief Built",
+      detail: "Maintenance comparison & Tucson shops + dome console findings.",
+      custom: false
+    },
+    {
+      id: "act-sammi-reminder",
+      time: "Dec 18 · 2:33 AM",
+      owner: "ME",
+      category: "REMINDER",
+      title: "Reminder Set",
+      detail: "Wake up Sammi at 5:00 AM (Google Task).",
+      custom: false
+    },
+    {
+      id: "act-gmail-cleanup",
+      time: "Dec 18 · 1:35 AM",
+      owner: "HIM",
+      category: "CLEANUP",
+      title: "Gmail Cleanup Done",
+      detail: "7,529+ total threads cleared; Social/News/insurance ads at 0.",
+      custom: false
+    },
+    {
+      id: "act-scooter-keep",
+      time: "Dec 17 · 7:49 PM",
+      owner: "ME",
+      category: "REMINDER",
+      title: "Scooter Errand List",
+      detail: "Saved D2, Chipotle, Dollar Tree checklist in Google Keep.",
+      custom: false
+    },
+    {
+      id: "act-focus-cockpit",
+      time: "Dec 17 · 6:11 PM",
+      owner: "HIM",
+      category: "BUILD",
+      title: "Focus Cockpit Built",
+      detail: "One-task spotlight & sprint timer app.",
+      custom: false
+    },
+    {
+      id: "act-cal-events",
+      time: "Dec 17 · 6:03 PM",
+      owner: "ME",
+      category: "SCHEDULE",
+      title: "Calendar Events Added",
+      detail: "Dec 26, 2026 & Jan 16, 2027 (solo all-day).",
+      custom: false
+    },
+    {
+      id: "act-trackers",
+      time: "Dec 17 · 11:12 AM",
+      owner: "HIM",
+      category: "BUILD",
+      title: "Trackers Built",
+      detail: "Game Checkpoint, The Watch Vault, Movie Night.",
+      custom: false
+    },
+    {
+      id: "act-music",
+      time: "Dec 17 · 11:04 AM",
+      owner: "HIM",
+      category: "BUILD",
+      title: "Music Generated",
+      detail: "Audio & theme SFX library updated for v0.0.11.",
+      custom: false
+    },
+    {
+      id: "act-schedules",
+      time: "Dec 17 · 10:38 AM",
+      owner: "HIM",
+      category: "SCHEDULE",
+      title: "Schedules Armed",
+      detail: "Daily morning briefing, daily notebook check-in, weekly Thursday unsubscribe report.",
+      custom: false
+    }
+  ];
+
+  let activityLog = loadJSON(STORAGE_KEY_ACTIVITY, null);
+  if (!Array.isArray(activityLog) || !activityLog.length) {
+    activityLog = DEFAULT_ACTIVITY.map(x => Object.assign({}, x));
+  }
+  let nowStatus = loadJSON(STORAGE_KEY_NOW, null);
+  if (!nowStatus || typeof nowStatus !== "object") {
+    nowStatus = { mode: "STANDBY", text: "", isCustom: false };
+  }
+  let activityFilter = "ALL";
+  let openFilter = "all";
+  let searchQuery = "";
+
+  // DOM refs
+  const toastEl = document.getElementById("toast");
+  const detailModal = document.getElementById("detailModal");
+  const confirmModal = document.getElementById("confirmModal");
+  const detailTag = document.getElementById("detailTag");
+  const detailTitle = document.getElementById("detailTitle");
+  const detailBody = document.getElementById("detailBody");
+  const detailFoot = document.getElementById("detailFoot");
+
+  let toastTimer = null;
+  function showToast(msg) {
+    if (typeof hubThemeMode !== "undefined" && hubThemeMode === "007") {
+      msg = String(msg == null ? "" : msg)
+        .replace(/J\.A\.R\.V\.I\.S\.\s*Command\s*Hub/gi, "Q-WATCH")
+        .replace(/Jarvis\s*Command\s*Hub/gi, "Q-WATCH")
+        .replace(/J\.A\.R\.V\.I\.S\.\s*Hub/gi, "Q-WATCH")
+        .replace(/Jarvis\s*Hub/gi, "Q-WATCH");
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1550);
+  }
+
+  function escapeHTML(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function matchesSearch(objText) {
+    if (!searchQuery) return true;
+    return objText.toLowerCase().includes(searchQuery.toLowerCase());
+  }
+
+  function updateClock() {
+    try {
+      const now = new Date();
+      const fmt = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Phoenix",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+        weekday: "short",
+        month: "short",
+        day: "numeric"
+      });
+      document.getElementById("hudClock").textContent = fmt.format(now) + " MST";
+    } catch (_) {
+      document.getElementById("hudClock").textContent = "Tucson MST";
+    }
+  }
+
+  function updateCounts() {
+    const remaining = openItems.filter(i => !i.done).length;
+    const total = openItems.length;
+    const done = total - remaining;
+    const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setText("badgeApps", String(APPS.length));
+    setText("badgeOpen", String(remaining));
+    setText("badgeActivity", String(activityLog.length));
+    setText("activityTabCount", activityLog.length + " events logged");
+    setText("appsTabCount", APPS.length + " cards in this chat thread");
+    const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+    setText("openProgressLabel", done + " / " + total + " completed (" + pct + "%)");
+    const pb = document.getElementById("openProgressBar");
+    if (pb) pb.style.width = pct + "%";
+    if (typeof renderTopKpis === "function") renderTopKpis();
+  
+    if (typeof window.syncMissionStatusText === "function") window.syncMissionStatusText();
+  }
+
+  const TAB_LABELS = {
+    overview: "VIEW: OVERVIEW",
+    apps: "VIEW: APPS & TRACKERS",
+    schedules: "VIEW: SCHEDULES & INBOX",
+    open: "VIEW: OPEN ITEMS",
+    activity: "VIEW: ACTIVITY FEED"
+  };
+
+  let selectedTileEl = null;
+
+  function moveTabIndicator() {
+    const bar = document.getElementById("tabBar");
+    const ind = document.getElementById("tabIndicator");
+    if (!bar || !ind) return;
+    const activeBtn = bar.querySelector(".tab-btn.active");
+    if (!activeBtn) return;
+    const left = activeBtn.offsetLeft;
+    const width = activeBtn.offsetWidth;
+    ind.style.width = width + "px";
+    ind.style.transform = "translateX(" + left + "px)";
+  }
+
+  function applyCardStagger(viewEl) {
+    if (!viewEl) return;
+    const cards = viewEl.querySelectorAll(".tile, .link-card, .checklist-panel");
+    cards.forEach((card, i) => {
+      card.style.setProperty("--stagger-i", String(Math.min(i, 10)));
+    });
+  }
+
+  function setTab(tab, showHudFlash) {
+    activeTab = tab;
+    saveJSON(STORAGE_KEY_TAB, tab);
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      const isActive = btn.dataset.tab === tab;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+    });
+    let targetView = null;
+    document.querySelectorAll(".tab-view").forEach(view => {
+      const isMatch = view.id === "view-" + tab;
+      view.classList.toggle("hidden", !isMatch);
+      if (isMatch) {
+        targetView = view;
+        view.classList.remove("view-enter");
+      }
+    });
+    renderAll();
+    requestAnimationFrame(() => {
+      moveTabIndicator();
+      if (targetView) {
+        applyCardStagger(targetView);
+        void targetView.offsetWidth;
+        targetView.classList.add("view-enter");
+      }
+    });
+    if (showHudFlash && TAB_LABELS[tab]) {
+      showToast(TAB_LABELS[tab]);
+    }
+  }
+
+  function tileHTML(opts) {
+    const cls = ["tile"];
+    if (opts.variant === "amber") cls.push("amber");
+    if (opts.variant === "green") cls.push("green");
+    const tagCls = opts.variant ? "tag " + opts.variant : "tag";
+    return (
+      '<button type="button" class="' + cls.join(" ") + '" data-open-kind="' + escapeHTML(opts.kind) + '" data-open-id="' + escapeHTML(opts.id) + '">' +
+        '<div class="tile-top">' +
+          '<div class="tile-icon">' + (ICONS[opts.icon] || ICONS.doc) + '</div>' +
+          '<span class="' + tagCls + '">' + escapeHTML(opts.tag) + '</span>' +
+        '</div>' +
+        '<h3 class="tile-title">' + escapeHTML(opts.title) + '</h3>' +
+        '<p class="tile-desc">' + escapeHTML(opts.short) + '</p>' +
+        '<div class="tile-foot">' +
+          '<span>' + escapeHTML(opts.footLeft || "Ready") + '</span>' +
+          '' +
+        '</div>' +
+      '</button>'
+    );
+  }
+
+  function sweepCardHTML() {
+    return (
+      '<button type="button" class="tile green sweep-hero" data-open-kind="sweep" data-open-id="gmail-sweep">' +
+        '<div style="display:flex; flex-direction:column; gap:8px; text-align:left;">' +
+          '<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">' +
+            '<div class="tile-icon">' + ICONS.mail + '</div>' +
+            '<span class="tag green">Dec 17–18 Sweep</span>' +
+          '</div>' +
+          '<h3 class="tile-title" style="font-size:1.06rem;">Gmail Deep Clean — 7,529+ Threads Cleared</h3>' +
+          '<p class="tile-desc">31 high-volume unsubscribes completed. Social, Apple News, Google News, and insurance quote ads are all at 0 while essential categories stay safeguarded.</p>' +
+          '<div class="tile-foot" style="color:#6ee7b7;">' +
+            '<span>3,823+ (Dec 17) &bull; 3,706 (Dec 18)</span>' +
+            '<span class="tile-cta">Full Breakdown &rarr;</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sweep-metrics">' +
+          '<div class="mini-stat"><strong>31</strong><span>Unsubscribes</span></div>' +
+          '<div class="mini-stat"><strong>7,529+</strong><span>Threads Trashed</span></div>' +
+          '<div class="mini-stat"><strong style="color:#6ee7b7;">0</strong><span>Noise Categories</span></div>' +
+        '</div>' +
+      '</button>'
+    );
+  }
+
+  function linkCardHTML(item) {
+    return (
+      '<div class="link-card">' +
+        '<div class="tile-top">' +
+          '<div class="tile-icon">' + (ICONS[item.icon] || ICONS.link) + '</div>' +
+          '<span class="tag">' + escapeHTML(item.tag) + '</span>' +
+        '</div>' +
+        '<h3 class="tile-title">' + escapeHTML(item.title) + '</h3>' +
+        '<p class="tile-desc">' + escapeHTML(item.short) + '</p>' +
+        '<div class="link-actions">' +
+          '<a class="btn primary sm" href="' + escapeHTML(item.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(item.buttonText) + ' &#8599;</a>' +
+          '<button type="button" class="btn ghost sm" data-open-kind="link" data-open-id="' + escapeHTML(item.id) + '">Details</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderTodoItem(item) {
+    const badgeColor = item.priority === "high" ? "amber" : (item.priority === "low" ? "green" : "");
+    return (
+      '<div class="todo-item' + (item.done ? " done" : "") + '" data-item-id="' + escapeHTML(item.id) + '">' +
+        '<button type="button" class="todo-check" data-toggle-id="' + escapeHTML(item.id) + '" aria-label="Toggle complete">' +
+          (item.done ? "&#10003;" : "") +
+        '</button>' +
+        '<div class="todo-body" data-open-kind="open" data-open-id="' + escapeHTML(item.id) + '">' +
+          '<div class="todo-title">' + escapeHTML(item.title) + '</div>' +
+          (item.note ? '<div class="todo-sub">' + escapeHTML(item.note) + '</div>' : '') +
+        '</div>' +
+        '<div class="todo-controls">' +
+          '<span class="tag ' + badgeColor + '">' + escapeHTML(item.priority || "normal") + '</span>' +
+          (item.url ? '<a class="btn sm" href="' + escapeHTML(item.url) + '" target="_blank" rel="noopener noreferrer">Open &#8599;</a>' : '') +
+          '<button type="button" class="btn danger sm" data-delete-id="' + escapeHTML(item.id) + '" aria-label="Delete item">Delete</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderSchedulesInto(elId) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const filtered = SCHEDULES.filter(s => matchesSearch(s.title + " " + s.short + " " + s.cadence));
+    el.innerHTML = filtered.length
+      ? filtered.map(s => tileHTML({
+          kind: "schedule", id: s.id, icon: s.icon, tag: s.tag,
+          title: s.title, short: s.short, footLeft: "Tucson • Active"
+        })).join("")
+      : '<div class="empty-state">No schedules match "' + escapeHTML(searchQuery) + '".</div>';
+  }
+
+  function renderAppsInto(elId) {
+    const filtered = APPS.filter(a => matchesSearch(a.title + " " + a.short + " " + a.features.join(" ")));
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.innerHTML = filtered.length
+      ? filtered.map(a => tileHTML({
+          kind: "app", id: a.id, icon: a.icon, tag: a.tag,
+          title: a.title, short: a.short, footLeft: "Chat Thread Card"
+        })).join("")
+      : '<div class="empty-state">No apps match "' + escapeHTML(searchQuery) + '".</div>';
+  }
+
+  function renderLinksInto(elId) {
+    const filtered = LINKS.filter(l => matchesSearch(l.title + " " + l.short + " " + l.tag));
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.innerHTML = filtered.length
+      ? filtered.map(linkCardHTML).join("")
+      : '<div class="empty-state">No external links match "' + escapeHTML(searchQuery) + '".</div>';
+  }
+
+  function renderMediaInto(elId) {
+    const filtered = MEDIA_AND_GUIDES.filter(m => matchesSearch(m.title + " " + m.short + " " + m.tag));
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.innerHTML = filtered.length
+      ? filtered.map(m => tileHTML({
+          kind: "media", id: m.id, icon: m.icon, tag: m.tag,
+          title: m.title, short: m.short, footLeft: m.tag === "Music" ? "Audio Card" : "Reference",
+          variant: m.tag === "Guide" ? "amber" : ""
+        })).join("")
+      : '<div class="empty-state">No guides or music tiles match "' + escapeHTML(searchQuery) + '".</div>';
+  }
+
+  function renderFullOpen() {
+    const list = openItems.filter(i => {
+      // v0.0.27 Item 3: Auto-remove completed reminders from default/active views once finished
+      if ((openFilter === "active" || openFilter === "all") && i.done) return false;
+      if (openFilter === "done" && !i.done) return false;
+      return matchesSearch(i.title + " " + i.note);
+    });
+    document.getElementById("fullOpenList").innerHTML = list.length
+      ? list.map(renderTodoItem).join("")
+      : '<div class="empty-state">No items in this view. Add a new item above or switch filters.</div>';
+  }
+
+  function renderAll() {
+    updateCounts();
+    renderAppsInto("overviewAppsGrid");
+    renderAppsInto("appsOnlyGrid");
+    renderLinksInto("overviewLinksGrid");
+    renderLinksInto("schedulesLinksGrid");
+    renderMediaInto("overviewMediaGrid");
+    renderMediaInto("appsMediaGrid");
+
+    const _sweepAgeDays = (Date.now() - new Date("2026-12-18T00:00:00Z").getTime()) / 86400000;
+    const showSweep = (_sweepAgeDays <= 7) && matchesSearch("gmail deep clean sweep unsubscribes 7529 trash social apple news google news insurance");
+    const _ovSweep = document.getElementById("overviewSweepSlot"); if (_ovSweep) _ovSweep.innerHTML = showSweep ? sweepCardHTML() : '<div class="empty-state">Gmail Deep Clean hidden by filter.</div>';
+    renderFullOpen();
+    renderNowStatusBar();
+    renderActivityViews();
+    renderCommandStatsCard();
+    renderOverviewDeck();
+    renderTopKpis();
+  }
+
+  function formatCurrentTucsonTime() {
+    try {
+      const now = new Date();
+      const dateStr = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Phoenix",
+        month: "short",
+        day: "numeric"
+      }).format(now);
+      const timeStr = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Phoenix",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      }).format(now);
+      return dateStr + " · " + timeStr;
+    } catch (_) {
+      return "Just now";
+    }
+  }
+
+  function renderNowStatusBar() {
+    const dot = document.getElementById("nowStatusDot");
+    const label = document.getElementById("nowStatusLabel");
+    const text = document.getElementById("nowStatusText");
+    if (!dot || !label || !text) return;
+
+    const remaining = openItems.filter(i => !i.done).length;
+    dot.classList.remove("active", "waiting");
+
+    if (nowStatus.isCustom && nowStatus.text) {
+      if (nowStatus.mode === "ACTIVE") {
+        dot.classList.add("active");
+        label.textContent = "ACTIVE";
+      } else if (nowStatus.mode === "WAITING") {
+        dot.classList.add("waiting");
+        label.textContent = "WAITING ON YOU";
+      } else {
+        label.textContent = "ALL CLEAR";
+      }
+      text.textContent = nowStatus.text;
+    } else {
+      label.textContent = "STANDBY";
+      text.textContent = "All systems standing by · " + SCHEDULES.length + " schedules armed · " + remaining + " open items parked";
+    }
+  }
+
+  function activityRowHTML(entry) {
+    return (
+      '<div class="activity-row">' +
+        '<div class="activity-time">' + escapeHTML(entry.time) + '</div>' +
+        '<div class="activity-body">' +
+          '<div class="activity-head">' +
+            '<span class="cat-badge ' + escapeHTML(entry.category) + '">' + escapeHTML(entry.category) + '</span>' +
+            '<span class="activity-title">' + escapeHTML(entry.title) + '</span>' +
+          '</div>' +
+          (entry.detail ? '<div class="activity-desc">' + escapeHTML(entry.detail) + '</div>' : '') +
+        '</div>' +
+        (entry.custom
+          ? '<button type="button" class="btn danger sm" data-del-activity="' + escapeHTML(entry.id) + '" aria-label="Delete log entry">Remove</button>'
+          : '') +
+      '</div>'
+    );
+  }
+
+  const COMMAND_STATS = window.COMMAND_STATS;
+
+  let cmdStatsMode = "daily";
+  let extraLoggedCommands = Number(loadJSON(STORAGE_KEY_CMD_COUNT, 0)) || 0;
+
+  function renderCommandStatsCard() {
+    const slot = document.getElementById("overviewCmdStatsSlot");
+    if (!slot) return;
+    const isDaily = cmdStatsMode === "daily";
+    const items = isDaily ? COMMAND_STATS.daily : COMMAND_STATS.weekly.slice(0, 4);
+    const label = isDaily ? COMMAND_STATS.dailyLabel : COMMAND_STATS.weeklyLabel;
+
+    slot.innerHTML =
+      '<div class="cmd-stats-card">' +
+        '<div class="cmd-stats-top">' +
+          '<div>' +
+            '<div style="font-size:0.9rem; font-weight:700; color:#f2f9ff;">' + escapeHTML(label) + '</div>' +
+            '<div style="font-family:var(--font-mono); font-size:0.67rem; color:var(--dim); margin-top:2px;">Synced snapshot &middot; Live Gemini quota isn&rsquo;t accessible in chat</div>' +
+          '</div>' +
+          '<div class="cmd-toggle" role="group" aria-label="Command stats timeframe">' +
+            '<button type="button" class="cmd-toggle-btn' + (isDaily ? " active" : "") + '" data-cmd-mode="daily">DAILY</button>' +
+            '<button type="button" class="cmd-toggle-btn' + (!isDaily ? " active" : "") + '" data-cmd-mode="weekly">WEEKLY</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cmd-grid" data-open-kind="cmdstats" data-open-id="cmd-stats">' +
+          items.map((it, idx) =>
+            '<div class="cmd-tile' + (idx === 1 ? " amber" : "") + '">' +
+              '<strong>' + escapeHTML(it.value) + '</strong>' +
+              '<span>' + escapeHTML(it.label) + '</span>' +
+            '</div>'
+          ).join("") +
+        '</div>' +
+        '<div class="cmd-foot">' +
+          '<span>Extra manual commands logged: <strong style="color:var(--cyan-soft);" id="extraCmdInline">' + extraLoggedCommands + '</strong></span>' +
+          '<button type="button" class="btn ghost sm" data-open-kind="cmdstats" data-open-id="cmd-stats">Full Breakdown &rarr;</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function getContactBioSummary(c) {
+    const nameLow = (c.name || "").toLowerCase();
+    const pNow = getPhoenixParts();
+    if (nameLow.includes("jose")) return getJoseBio(pNow);
+    if (nameLow.includes("sammy") || nameLow.includes("sammi")) return getSammyBio(pNow);
+    return { state: "Online", activity: "Signal Active", bpm: "62–78 BPM", sleeping: false };
+  }
+
+  function contactCardHTML(c) {
+    const isPink = c.style === "pink";
+    const isSpidey = c.style === "spidey";
+    const isPurple = c.style === "purple";
+    const isGreen = c.style === "green";
+    const isRed = c.style === "red";
+    const isBlue = c.style === "blue";
+    const cardCls = isPink ? " pink" : (isSpidey ? " spidey" : (isPurple ? " purple" : (isGreen ? " ring-green" : (isRed ? " ring-red" : (isBlue ? " ring-blue" : "")))));
+    const btnCls = isPink ? "pink" : (isSpidey ? "spidey" : (isPurple ? "purple" : "primary"));
+    const ringCol = c.ringColor || (isPink ? "#f472b6" : (isSpidey || isRed ? "#ef4444" : (isPurple ? "#a855f7" : (isGreen ? "#22c55e" : (isBlue ? "#38bdf8" : "#00e5ff")))));
+    const badgeImgSrc = c.badgeImg ? (typeof window.resolveAssetUrl === "function" ? window.resolveAssetUrl(c.badgeImg) : c.badgeImg) : "";
+    const badgeInner = badgeImgSrc
+      ? '<img src="' + escapeHTML(badgeImgSrc) + '" alt="' + escapeHTML(c.name) + ' badge" class="uplink-badge-img" style="border-color:' + escapeHTML(ringCol) + '; box-shadow:0 0 10px ' + escapeHTML(ringCol) + '88;">'
+      : (c.icon === "kitty" ? KITTY_SVG : (c.icon === "kuromi" ? KUROMI_SVG : (c.icon === "spider" ? SPIDER_SVG : ICONS.link)));
+    const sKey = c.customSoundData || c.soundKey || (c.icon === "spider" || c.icon === "kitty" || c.icon === "kuromi" ? c.icon : "");
+    const soundAttr = sKey ? (' data-badge-sound="' + escapeHTML(sKey) + '" role="button" tabindex="0" title="Play badge sound" aria-label="Play ' + escapeHTML(c.name) + ' badge sound"') : ' aria-hidden="true"';
+    const hasEmail = c.email && c.email.includes("@");
+    const phoneDigits = String(c.phone || "").replace(/[^+0-9]/g, "");
+    const hasPhone = phoneDigits.length >= 7;
+    const subLabel = hasPhone ? c.phone : (hasEmail ? c.email : "Tap Edit to add phone / email");
+    const bio = getContactBioSummary(c);
+    const ecgColor = ringCol;
+    return (
+      '<div class="uplink-card clickable' + cardCls + '" data-open-kind="contact-detail" data-open-id="' + escapeHTML(c.id) + '" style="padding-right:64px;">' +
+        '<div class="uplink-corner-badge"' + soundAttr + ' onclick="event.stopPropagation();">' + badgeInner + '</div>' +
+        '<div>' +
+          '<span class="uplink-badge">' + escapeHTML(c.badge) + '</span>' +
+          '<h3 class="uplink-name" style="margin-top:6px;">' + escapeHTML(c.name) + '</h3>' +
+          '<div class="uplink-email" style="' + ((hasPhone || hasEmail) ? '' : 'color:var(--dim); font-style:italic;') + '">' + escapeHTML(subLabel) + '</div>' +
+        '</div>' +
+        '<div class="uplink-bio-row">' +
+          '<div class="uplink-bio-meta">' +
+            '<span class="uplink-bio-state">' + escapeHTML(bio.state) + ' &bull; ' + escapeHTML(bio.activity) + '</span>' +
+            '<span class="uplink-bio-bpm">' + escapeHTML(bio.bpm) + '</span>' +
+          '</div>' +
+          ecgSvg(ecgColor, bio.sleeping) +
+        '</div>' +
+        '<div class="uplink-actions" onclick="event.stopPropagation();">' +
+          (hasPhone
+            ? '<a class="btn ' + btnCls + ' sm" href="tel:' + escapeHTML(phoneDigits) + '">Call</a>' +
+              '<a class="btn sm" href="sms:' + escapeHTML(phoneDigits) + '">Text</a>'
+            : '<button type="button" class="btn ' + btnCls + ' sm" disabled title="No phone number saved">Call</button>' +
+              '<button type="button" class="btn sm" disabled title="No phone number saved">Text</button>') +
+          (hasEmail
+            ? '<button type="button" class="btn sm" data-copy-email="' + escapeHTML(c.email) + '" data-copy-name="' + escapeHTML(c.name) + '">Copy</button>'
+            : '') +
+          (c.phone ? '<a class="btn sm" href="tel:' + escapeHTML(c.phone.replace(/[^+0-9]/g,'')) + '">Call</a>' : '') +
+          '<button type="button" class="btn ghost sm" data-edit-contact="' + escapeHTML(c.id) + '">Edit</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  const STORAGE_KEY_DEL_DECK = "jarvis_command_hub_deleted_deck_v1";
+  const STORAGE_KEY_DECK_ORDER = "jarvis_command_hub_deck_order_v1";
+  const STORAGE_KEY_PIN_TOP = "jarvis_command_hub_pinned_top_v1";
+  let deletedDeckIds = loadJSON(STORAGE_KEY_DEL_DECK, []);
+  if (!Array.isArray(deletedDeckIds)) deletedDeckIds = [];
+  let deckOrderIds = loadJSON(STORAGE_KEY_DECK_ORDER, []);
+  if (!Array.isArray(deckOrderIds)) deckOrderIds = [];
+  let pinnedToTopIds = loadJSON(STORAGE_KEY_PIN_TOP, []);
+  if (!Array.isArray(pinnedToTopIds)) pinnedToTopIds = [];
+
+  function getBaseDeckTiles() {
+    const remTodo = openItems.filter(i => !i.done).length;
+    const totalDeadlines = REAL_LIFE_DEADLINES.length + GAME_DEADLINES.length;
+    const baseTiles = [
+      { kind: "uplinks", id: "uplinks", icon: "link", tag: contactsList.length + " Contacts", title: "Transmission Uplinks", short: "Friends & Family with merged live biometrics & clickable contact cards.", foot: hubBranding.user + " • Direct", variant: "" },
+      { kind: "deadlines", id: "deadlines", icon: "clock", tag: totalDeadlines + " Active", title: "Deadlines & Collabs", short: REAL_LIFE_DEADLINES.length + " Real-Life, " + GAME_DEADLINES.length + " Games & Fast Food Collabs.", foot: "Live Timers", variant: "amber" },
+      { kind: "gmail-unified", id: "gmail-unified", icon: "mail", tag: "201+ Inbox", title: "Gmail & Inbox", short: "Unified Gmail overview, safeguarded categories & Command Activity.", foot: "Unified Menu", variant: "green" },
+      { kind: "kpi-open", id: "kpi-open", icon: "list", tag: remTodo + " Remaining", title: "Unfinished Tasks", short: "Dedicated checklist with live check-off toggles, add & delete.", foot: "Local Vault", variant: remTodo > 0 ? "amber" : "green" },
+      { kind: "ready-apps", id: "ready-apps", icon: "focus", tag: READY_APPS_IDS.length + " Functional", title: "Apps", short: "Fully functional apps ready to launch (Task Manager, Focus Cockpit, Watch Vault & more).", foot: "Production", variant: "" },
+      { kind: "incubator", id: "incubator", icon: "wrench", tag: INCUBATOR_ITEMS.length + " In Progress", title: "App Incubator", short: "In-development guides, drafts & comparison briefs staged for completion.", foot: "Staging", variant: "amber" },
+      { kind: "open-audio", id: "open-audio", icon: "music", tag: "Theme Mapped", title: "Theme, Audio & Static FX", short: "007 Q-Watch or J.A.R.V.I.S. Stark theme, PP7 shot & 2.46s distortion.", foot: "Settings", variant: "" }
+    ].map(t => tileEdits[t.id] ? Object.assign({}, t, tileEdits[t.id]) : t);
+
+    return baseTiles.concat(customTiles.map(ct => ({
+      kind: "custom-tile", id: ct.id, icon: "doc", tag: ct.tag || "Custom",
+      title: ct.title, short: ct.short || "Custom editable Hub tile.", foot: "Custom", variant: ct.variant || ""
+    })));
+  }
+
+  function renderOverviewDeck() {
+    const deck = document.getElementById("overviewHubDeck");
+    if (!deck) return;
+    let allTiles = getBaseDeckTiles().filter(t => !deletedDeckIds.includes(t.id));
+    // Apply saved custom order
+    if (deckOrderIds.length > 0) {
+      allTiles.sort((a, b) => {
+        const ia = deckOrderIds.indexOf(a.id);
+        const ib = deckOrderIds.indexOf(b.id);
+        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+      });
+    }
+    const visible = allTiles.filter(t => matchesSearch(t.title + " " + t.short + " " + t.tag));
+    deck.innerHTML = visible.map((t, idx) => {
+      const isTopPinned = pinnedToTopIds.includes(t.id);
+      return '<div class="deck-tile-wrap">' +
+        tileHTML({ kind: t.kind, id: t.id, icon: t.icon, tag: t.tag, title: t.title, short: t.short, footLeft: "      ", variant: t.variant }) +
+        '<div class="deck-tile-actions">' +
+          '<button type="button" class="deck-move-btn" data-move-deck="' + escapeHTML(t.id) + '" data-dir="-1" title="Move Up">&uarr;</button>' +
+          '<button type="button" class="deck-move-btn" data-move-deck="' + escapeHTML(t.id) + '" data-dir="1" title="Move Down">&darr;</button>' +
+          '<button type="button" class="deck-pin-btn' + (isTopPinned ? " active" : "") + '" data-pin-top="' + escapeHTML(t.id) + '" title="Pin to Top Deck">' + (isTopPinned ? "Unpin" : "Top") + '</button>' +
+          '<button type="button" class="deck-edit-btn" data-edit-tile="' + escapeHTML(t.id) + '" aria-label="Edit tile">Edit</button>' +
+          '<button type="button" class="deck-del-btn" data-del-deck-tile="' + escapeHTML(t.id) + '" aria-label="Delete tile">&times;</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  
+    if (document.body.classList.contains("theme-007")) {
+      const deck = document.getElementById("overviewHubDeck");
+      if (deck) {
+        const dupIds = new Set(["kpi-open", "deadlines", "ready-apps", "incubator", "gmail-unified", "uplinks"]);
+        deck.querySelectorAll(".deck-tile-wrap").forEach(w => {
+          const eb = w.querySelector("[data-edit-tile]");
+          if (eb && dupIds.has(eb.dataset.editTile)) w.style.display = "none";
+        });
+      }
+    }
+
+  }
+
+  function formatCountdown(isoStr) {
+    const target = new Date(isoStr).getTime();
+    const diff = target - Date.now();
+    if (!Number.isFinite(diff) || diff <= 0) return "ENDED / CHECK";
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const sec = Math.floor((diff % 60000) / 1000);
+    return String(d).padStart(2, "0") + "d " + String(h).padStart(2, "0") + "h " + String(m).padStart(2, "0") + "m " + String(sec).padStart(2, "0") + "s";
+  }
+
+  function startDeadlineTickers() {
+    if (countdownInterval) clearInterval(countdownInterval);
+    countdownInterval = setInterval(() => {
+      document.querySelectorAll("[data-countdown-iso]").forEach(el => {
+        el.textContent = formatCountdown(el.dataset.countdownIso);
+      });
+    }, 1000);
+  }
+
+  function renderActivityViews() {
+    const filtered = activityLog.filter(entry => {
+      const ownerTag = entry.owner || (entry.custom ? "ME" : "HIM");
+      if (activityOwner !== "US" && ownerTag !== activityOwner) return false;
+      if (activityFilter !== "ALL" && entry.category !== activityFilter) return false;
+      return matchesSearch(entry.title + " " + entry.detail + " " + entry.category + " " + entry.time);
+    });
+
+    const fullEl = document.getElementById("fullActivityList");
+    if (fullEl) {
+      fullEl.innerHTML = filtered.length
+        ? filtered.map(activityRowHTML).join("")
+        : '<div class="empty-state">No activity entries match this filter.</div>';
+    }
+
+
+  }
+
+  window._odBaseRender = _odBaseRender;
+  function _odBaseRender(kind, id) {
+    try { const _dm = document.getElementById("detailModal"); if (_dm) _dm.setAttribute("data-active-kind", kind || ""); window._jchActiveDetailKind = kind || ""; } catch (_) {}
+    if (typeof window._jchRestoreChecklistPanel === "function") window._jchRestoreChecklistPanel();
+    let tag = "DETAIL";
+    let tagVariant = "";
+    let title = "";
+    let bodyHTML = "";
+    const _is007Foot = (typeof hubThemeMode !== "undefined" && hubThemeMode === "007");
+    let footHTML = '<span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--dim);">' + (_is007Foot ? "Saved in Q-WATCH" : "Saved in J.A.R.V.I.S. Hub") + '</span>';
+
+    if (kind === "schedule") {
+      const s = SCHEDULES.find(x => x.id === id);
+      if (!s) return;
+      tag = s.tag;
+      title = s.title;
+      bodyHTML =
+        '<div class="spec-grid">' +
+          '<div class="spec-box"><div class="k">Cadence</div><div class="v">' + escapeHTML(s.cadence) + '</div></div>' +
+          '<div class="spec-box"><div class="k">Time Window</div><div class="v">' + escapeHTML(s.window) + '</div></div>' +
+          '<div class="spec-box"><div class="k">Status</div><div class="v" style="color:#6ee7b7;">' + escapeHTML(s.status) + '</div></div>' +
+          '<div class="spec-box"><div class="k">Scope</div><div class="v">' + escapeHTML(s.scope) + '</div></div>' +
+        '</div>' +
+        '<div><p class="detail-section-label">How It Runs</p>' +
+        '<ul class="bullet-list">' + s.details.map(d => '<li>' + escapeHTML(d) + '</li>').join("") + '</ul></div>';
+    } else if (kind === "app") {
+      const a = APPS.find(x => x.id === id);
+      if (!a) return;
+      tag = a.tag;
+      title = a.title;
+      const savedChecks = usageChecks[a.id] || {};
+      bodyHTML =
+        '<div class="detail-callout">' +
+          '<strong>Where to launch:</strong> ' + escapeHTML(a.threadNote) +
+        '</div>' +
+        '<div class="spec-grid">' +
+          a.specs.map(sp => '<div class="spec-box"><div class="k">' + escapeHTML(sp.k) + '</div><div class="v">' + escapeHTML(sp.v) + '</div></div>').join("") +
+        '</div>' +
+        '<div><p class="detail-section-label">Key Capabilities</p>' +
+        '<ul class="bullet-list">' + a.features.map(f => '<li>' + escapeHTML(f) + '</li>').join("") + '</ul></div>' +
+        '<div><p class="detail-section-label">Quick Usage Checklist (Persisted Locally)</p>' +
+        '<div class="check-list">' +
+          a.checklist.map((step, idx) => {
+            const isChecked = !!savedChecks[idx];
+            return (
+              '<div class="usage-row' + (isChecked ? " checked" : "") + '" data-usage-app="' + escapeHTML(a.id) + '" data-usage-idx="' + idx + '">' +
+                '<div class="usage-box">' + (isChecked ? "&#10003;" : "") + '</div>' +
+                '<span>' + escapeHTML(step) + '</span>' +
+              '</div>'
+            );
+          }).join("") +
+        '</div></div>';
+
+      if (a.links && a.links.length) {
+        footHTML = '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+          a.links.map(l => '<a class="btn primary sm" href="' + escapeHTML(l.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(l.label) + ' &#8599;</a>').join("") +
+          '</div>';
+      }
+    } else if (kind === "link") {
+      const l = LINKS.find(x => x.id === id);
+      if (!l) return;
+      tag = l.tag;
+      title = l.title;
+      bodyHTML =
+        '<div class="detail-callout">' + escapeHTML(l.short) + '</div>' +
+        '<div class="spec-box"><div class="k">Destination URL</div><div class="v" style="font-family:var(--font-mono); font-size:0.74rem; word-break:break-all; color:var(--cyan-soft);">' + escapeHTML(l.url) + '</div></div>' +
+        '<div><p class="detail-section-label">Notes</p><ul class="bullet-list">' + l.details.map(d => '<li>' + escapeHTML(d) + '</li>').join("") + '</ul></div>';
+      footHTML =
+        '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+          '<button type="button" class="btn ghost sm" data-copy-text="' + escapeHTML(l.url) + '">Copy URL</button>' +
+          '<a class="btn primary sm" href="' + escapeHTML(l.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(l.buttonText) + ' &#8599;</a>' +
+        '</div>';
+    } else if (kind === "media") {
+      const m = MEDIA_AND_GUIDES.find(x => x.id === id);
+      if (!m) return;
+      tag = m.tag;
+      tagVariant = m.tag === "Guide" ? "amber" : "";
+      title = m.title;
+      bodyHTML =
+        '<div class="detail-callout ' + (m.tag === "Guide" ? "amber" : "") + '">' + escapeHTML(m.threadNote) + '</div>' +
+        '<div class="spec-grid">' +
+          m.specs.map(sp => '<div class="spec-box"><div class="k">' + escapeHTML(sp.k) + '</div><div class="v">' + escapeHTML(sp.v) + '</div></div>').join("") +
+        '</div>' +
+        '<div><p class="detail-section-label">Summary</p><ul class="bullet-list">' + m.details.map(d => '<li>' + escapeHTML(d) + '</li>').join("") + '</ul></div>';
+    } else if (kind === "sweep") {
+      tag = "7,529+ Cleared";
+      tagVariant = "green";
+      title = GMAIL_SWEEP.title;
+      const maxBatch = 3823;
+      const rows = [
+        { label: "Dec 17 Total", count: GMAIL_SWEEP.dec17, cls: "amber" }
+      ].concat(GMAIL_SWEEP.dec18Batches.map(b => ({ label: b.label, count: b.count, cls: "" })));
+
+      bodyHTML =
+        '<div class="spec-grid">' +
+          '<div class="spec-box"><div class="k">Total Threads Trashed</div><div class="v" style="color:var(--cyan);">7,529+ (3,823+ Dec 17 + 3,706 Dec 18)</div></div>' +
+          '<div class="spec-box"><div class="k">High-Volume Unsubscribes</div><div class="v" style="color:var(--amber-soft);">31 senders unsubscribed</div></div>' +
+        '</div>' +
+        '<div><p class="detail-section-label">Sweep Breakdown by Batch</p>' +
+          '<div class="bar-group">' +
+            rows.map(r => {
+              const w = Math.max(4, Math.round((r.count / maxBatch) * 100));
+              return (
+                '<div class="bar-row">' +
+                  '<span style="color:var(--muted);">' + escapeHTML(r.label) + '</span>' +
+                  '<div class="bar-track"><div class="bar-fill ' + r.cls + '" style="width:' + w + '%;"></div></div>' +
+                  '<span style="text-align:right; color:var(--text);">' + r.count.toLocaleString() + (r.cls === "amber" ? "+" : "") + '</span>' +
+                '</div>'
+              );
+            }).join("") +
+          '</div>' +
+        '</div>' +
+        '<div><p class="detail-section-label">Categories Zeroed Out (Count: 0)</p>' +
+          '<div class="pill-cloud">' +
+            GMAIL_SWEEP.zeroed.map(z => '<span class="tag green">' + escapeHTML(z) + ' &bull; 0</span>').join("") +
+          '</div>' +
+        '</div>' +
+        '<div><p class="detail-section-label">Safeguarded Categories Kept Intact</p>' +
+          '<div class="pill-cloud">' +
+            GMAIL_SWEEP.safeguarded.map(s => '<span class="safe-pill">' + escapeHTML(s) + '</span>').join("") +
+          '</div>' +
+        '</div>';
+
+      footHTML =
+        '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+          '<a class="btn primary sm" href="https://mail.google.com/" target="_blank" rel="noopener noreferrer">Open Gmail to Empty Trash &#8599;</a>' +
+        '</div>';
+    } else if (kind === "safeguard") {
+      const cat = SAFEGUARDED_CATEGORIES.find(x => x.id === id);
+      if (!cat) return;
+      tag = "SAFEGUARDED";
+      tagVariant = "green";
+      title = cat.title;
+      bodyHTML =
+        '<div class="detail-callout">Tap any email below to open it directly in Gmail.</div>' +
+        '<div class="cmd-detail-list">' +
+          cat.items.map(it =>
+            '<a class="email-link-row" href="' + escapeHTML(it.url) + '" target="_blank" rel="noopener noreferrer">' +
+              '<div><div class="lbl">' + escapeHTML(it.title) + '</div><div class="sub">' + escapeHTML(it.detail) + '</div></div>' +
+              '<span style="font-family:var(--font-mono); font-size:0.74rem; color:#6ee7b7; white-space:nowrap;">OPEN &#8599;</span>' +
+            '</a>'
+          ).join("") +
+        '</div>';
+    } else if (kind === "calendar") {
+      tag = calEvents.length + " EVENTS";
+      title = "Calendar & Sub-Calendars";
+      const list = calEvents.filter(ev => calFilterTab === "All" || ev.category === calFilterTab)
+        .slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+      bodyHTML =
+        '<div class="owner-tabs" role="group" aria-label="Sub-calendar filter">' +
+          ["All", "Games", "Real-Life"].map(tb =>
+            '<button type="button" class="owner-tab-btn' + (calFilterTab === tb ? " active" : "") + '" data-cal-tab="' + tb + '">' + tb + '</button>'
+          ).join("") +
+        '</div>' +
+        '<div class="cmd-detail-list">' +
+          (list.length ? list.map(ev =>
+            '<div class="cmd-detail-row" style="flex-wrap:wrap;">' +
+              '<div><div class="lbl">' + escapeHTML(ev.title) + ' <span class="tag' + (ev.category === "Games" ? " amber" : "") + '" style="margin-left:6px; font-size:0.58rem;">' + escapeHTML(ev.category) + '</span></div>' +
+              '<div class="sub">' + escapeHTML(ev.note || "") + '</div></div>' +
+              '<div style="display:flex; align-items:center; gap:8px;">' +
+                '<div class="val" style="font-size:0.76rem;">' + escapeHTML(ev.date) + '</div>' +
+                '<button type="button" class="btn danger sm" data-del-cal="' + escapeHTML(ev.id) + '">&times;</button>' +
+              '</div>' +
+            '</div>'
+          ).join("") : '<div class="empty-state">No events in this sub-calendar.</div>') +
+        '</div>' +
+        '<form class="add-contact-form" id="addCalEventForm">' +
+          '<input type="text" id="newCalTitle" placeholder="Event title" required>' +
+          '<input type="date" id="newCalDate" value="2026-12-26" required>' +
+          '<select id="newCalCat"><option value="Real-Life">Real-Life</option><option value="Games">Games</option></select>' +
+          '<button type="submit" class="btn primary sm">+ Add Event</button>' +
+        '</form>';
+    } else if (kind === "biometrics") {
+      const pNow = getPhoenixParts();
+      const jose = getJoseBio(pNow);
+      const sammy = getSammyBio(pNow);
+      tag = "LIVE • " + pNow.label;
+      title = "Biometrics & Schedules";
+      bodyHTML =
+        '<div class="detail-callout">Live schedule-based biometrics reading <strong>America/Phoenix</strong> clock (updates every minute).</div>' +
+        '<div class="uplinks-grid">' +
+          '<div class="uplink-card spidey" style="padding-right:58px;">' +
+            '<div class="uplink-corner-badge" data-badge-sound="spider" role="button" tabindex="0" title="Play Spider-Man sound" aria-label="Play Spider-Man sound">' + SPIDER_SVG + '</div>' +
+            '<span class="uplink-badge">' + escapeHTML(jose.state.toUpperCase()) + ' &bull; ' + escapeHTML(jose.bpm) + '</span>' +
+            '<h3 class="uplink-name" style="margin-top:6px;">Jose</h3>' +
+            '<div style="font-size:0.86rem; color:#dbeafe;">Now: <strong>' + escapeHTML(jose.activity) + '</strong></div>' +
+            '<div style="margin-top:6px;">' + ecgSvg("#ff3b4e", jose.sleeping) + '</div>' +
+            '<div class="sub" style="margin-top:4px; line-height:1.45;">08–12 School &bull; 12–14 Transit &bull; 14–16 Home &bull; 16–19 Gaming &bull; 19–20 Home &bull; 20–21 Eating &bull; 21–23 Gaming &bull; 23–08 Sleep</div>' +
+          '</div>' +
+          '<div class="uplink-card pink" style="padding-right:58px;">' +
+            '<div class="uplink-corner-badge" data-badge-sound="kitty" role="button" tabindex="0" title="Play Hello Kitty sound" aria-label="Play Hello Kitty sound">' + KITTY_SVG + '</div>' +
+            '<span class="uplink-badge">' + escapeHTML(sammy.state.toUpperCase()) + ' &bull; ' + escapeHTML(sammy.bpm) + '</span>' +
+            '<h3 class="uplink-name" style="margin-top:6px;">Sammy</h3>' +
+            '<div style="font-size:0.86rem; color:#fce7f3;">Now: <strong>' + escapeHTML(sammy.activity) + '</strong></div>' +
+            '<div style="margin-top:6px;">' + ecgSvg("#ff4da6", sammy.sleeping) + '</div>' +
+            '<div class="sub" style="margin-top:4px; line-height:1.45;">Awake 05–23 &bull; Sleep 23–05 &bull; Wed–Sat: Work (w/ shift transit) &bull; Sun–Tue: Home / Off</div>' +
+          '</div>' +
+        '</div>';
+    } else if (kind === "edit-kpi") {
+      const kDef = getTopKpiDefs().find(x => x.id === id);
+      if (!kDef) return;
+      tag = "EDIT KPI TILE";
+      title = "Edit " + kDef.label;
+      bodyHTML =
+        '<form class="brand-edit-box" id="editKpiForm" data-kpi-id="' + escapeHTML(kDef.id) + '">' +
+          '<label style="font-size:0.75rem; color:var(--muted);">Value<input type="text" id="ekVal" required value="' + escapeHTML(kDef.value) + '" style="width:100%; margin-top:4px;"></label>' +
+          '<label style="font-size:0.75rem; color:var(--muted);">Label<input type="text" id="ekLabel" required value="' + escapeHTML(kDef.label) + '" style="width:100%; margin-top:4px;"></label>' +
+          '<label style="font-size:0.75rem; color:var(--muted);">Subtitle Hint<input type="text" id="ekHint" value="' + escapeHTML(kDef.hint) + '" style="width:100%; margin-top:4px;"></label>' +
+          '<button type="submit" class="btn primary sm" style="align-self:flex-start; margin-top:6px;">Save KPI Tile</button>' +
+        '</form>';
+    } else if (kind === "custom-tile") {
+      const ct = customTiles.find(x => x.id === id);
+      if (!ct) return;
+      tag = ct.tag || "CUSTOM TILE";
+      title = ct.title;
+      bodyHTML = '<div class="detail-callout">' + escapeHTML(ct.short || "Custom editable tile saved locally in your Hub.") + '</div>';
+      footHTML = '<button type="button" class="btn sm" data-edit-tile="' + escapeHTML(ct.id) + '">Edit Tile</button>';
+    } else if (kind === "edit-tile") {
+      const isNew = id === "__new__";
+      const existingCustom = customTiles.find(x => x.id === id);
+      const ov = tileEdits[id] || {};
+      tag = isNew ? "NEW TILE" : "EDIT TILE";
+      title = isNew ? "Add Custom Tile" : "Edit Tile";
+      bodyHTML =
+        '<form class="brand-edit-box" id="editTileForm" data-tile-id="' + escapeHTML(id) + '">' +
+          '<label style="font-size:0.75rem; color:var(--muted);">Tile Title<input type="text" id="etTitle" required value="' + escapeHTML(existingCustom ? existingCustom.title : (ov.title || "")) + '" placeholder="e.g. Weekend Projects" style="width:100%; margin-top:4px;"></label>' +
+          '<label style="font-size:0.75rem; color:var(--muted);">Tag / Badge<input type="text" id="etTag" value="' + escapeHTML(existingCustom ? existingCustom.tag : (ov.tag || "")) + '" placeholder="e.g. Active" style="width:100%; margin-top:4px;"></label>' +
+          '<label style="font-size:0.75rem; color:var(--muted);">Description<input type="text" id="etShort" value="' + escapeHTML(existingCustom ? existingCustom.short : (ov.short || "")) + '" placeholder="Short tile summary" style="width:100%; margin-top:4px;"></label>' +
+          '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">' +
+            '<button type="submit" class="btn primary sm">Save Tile</button>' +
+            (existingCustom ? '<button type="button" class="btn danger sm" id="deleteCustomTileBtn">Delete Tile</button>' : '') +
+          '</div>' +
+        '</form>';
+    } else if (kind === "edit-contact") {
+      const ct = contactsList.find(x => x.id === id);
+      if (!ct) return;
+      tag = "EDIT CONTACT";
+      title = "Edit " + ct.name;
+      bodyHTML =
+        '<form class="brand-edit-box" id="editContactForm" data-ct-id="' + escapeHTML(ct.id) + '">' +
+          '<label style="font-size:0.75rem; color:var(--muted);">Name<input type="text" id="ecName" required value="' + escapeHTML(ct.name) + '" style="width:100%; margin-top:4px;"></label>' +
+          '<label style="font-size:0.75rem; color:var(--muted);">Phone<input type="tel" id="ecPhone" placeholder="(555) 123-4567" value="' + escapeHTML(ct.phone || "") + '" style="width:100%; margin-top:4px;"></label>' +
+          '<label style="font-size:0.75rem; color:var(--muted);">Email<input type="email" id="ecEmail" placeholder="name@example.com" value="' + escapeHTML(ct.email || "") + '" style="width:100%; margin-top:4px;"></label>' +
+          '<label style="font-size:0.75rem; color:var(--muted);">Badge Label<input type="text" id="ecBadge" value="' + escapeHTML(ct.badge) + '" style="width:100%; margin-top:4px;"></label>' +
+          '<div class="brand-edit-row">' +
+            '<select id="ecGroup"><option value="Friends"' + (ct.group === "Friends" ? " selected" : "") + '>Friends</option><option value="Family"' + (ct.group === "Family" ? " selected" : "") + '>Family</option></select>' +
+            '<select id="ecStyle">' +
+              '<option value="spidey"' + (ct.style === "spidey" ? " selected" : "") + '>PS4 Spider-Man (Red/Blue)</option>' +
+              '<option value="pink"' + (ct.style === "pink" ? " selected" : "") + '>Stark Pink (Hello Kitty)</option>' +
+              '<option value="purple"' + (ct.style === "purple" ? " selected" : "") + '>Purple (Kuromi)</option>' +
+              '<option value="cyan"' + (ct.style === "cyan" ? " selected" : "") + '>Arc Cyan</option>' +
+            '</select>' +
+          '</div>' +
+          '<div style="display:flex; gap:8px; margin-top:6px;"><button type="submit" class="btn primary sm">Save Contact</button></div>' +
+        '</form>';
+    } else if (kind === "uplinks") {
+      tag = "ALL CONTACTS";
+      title = "Transmission Uplinks";
+      const _filtered = uplinksFilter === "all"
+        ? contactsList
+        : contactsList.filter(c => (uplinksFilter === "Family" ? c.group === "Family" : c.group !== "Family"));
+      bodyHTML =
+        '<div class="uplinks-toolbar">' +
+          '<div class="owner-tabs uplinks-filter-bar" role="tablist" aria-label="Filter contacts">' +
+            '<button type="button" class="owner-tab-btn' + (uplinksFilter === "all" ? " active" : "") + '" data-uplink-filter="all">All</button>' +
+            '<button type="button" class="owner-tab-btn' + (uplinksFilter === "Family" ? " active" : "") + '" data-uplink-filter="Family">Family</button>' +
+            '<button type="button" class="owner-tab-btn' + (uplinksFilter === "Friends" ? " active" : "") + '" data-uplink-filter="Friends">Friends</button>' +
+          '</div>' +
+          '<button type="button" class="btn primary sm uplinks-add-toggle" id="toggleAddContactDrawer" aria-expanded="' + (uplinksDrawerOpen ? "true" : "false") + '" title="Add Contact">+</button>' +
+        '</div>' +
+        (uplinksDrawerOpen
+          ? '<form class="add-contact-form uplinks-add-drawer" id="addContactForm">' +
+              '<input type="text" id="newCtName" placeholder="Name" required>' +
+              '<input type="tel" id="newCtPhone" placeholder="Phone number (optional)">' +
+              '<input type="email" id="newCtEmail" placeholder="Email (optional)">' +
+              '<select id="newCtGroup"><option value="Family">Family</option><option value="Friends">Friends</option></select>' +
+              '<select id="newCtRing" aria-label="Badge ring color">' +
+                '<option value="#22c55e">Green Ring</option>' +
+                '<option value="#ef4444">Red Ring</option>' +
+                '<option value="#38bdf8">Blue Ring</option>' +
+                '<option value="#a855f7">Purple Ring</option>' +
+                '<option value="#f59e0b">Gold Ring</option>' +
+                '<option value="#00e5ff">Cyan Ring</option>' +
+              '</select>' +
+              '<label class="uplinks-file-lbl">Badge Photo <input type="file" id="newCtPhoto" accept="image/*"></label>' +
+              '<label class="uplinks-file-lbl">Badge Sound (.mp3) <input type="file" id="newCtSound" accept="audio/mpeg,.mp3"></label>' +
+              '<button type="submit" class="btn primary sm">Save Contact</button>' +
+            '</form>'
+          : '') +
+        '<div class="uplinks-grid">' +
+          (_filtered.length ? _filtered.map(contactCardHTML).join("") : '<div class="empty-state">No contacts in this group yet.</div>') +
+        '</div>';
+    } else if (kind === "deadlines") {
+      const totalD = REAL_LIFE_DEADLINES.length + GAME_DEADLINES.length;
+      tag = totalD + " ACTIVE";
+      tagVariant = "amber";
+      title = "Deadlines Tracker";
+      bodyHTML =
+        '<div class="owner-tabs" role="group" aria-label="Deadline category">' +
+          '<button type="button" class="owner-tab-btn' + (deadlineTab === "real" ? " active" : "") + '" data-dl-tab="real">Real-Life (' + REAL_LIFE_DEADLINES.length + ')</button>' +
+          '<button type="button" class="owner-tab-btn' + (deadlineTab === "games" ? " active" : "") + '" data-dl-tab="games">Video Games (' + GAME_DEADLINES.length + ')</button>' +
+          '<button type="button" class="owner-tab-btn' + (deadlineTab === "collabs" ? " active" : "") + '" data-dl-tab="collabs">Fast Food Collabs</button>' +
+        '</div>' +
+        (deadlineTab === "real"
+          ? '<div class="cmd-detail-list">' + REAL_LIFE_DEADLINES.map(d =>
+              '<div class="cmd-detail-row"><div><div class="lbl">' + escapeHTML(d.title) + '</div><div class="sub">' + escapeHTML(d.note) + '</div></div><div class="val" style="font-size:0.74rem; color:var(--amber-soft);">' + escapeHTML(d.due) + '</div></div>'
+            ).join("") + '</div>'
+          : (deadlineTab === "games"
+            ? (function () {
+                const fnList = GAME_DEADLINES.filter(g => /fortnite/i.test(g.title));
+                const owList = GAME_DEADLINES.filter(g => /overwatch/i.test(g.title));
+                const otherList = GAME_DEADLINES.filter(g => !/fortnite|overwatch/i.test(g.title));
+                const renderRows = (arr) => '<div class="cmd-detail-list">' + arr.map(g =>
+                  '<div class="cmd-detail-row vg-dl-row">' +
+                    '<div class="vg-dl-meta"><div class="lbl">' + escapeHTML(g.title) + '</div><div class="sub">' + escapeHTML(g.display) + '</div></div>' +
+                    '<div class="countdown-pill vg-dl-countdown" data-countdown-iso="' + escapeHTML(g.targetIso) + '">' + formatCountdown(g.targetIso) + '</div>' +
+                  '</div>'
+                ).join("") + '</div>';
+                const makeFolder = (fid, label, arr) =>
+                  '<div class="ff-subtile is-collapsed vg-game-folder" data-vg-folder="' + fid + '">' +
+                    '<button type="button" class="ff-subtile-head" aria-expanded="false">' +
+                      '<div class="ff-subtile-info">' +
+                        '<div class="ff-subtile-title">' + label + '</div>' +
+                        '<div class="ff-subtile-meta">' + arr.length + ' active deadline' + (arr.length === 1 ? '' : 's') + '</div>' +
+                      '</div>' +
+                      '<span class="ff-subtile-chev">&#8250;</span>' +
+                    '</button>' +
+                    '<div class="ff-subtile-body">' + renderRows(arr) + '</div>' +
+                  '</div>';
+                return '<div class="ff-subtile-list">' +
+                  makeFolder("fortnite", "Fortnite", fnList) +
+                  makeFolder("overwatch", "Overwatch", owList) +
+                  (otherList.length ? makeFolder("other-games", "Other Games", otherList) : "") +
+                '</div>';
+              })()
+            : (typeof renderCollabsCleanHtml === "function" ? renderCollabsCleanHtml() : "")
+          )
+        );
+    } else if (kind === "ready-apps") {
+      const readyList = APPS.filter(a => READY_APPS_IDS.includes(a.id));
+      tag = readyList.length + " READY";
+      title = "Apps (Fully Functional)";
+      bodyHTML =
+        '<div class="detail-callout">Fully functional apps ready to use. Tap any item for full specs &amp; persisted checklist.</div>' +
+        '<div class="cmd-detail-list">' +
+          readyList.map(ap =>
+            '<button type="button" class="cmd-detail-row" style="width:100%; text-align:left; cursor:pointer; appearance:none;" data-open-kind="app" data-open-id="' + escapeHTML(ap.id) + '">' +
+              '<div><div class="lbl">' + escapeHTML(ap.title) + '</div><div class="sub">' + escapeHTML(ap.short) + '</div></div>' +
+              '<div class="val" style="font-size:0.76rem;">OPEN &#8599;</div>' +
+            '</button>'
+          ).join("") +
+        '</div>';
+    } else if (kind === "incubator") {
+      tag = INCUBATOR_ITEMS.length + " STAGING";
+      tagVariant = "amber";
+      title = "Apps & Trackers Incubator";
+      bodyHTML =
+        '<div class="detail-callout amber">Unfinished drafts, guides, and in-development trackers staged before graduating to Apps.</div>' +
+        '<div class="cmd-detail-list">' +
+          INCUBATOR_ITEMS.map(it =>
+            '<div class="cmd-detail-row"><div><div class="lbl">' + escapeHTML(it.title) + '</div><div class="sub">' + escapeHTML(it.detail) + '</div></div><div class="val" style="font-size:0.72rem; color:var(--amber-soft);">' + escapeHTML(it.stage) + '</div></div>'
+          ).join("") +
+        '</div>';
+    } else if (kind === "kpi-schedules") {
+      tag = "AUTOMATION & SCHEDULES";
+      title = "Automation & Schedules";
+      bodyHTML =
+        '<div class="detail-callout">Changes save locally here — tap <strong>Copy Schedule Request</strong> to paste to ' + escapeHTML(hubBranding.assistant) + ' in chat to update live schedules.</div>' +
+        '<div class="auto-card">' +
+          '<div class="auto-row"><div><div class="lbl">Google Keep Auto-Sync Interval</div><div class="sub">Preferred check cadence for Keep notes</div></div>' +
+          '<div class="auto-controls"><select id="keepSyncSelect">' +
+            ["Every 15m", "Every 30m", "1h", "Daily", "Manual"].map(opt =>
+              '<option value="' + opt + '"' + (automationPrefs.keepSync === opt ? " selected" : "") + '>' + opt + '</option>'
+            ).join("") +
+          '</select></div></div>' +
+        '</div>' +
+        '<div class="cmd-detail-list">' +
+          automationPrefs.tasks.map((t, idx) =>
+            '<div class="auto-card">' +
+              '<div class="auto-row">' +
+                '<div><div class="lbl">' + escapeHTML(t.title) + '</div><div class="sub">' + escapeHTML(t.window) + '</div></div>' +
+                '<label class="switch" aria-label="Toggle schedule"><input type="checkbox" data-auto-toggle="' + idx + '"' + (t.enabled ? " checked" : "") + '><span class="switch-track"><span class="switch-thumb"></span></span></label>' +
+              '</div>' +
+              '<div class="auto-controls">' +
+                '<select data-auto-freq="' + idx + '">' +
+                  ["Daily", "Weekly", "Hourly", "Paused"].map(fq => '<option value="' + fq + '"' + (t.freq === fq ? " selected" : "") + '>' + fq + '</option>').join("") +
+                '</select>' +
+                '<span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">Every</span>' +
+                '<input type="range" class="audio-slider" style="width:90px;" min="1" max="7" value="' + (t.interval || 1) + '" data-auto-interval="' + idx + '">' +
+                '<span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--cyan-soft);" id="autoIntVal-' + idx + '">' + (t.interval || 1) + 'x</span>' +
+              '</div>' +
+            '</div>'
+          ).join("") +
+        '</div>';
+      footHTML = '<button type="button" class="btn primary sm" id="copyScheduleReqBtn">Copy Schedule Request</button>';
+    } else if (kind === "kpi-apps") {
+      tag = APPS.length + " APPS & TRACKERS";
+      title = "Apps & Interactive Trackers";
+      bodyHTML =
+        '<div class="detail-callout">Tap any card below to open its full-screen specification and persisted quick-usage checklist.</div>' +
+        '<div class="cmd-detail-list">' +
+          APPS.map(ap =>
+            '<button type="button" class="cmd-detail-row" style="width:100%; text-align:left; cursor:pointer; appearance:none;" data-open-kind="app" data-open-id="' + escapeHTML(ap.id) + '">' +
+              '<div><div class="lbl">' + escapeHTML(ap.title) + '</div><div class="sub">' + escapeHTML(ap.short) + '</div></div>' +
+              '<div class="val" style="font-size:0.78rem;">OPEN &#8599;</div>' +
+            '</button>'
+          ).join("") +
+        '</div>';
+      footHTML = '<button type="button" class="btn primary sm" data-jump-tab="apps" id="kpiJumpApps">View Apps Tab &rarr;</button>';
+    } else if (kind === "kpi-open") {
+      const rem = openItems.filter(i => !i.done).length;
+      tag = rem + " REMAINING";
+      tagVariant = rem > 0 ? "amber" : "green";
+      title = "Unfinished Tasks";
+      detailTag.className = "tag" + (tagVariant ? " " + tagVariant : "");
+      detailTag.textContent = tag;
+      detailTitle.textContent = title;
+      detailBody.innerHTML = "";
+      const viewOpen = document.getElementById("view-open");
+      const sec = viewOpen ? viewOpen.querySelector("section.section-block") : null;
+      if (sec) detailBody.appendChild(sec);
+      detailFoot.innerHTML = '';
+      detailFoot.style.display = 'none';
+      detailModal.classList.remove("holo-flash");
+      void detailModal.offsetWidth;
+      detailModal.classList.add("open", "holo-flash");
+      if (typeof pushPageHistory === "function") pushPageHistory("detail");
+      if (typeof showToast === "function") showToast("OPENED: " + title);
+      return;
+    } else if (kind === "cmdstats") {
+      tag = "VERIFIED TOTALS";
+      tagVariant = "";
+      title = "Command Activity (Verified Totals)";
+      bodyHTML =
+        '<div class="detail-callout">Synced snapshot &middot; Live Gemini quota isn&rsquo;t accessible in chat. These numbers reflect verified actions across Dec 17–18, 2026.</div>' +
+        '<div class="spec-grid">' +
+          '<div class="spec-box"><div class="k">Manual Extra Commands Logged</div><div class="v" id="modalExtraCmdCount" style="color:var(--cyan); font-family:var(--font-mono); font-size:1.15rem;">' + extraLoggedCommands + '</div></div>' +
+          '<div class="spec-box"><div class="k">Quick Tally</div><div class="v"><button type="button" class="btn primary sm" id="logPlusOneBtn">+1 Log Command</button></div></div>' +
+        '</div>' +
+        '<div><p class="detail-section-label">' + escapeHTML(COMMAND_STATS.dailyLabel) + '</p>' +
+          '<div class="cmd-detail-list">' +
+            COMMAND_STATS.daily.map(r =>
+              '<div class="cmd-detail-row"><div><div class="lbl">' + escapeHTML(r.label) + '</div><div class="sub">' + escapeHTML(r.note) + '</div></div><div class="val">' + escapeHTML(r.value) + '</div></div>'
+            ).join("") +
+          '</div>' +
+        '</div>' +
+        '<div><p class="detail-section-label">' + escapeHTML(COMMAND_STATS.weeklyLabel) + '</p>' +
+          '<div class="cmd-detail-list">' +
+            COMMAND_STATS.weekly.map(r =>
+              '<div class="cmd-detail-row"><div><div class="lbl">' + escapeHTML(r.label) + '</div><div class="sub">' + escapeHTML(r.note) + '</div></div><div class="val">' + escapeHTML(r.value) + '</div></div>'
+            ).join("") +
+          '</div>' +
+        '</div>';
+    } else if (kind === "open") {
+      const item = openItems.find(x => x.id === id);
+      if (!item) return;
+      tag = item.done ? "Completed" : (item.priority.toUpperCase() + " PRIORITY");
+      tagVariant = item.done ? "green" : (item.priority === "high" ? "amber" : "");
+      title = item.title;
+      bodyHTML =
+        '<div class="detail-callout ' + (item.done ? "" : "amber") + '">' +
+          escapeHTML(item.note || "No extra notes recorded for this item.") +
+        '</div>' +
+        '<div class="spec-grid">' +
+          '<div class="spec-box"><div class="k">Status</div><div class="v">' + (item.done ? "Completed" : "Open / Remaining") + '</div></div>' +
+          '<div class="spec-box"><div class="k">Priority</div><div class="v" style="text-transform:capitalize;">' + escapeHTML(item.priority || "normal") + '</div></div>' +
+        '</div>';
+      footHTML =
+        '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+          '<button type="button" class="btn ' + (item.done ? "ghost" : "primary") + ' sm" data-modal-toggle-id="' + escapeHTML(item.id) + '">' + (item.done ? "Mark Remaining" : "Mark Completed") + '</button>' +
+          (item.url ? '<a class="btn amber sm" href="' + escapeHTML(item.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(item.urlLabel || "Open Link") + ' &#8599;</a>' : '') +
+        '</div>';
+    }
+
+    detailTag.className = "tag" + (tagVariant ? " " + tagVariant : "");
+    detailTag.textContent = tag;
+    detailTitle.textContent = title;
+    detailBody.innerHTML = bodyHTML;
+    const _hasActionBtn = /<button\b|<a\b/i.test(footHTML || '');
+    if (_hasActionBtn) { detailFoot.innerHTML = footHTML; detailFoot.style.display = 'flex'; } else { detailFoot.innerHTML = ''; detailFoot.style.display = 'none'; }
+    detailModal.classList.remove("holo-flash");
+    void detailModal.offsetWidth;
+    detailModal.classList.add("open", "holo-flash");
+    if (detailModal && !detailModal.classList.contains("open")) pushPageHistory("detail");
+    const shortTitle = title.length > 34 ? title.slice(0, 32).trim() + "…" : title;
+    showToast("OPENED: " + shortTitle);
+  }
+
+  function pushPageHistory(pageName) {
+    try {
+      if (!history.state || history.state.jchPage !== pageName) {
+        history.pushState({ jchPage: pageName }, "");
+      }
+    } catch (_) {}
+  }
+
+  function closeDetail(fromPopState) {
+    try { if (typeof stopUplinkNoiseLoop === "function") stopUplinkNoiseLoop(); } catch (_) {}
+    const _cmR = document.getElementById("closeModalBtn");
+    if (_cmR) {
+      _cmR.innerHTML = "&larr; Back";
+      _cmR.setAttribute("aria-label", "Back");
+      if (typeof window._jchRestoreChecklistPanel === "function") window._jchRestoreChecklistPanel();
+    }
+    window._jchCurrentDetailKind = "";
+    window._jchCurrentDetailId = "";
+    const wasOpen = detailModal.classList.contains("open");
+    if (typeof window._jchRestoreChecklistPanel === "function") window._jchRestoreChecklistPanel();
+    if (wasOpen) playSfx("close");
+    detailModal.classList.remove("open", "holo-flash");
+    if (selectedTileEl) {
+      selectedTileEl.classList.remove("tile-selected");
+      selectedTileEl = null;
+    }
+    if (wasOpen && !fromPopState) {
+      try {
+        /* v0.1.77: history.back managed by stepBackOneLevel */
+      } catch (_) {}
+    }
+  
+    if (typeof resetFolders === "function") resetFolders();
+    const _dmC = document.getElementById("detailModal");
+    if (_dmC) _dmC.classList.remove("open");
+  }
+  window.setDeadlineTab = function (t) { deadlineTab = t; };
+  window.closeDetail = closeDetail;
+
+  /* v0.1.77: duplicate popstate removed — handled by single stepBackOneLevel() listener */
+function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast("Copied URL to clipboard")).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast("Copied URL to clipboard");
+    } catch (_) {
+      showToast("Copy unavailable");
+    }
+    document.body.removeChild(ta);
+  }
+
+  function toggleOpenItem(id) {
+    const item = openItems.find(x => x.id === id);
+    if (!item) return;
+    item.done = !item.done;
+    saveJSON(STORAGE_KEY_ITEMS, openItems);
+    playSfx(item.done ? "check" : "uncheck");
+    renderAll();
+    showToast(item.done ? "Marked completed" : "Moved back to remaining");
+  }
+
+  function deleteOpenItem(id) {
+    openItems = openItems.filter(x => x.id !== id);
+    saveJSON(STORAGE_KEY_ITEMS, openItems);
+    renderAll();
+    showToast("Item removed");
+  }
+
+  // Event delegation
+  document.addEventListener("click", (e) => {
+    const tabJump = e.target.closest("[data-jump-tab]");
+    if (tabJump) {
+      playSfx("tab");
+      if (detailModal.classList.contains("open")) closeDetail(true);
+      setTab(tabJump.dataset.jumpTab, true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    const tabBtn = e.target.closest(".tab-btn");
+    if (tabBtn) {
+      playSfx("tab");
+      setTab(tabBtn.dataset.tab, true);
+      return;
+    }
+
+    const cmdModeBtn = e.target.closest("[data-cmd-mode]");
+    if (cmdModeBtn) {
+      e.stopPropagation();
+      cmdStatsMode = cmdModeBtn.dataset.cmdMode;
+      playSfx("tick");
+      renderCommandStatsCard();
+      showToast("STATS: " + cmdStatsMode.toUpperCase());
+      return;
+    }
+
+    const plusOneBtn = e.target.closest("#logPlusOneBtn");
+    if (plusOneBtn) {
+      extraLoggedCommands += 1;
+      saveJSON(STORAGE_KEY_CMD_COUNT, extraLoggedCommands);
+      playSfx("log");
+      const mEl = document.getElementById("modalExtraCmdCount");
+      if (mEl) mEl.textContent = String(extraLoggedCommands);
+      renderCommandStatsCard();
+      showToast("LOGGED +1 COMMAND (" + extraLoggedCommands + ")");
+      return;
+    }
+
+    const ownerBtn = e.target.closest("[data-act-owner]");
+    if (ownerBtn) {
+      activityOwner = ownerBtn.dataset.actOwner;
+      document.querySelectorAll("[data-act-owner]").forEach(b => b.classList.toggle("active", b === ownerBtn));
+      playSfx("tick");
+      renderActivityViews();
+      return;
+    }
+
+    const dlTabBtn = e.target.closest("[data-dl-tab]");
+    if (dlTabBtn) {
+      deadlineTab = dlTabBtn.dataset.dlTab;
+      playSfx("tick");
+      openDetail("deadlines", "deadlines");
+      return;
+    }
+
+    const actFilterBtn = e.target.closest("[data-act-filter]");
+    if (actFilterBtn) {
+      activityFilter = actFilterBtn.dataset.actFilter;
+      document.querySelectorAll("[data-act-filter]").forEach(b => b.classList.toggle("active", b === actFilterBtn));
+      playSfx("tick");
+      renderActivityViews();
+      return;
+    }
+
+    const delActBtn = e.target.closest("[data-del-activity]");
+    if (delActBtn) {
+      const aid = delActBtn.dataset.delActivity;
+      activityLog = activityLog.filter(x => x.id !== aid);
+      saveJSON(STORAGE_KEY_ACTIVITY, activityLog);
+      playSfx("uncheck");
+      renderAll();
+      showToast("LOG ENTRY REMOVED");
+      return;
+    }
+
+    const filterBtn = e.target.closest("[data-filter]");
+    if (filterBtn) {
+      openFilter = filterBtn.dataset.filter;
+      document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b === filterBtn));
+      playSfx("tick");
+      renderFullOpen();
+      return;
+    }
+
+    const toggleBtn = e.target.closest("[data-toggle-id]");
+    if (toggleBtn) {
+      e.stopPropagation();
+      toggleOpenItem(toggleBtn.dataset.toggleId);
+      return;
+    }
+
+    const delBtn = e.target.closest("[data-delete-id]");
+    if (delBtn) {
+      e.stopPropagation();
+      deleteOpenItem(delBtn.dataset.deleteId);
+      return;
+    }
+
+    const usageRow = e.target.closest("[data-usage-app]");
+    if (usageRow) {
+      const appId = usageRow.dataset.usageApp;
+      const idx = usageRow.dataset.usageIdx;
+      if (!usageChecks[appId]) usageChecks[appId] = {};
+      usageChecks[appId][idx] = !usageChecks[appId][idx];
+      saveJSON(STORAGE_KEY_CHECKS, usageChecks);
+      playSfx(usageChecks[appId][idx] ? "check" : "uncheck");
+      usageRow.classList.toggle("checked", !!usageChecks[appId][idx]);
+      usageRow.querySelector(".usage-box").innerHTML = usageChecks[appId][idx] ? "&#10003;" : "";
+      return;
+    }
+
+    const modalToggle = e.target.closest("[data-modal-toggle-id]");
+    if (modalToggle) {
+      const tid = modalToggle.dataset.modalToggleId;
+      toggleOpenItem(tid);
+      openDetail("open", tid);
+      return;
+    }
+
+    const copyEmailBtn = e.target.closest("[data-copy-email]");
+    if (copyEmailBtn) {
+      const addr = copyEmailBtn.dataset.copyEmail;
+      const who = copyEmailBtn.dataset.copyName || "Contact";
+      playSfx("check");
+      triggerCrtPulse(0.38, false);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(addr).then(() => showToast("COPIED: " + who.toUpperCase() + " EMAIL")).catch(() => fallbackCopy(addr));
+      } else {
+        fallbackCopy(addr);
+      }
+      return;
+    }
+
+    const copyBtn = e.target.closest("[data-copy-text]");
+    if (copyBtn) {
+      copyText(copyBtn.dataset.copyText);
+      return;
+    }
+
+    const opener = e.target.closest("[data-open-kind]");
+    if (opener && !e.target.closest("a")) {
+      playSfx("open");
+      if (selectedTileEl) selectedTileEl.classList.remove("tile-selected");
+      if (opener.classList.contains("tile")) {
+        opener.classList.remove("tile-clicked");
+        void opener.offsetWidth;
+        opener.classList.add("tile-clicked", "tile-selected");
+        selectedTileEl = opener;
+        setTimeout(() => opener.classList.remove("tile-clicked"), 440);
+      } else {
+        selectedTileEl = null;
+      }
+      if (opener.dataset.openKind === "open-audio") {
+        openSettingsBtn.click();
+        return;
+      }
+      openDetail(opener.dataset.openKind, opener.dataset.openId);
+      return;
+    }
+  });
+
+  /* v0.1.77: removed duplicate closeModalBtn listener — single onclick -> stepBackOneLevel() */
+  detailModal.addEventListener("click", (e) => {
+    if (e.target === detailModal) closeDetail();
+  });
+document.getElementById("searchInput").addEventListener("input", (e) => {
+    searchQuery = e.target.value.trim();
+    renderAll();
+  });
+
+  document.getElementById("addItemForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const titleEl = document.getElementById("newItemTitle");
+    const noteEl = document.getElementById("newItemNote");
+    const prioEl = document.getElementById("newItemPriority");
+    const title = titleEl.value.trim();
+    if (!title) return;
+    openItems.unshift({
+      id: "oi-custom-" + Date.now(),
+      title: title,
+      note: noteEl.value.trim(),
+      priority: prioEl.value,
+      done: false,
+      url: "",
+      urlLabel: ""
+    });
+    saveJSON(STORAGE_KEY_ITEMS, openItems);
+    titleEl.value = "";
+    noteEl.value = "";
+    playSfx("add");
+    renderAll();
+    showToast("Open item added");
+  });
+
+  document.getElementById("resetItemsBtn").addEventListener("click", () => {
+    confirmModal.classList.add("open");
+  });
+  document.getElementById("cancelResetBtn").addEventListener("click", () => {
+    confirmModal.classList.remove("open");
+  });
+  confirmModal.addEventListener("click", (e) => {
+    if (e.target === confirmModal) confirmModal.classList.remove("open");
+  });
+  document.getElementById("confirmResetBtn").addEventListener("click", () => {
+    openItems = DEFAULT_OPEN_ITEMS.map(item => Object.assign({}, item));
+    saveJSON(STORAGE_KEY_ITEMS, openItems);
+    confirmModal.classList.remove("open");
+    renderAll();
+    if (typeof window._jchRefreshModalTodoUI === "function") window._jchRefreshModalTodoUI();
+    showToast("Default open items restored");
+  });
+
+  const _actFormEl = document.getElementById("activityForm"); if (_actFormEl) _actFormEl.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const inputEl = document.getElementById("activityInput");
+    const statusEl = document.getElementById("activityStatusSelect");
+    const text = inputEl.value.trim();
+    if (!text) return;
+    const mode = statusEl.value || "ACTIVE";
+
+    nowStatus = { mode: mode, text: text, isCustom: true };
+    saveJSON(STORAGE_KEY_NOW, nowStatus);
+
+    activityLog.unshift({
+      id: "act-custom-" + Date.now(),
+      owner: "ME",
+      time: formatCurrentTucsonTime(),
+      category: mode,
+      title: mode === "DONE" ? "Status Completed" : (mode === "WAITING" ? "Waiting on You" : "Status Update"),
+      detail: text,
+      custom: true
+    });
+    saveJSON(STORAGE_KEY_ACTIVITY, activityLog);
+    inputEl.value = "";
+    playSfx("log");
+    renderAll();
+    showToast("LOGGED: " + mode);
+  });
+
+  // ──────────────────────────────────────────────────────────────
+  // Procedural Web Audio API Ambient Soundscape & UI SFX Engine
+  // (100% self-contained, offline, zero external files)
+  // ──────────────────────────────────────────────────────────────
+  const SOUNDSCAPES = [
+    {
+      id: "stark-v3",
+      name: "Stark Lab Hum — Version 3",
+      badge: "Active Workshop • Default",
+      desc: "Full-bodied hum, telemetry pings, soft sonar sweeps & echoes."
+    },
+    {
+      id: "bond-watch",
+      name: "007 Watch Pause (Clean)",
+      badge: "Clean 36.01s Loop",
+      desc: "Static-free 36.01s music loop — pairs cleanly with standalone Q-Watch static SFX."
+    }
+  ];
+
+  const VALID_MODES = SOUNDSCAPES.map(x => x.id);
+  const audioPrefsDefault = { mode: "stark-v3", volume: 100, sfx: true };
+  let audioPrefs = loadJSON(STORAGE_KEY_AUDIO, null);
+  if (!audioPrefs || typeof audioPrefs !== "object") {
+    audioPrefs = Object.assign({}, audioPrefsDefault);
+  }
+  if (!["stark-v3", "bond-watch"].includes(audioPrefs.mode)) audioPrefs.mode = "stark-v3";
+  if (!VALID_MODES.includes(audioPrefs.mode)) audioPrefs.mode = "stark-v3";
+  audioPrefs.volume = Math.max(0, Math.min(100, Number.isFinite(Number(audioPrefs.volume)) ? Number(audioPrefs.volume) : 100));
+  audioPrefs.sfx = audioPrefs.sfx !== false;
+  window.audioPrefs = audioPrefs;
+  window.ensureAudioContext = function () { return typeof ensureAudioContext === "function" ? ensureAudioContext() : null; };
+
+  const settingsAudioStatusPill = document.getElementById("settingsAudioStatusPill");
+  const settingsAudioStatusText = document.getElementById("settingsAudioStatusText");
+  const openSettingsBtn = document.getElementById("openSettingsBtn");
+  const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+  const settingsModal = document.getElementById("settingsModal");
+  const settingsAmbientToggle = document.getElementById("settingsAmbientToggle");
+  const settingsSfxToggle = document.getElementById("settingsSfxToggle");
+  const settingsActiveSoundLabel = document.getElementById("settingsActiveSoundLabel");
+  const audioVolume = document.getElementById("audioVolume");
+  const audioVolPct = document.getElementById("audioVolPct");
+  const testChimeBtn = document.getElementById("testChimeBtn");
+
+  audioVolume.value = String(audioPrefs.volume);
+  audioVolPct.textContent = audioPrefs.volume + "%";
+
+  function getSoundMeta(id) {
+    return SOUNDSCAPES.find(x => x.id === id) || SOUNDSCAPES[1];
+  }
+
+  function renderSoundscapeList() {
+    settingsActiveSoundLabel.textContent = getSoundMeta(audioPrefs.mode).name;
+  }
+
+  let audioCtx = null;
+  let masterGain = null;
+  let ambientBus = null;
+  let sfxBus = null;
+  let analyserNode = null;
+  let signalData = null;
+  let lastGlitchAt = 0;
+  let isAmbientPlaying = false;
+  let userManuallyMuted = false;
+  let autoBootDone = false;
+  let activeVoiceCleanup = null;
+  let lastHoverAt = 0;
+
+  function ensureAudioContext() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+
+      const limiter = audioCtx.createDynamicsCompressor();
+      limiter.threshold.value = -9;
+      limiter.knee.value = 12;
+      limiter.ratio.value = 5;
+      limiter.attack.value = 0.004;
+      limiter.release.value = 0.14;
+      analyserNode = audioCtx.createAnalyser();
+      analyserNode.fftSize = 64;
+      analyserNode.smoothingTimeConstant = 0.78;
+      signalData = new Uint8Array(analyserNode.frequencyBinCount);
+      limiter.connect(analyserNode);
+      analyserNode.connect(audioCtx.destination);
+
+      const softClip = audioCtx.createWaveShaper();
+      const curveLen = 1024;
+      const curve = new Float32Array(curveLen);
+      for (let i = 0; i < curveLen; i++) {
+        const x = (i * 2) / curveLen - 1;
+        curve[i] = Math.tanh(x * 1.25);
+      }
+      softClip.curve = curve;
+      softClip.oversample = "2x";
+      softClip.connect(limiter);
+
+      masterGain = audioCtx.createGain();
+      const _safeMasterPct = (audioPrefs.sfx !== false && (!Number.isFinite(Number(audioPrefs.volume)) || Number(audioPrefs.volume) <= 0)) ? 85 : Number(audioPrefs.volume);
+      if (audioPrefs.sfx !== false && _safeMasterPct !== audioPrefs.volume) audioPrefs.volume = _safeMasterPct;
+      masterGain.gain.value = Math.max(0.8, (_safeMasterPct / 100) * 1.0);
+      masterGain.connect(softClip);
+
+      ambientBus = audioCtx.createGain();
+      ambientBus.gain.value = 0.0001;
+      ambientBus.connect(masterGain);
+
+      // Higher SFX bus so chimes & gunfire sit cleanly above the hum
+      sfxBus = audioCtx.createGain();
+      sfxBus.gain.value = 0.75;
+      sfxBus.connect(masterGain);
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    ensureWatchStaticBuf();
+    return audioCtx;
+  }
+
+  function createSoftReverbImpulse(ctx, seconds, decay) {
+    const rate = ctx.sampleRate;
+    const len = Math.floor(rate * seconds);
+    const impulse = ctx.createBuffer(2, len, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = impulse.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+      }
+    }
+    return impulse;
+  }
+
+  function createPinkNoiseBuffer(ctx, seconds) {
+    const rate = ctx.sampleRate;
+    const len = Math.floor(rate * seconds);
+    const buffer = ctx.createBuffer(2, len, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const out = buffer.getChannelData(ch);
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        b3 = 0.86650 * b3 + white * 0.3104856;
+        b4 = 0.55000 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.0168980;
+        out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
+        b6 = white * 0.115926;
+      }
+    }
+    return buffer;
+  }
+
+  function stopCurrentVoice(fadeSec) {
+    if (!activeVoiceCleanup) return;
+    const cleanup = activeVoiceCleanup;
+    activeVoiceCleanup = null;
+    cleanup(fadeSec == null ? 0.3 : fadeSec);
+  }
+
+  function startSoundscape(mode) {
+    const ctx = ensureAudioContext();
+    if (!ctx) {
+      showToast("Web Audio unavailable in this browser");
+      return;
+    }
+
+    stopCurrentVoice(0.28);
+
+    const now = ctx.currentTime;
+    let voiceTargetGain = 1.0;
+    if (mode === "stark-v3") voiceTargetGain = 1.65; // Smooth safe gain staging — zero chopping/clipping
+    else if (mode === "bond-watch") voiceTargetGain = 1.15;
+    else voiceTargetGain = 1.2;
+
+    const voiceGain = ctx.createGain();
+    voiceGain.gain.setValueAtTime(0.0001, now);
+    voiceGain.gain.linearRampToValueAtTime(voiceTargetGain, now + 0.22);
+    voiceGain.connect(ambientBus);
+
+    const stopList = [];
+    const disconnectList = [voiceGain];
+
+    if (mode === "stark-v3") {
+      const lpBase = 260;
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(lpBase, now);
+      lp.Q.setValueAtTime(0.9, now);
+      lp.connect(voiceGain);
+      disconnectList.push(lp);
+
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      lfo.type = "sine";
+      lfo.frequency.setValueAtTime(0.1, now);
+      lfoGain.gain.setValueAtTime(105, now);
+      lfo.connect(lfoGain);
+      lfoGain.connect(lp.frequency);
+      lfo.start(now);
+      stopList.push(lfo);
+      disconnectList.push(lfo, lfoGain);
+
+      const tones = [
+            { freq: 55, type: "sine", gain: 0.23 },
+            { freq: 110, type: "triangle", gain: 0.085 },
+            { freq: 164.81, type: "sine", gain: 0.05 },
+            { freq: 220, type: "sine", gain: 0.032 },
+            { freq: 220, type: "triangle", gain: 0.02 },
+            { freq: 329.63, type: "sine", gain: 0.013 }
+          ];
+
+      tones.forEach(t => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = t.type;
+        osc.frequency.setValueAtTime(t.freq * ((audioPrefs.mode === 'stark-v3' && audioPresetsByMode['stark-v3']) ? ((audioPresetsByMode['stark-v3'].humFreq || 100) / 100) : 1), now);
+        g.gain.setValueAtTime(t.gain, now);
+        osc.connect(g);
+        g.connect(lp);
+        osc.start(now);
+        stopList.push(osc);
+        disconnectList.push(osc, g);
+      });
+
+      let pingCancelled = false;
+      let pingTimer = null;
+      const scheduleConsolePing = () => {
+        if (pingCancelled) return;
+        const minMs = mode === "stark-v3" ? 16000 : 18000; // Fewer, calmer ambient pings
+        const spanMs = mode === "stark-v3" ? 14000 : 14000;
+        pingTimer = setTimeout(() => {
+          if (pingCancelled || !isAmbientPlaying || audioPrefs.mode !== mode) return;
+          try {
+            triggerCrtPulse(0.32, true);
+            const pt = ctx.currentTime;
+            const pingFreqs = [783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98];
+            const f = pingFreqs[Math.floor(Math.random() * pingFreqs.length)];
+            const posc = ctx.createOscillator();
+            const pg = ctx.createGain();
+            posc.type = "sine";
+            posc.frequency.setValueAtTime(f, pt);
+            posc.frequency.exponentialRampToValueAtTime(f * 1.015, pt + 0.09);
+
+            const peak = mode === "stark-v1" ? 0.018 : (mode === "stark-v2" ? 0.015 : 0.014);
+            pg.gain.setValueAtTime(0.0001, pt);
+            pg.gain.linearRampToValueAtTime(peak, pt + 0.025);
+            pg.gain.exponentialRampToValueAtTime(0.0001, pt + 1.25);
+
+            posc.connect(pg);
+            if (typeof ctx.createStereoPanner === "function") {
+              const ppan = ctx.createStereoPanner();
+              ppan.pan.setValueAtTime((Math.random() * 1.1) - 0.55, pt);
+              pg.connect(ppan);
+              ppan.connect(voiceGain);
+              setTimeout(() => { try { ppan.disconnect(); } catch (_) {} }, 1500);
+            } else {
+              pg.connect(voiceGain);
+            }
+            posc.start(pt);
+            posc.stop(pt + 1.35);
+
+            // Version 3: richer sonar/radar sweeps & subtle two-note echoes
+            if (mode === "stark-v3") {
+              if (Math.random() < 0.55) {
+                const eosc = ctx.createOscillator();
+                const eg = ctx.createGain();
+                eosc.type = "triangle";
+                eosc.frequency.setValueAtTime(f * 1.25, pt + 0.14);
+                eg.gain.setValueAtTime(0.0001, pt + 0.14);
+                eg.gain.linearRampToValueAtTime(0.017, pt + 0.16);
+                eg.gain.exponentialRampToValueAtTime(0.0001, pt + 0.85);
+                eosc.connect(eg);
+                eg.connect(voiceGain);
+                eosc.start(pt + 0.14);
+                eosc.stop(pt + 0.9);
+              }
+              if (Math.random() < 0.35) {
+                const sosc = ctx.createOscillator();
+                const sg = ctx.createGain();
+                sosc.type = "sine";
+                sosc.frequency.setValueAtTime(520, pt + 0.35);
+                sosc.frequency.exponentialRampToValueAtTime(1180, pt + 0.72);
+                sg.gain.setValueAtTime(0.0001, pt + 0.35);
+                sg.gain.linearRampToValueAtTime(0.014, pt + 0.44);
+                sg.gain.exponentialRampToValueAtTime(0.0001, pt + 0.92);
+                sosc.connect(sg);
+                sg.connect(voiceGain);
+                sosc.start(pt + 0.35);
+                sosc.stop(pt + 0.96);
+              }
+            }
+          } catch (_) {}
+          scheduleConsolePing();
+        }, minMs + Math.random() * spanMs);
+      };
+      scheduleConsolePing();
+      stopList.push({ stop: () => { pingCancelled = true; clearTimeout(pingTimer); } });
+    } else if (mode === "bond-watch") {
+      // v0.1.77: procedural audio fallback (no external mp3 fetch)
+      // Programmatically trims any MP3 encoder leading/trailing silence in PCM -> 0.00ms gap on mobile & desktop!
+      let cancelled = false;
+      let syncTimer = null;
+      let activeSrc = null;
+
+      const trimBufferPadding = (buf) => {
+        try {
+          const chCount = buf.numberOfChannels;
+          const len = buf.length;
+          const thresh = 0.0022;
+          let start = 0;
+          let end = len - 1;
+          outerStart: for (let i = 0; i < Math.min(len, Math.floor(buf.sampleRate * 0.25)); i++) {
+            for (let c = 0; c < chCount; c++) {
+              if (Math.abs(buf.getChannelData(c)[i]) > thresh) { start = i; break outerStart; }
+            }
+          }
+          outerEnd: for (let i = len - 1; i > Math.max(start, len - Math.floor(buf.sampleRate * 0.25)); i--) {
+            for (let c = 0; c < chCount; c++) {
+              if (Math.abs(buf.getChannelData(c)[i]) > thresh) { end = i; break outerEnd; }
+            }
+          }
+          const newLen = Math.max(1, end - start + 1);
+          if (newLen >= len - 8) return buf;
+          const out = ctx.createBuffer(chCount, newLen, buf.sampleRate);
+          for (let c = 0; c < chCount; c++) {
+            out.getChannelData(c).set(buf.getChannelData(c).subarray(start, end + 1));
+          }
+          return out;
+        } catch (_) {
+          return buf;
+        }
+      };
+
+      const startProceduralFallback = () => {
+        if (cancelled || !isAmbientPlaying || audioPrefs.mode !== "bond-watch") return;
+        // Iconic ~120 BPM N64 GoldenEye espionage pause-menu groove:
+      // Driving chromatic bassline + punchy synth kick + metallic snare/rim + 16th ticking hats + Em/Em(maj7)/Em7/Em6 stabs
+      const spyReverb = ctx.createConvolver();
+      spyReverb.buffer = createSoftReverbImpulse(ctx, 1.8, 2.8);
+      const reverbSend = ctx.createGain();
+      reverbSend.gain.setValueAtTime(0.32, now);
+      spyReverb.connect(reverbSend);
+      reverbSend.connect(voiceGain);
+      disconnectList.push(spyReverb, reverbSend);
+
+      // Tight noise buffers for crisp snare/rim clack and ticking 16th hi-hats
+      const makeNoise = (sec, exp) => {
+        const nlen = Math.floor(ctx.sampleRate * sec);
+        const nb = ctx.createBuffer(1, nlen, ctx.sampleRate);
+        const nd = nb.getChannelData(0);
+        for (let i = 0; i < nlen; i++) {
+          nd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / nlen, exp);
+        }
+        return nb;
+      };
+      const hatBuf = makeNoise(0.032, 3.2);
+      const snareBuf = makeNoise(0.11, 2.1);
+
+      // 16-step classic driving chromatic spy bassline (120 BPM -> 125ms per 16th)
+      // Bar 1: E2-E2-F2-F2-F#2-F#2-F2-F2 syncopated groove
+      // Bar 2: Rising spy turn E2-F2-F#2-G2-F#2-F2-E2-B1
+      const bassBar1 = [82.41, 0, 82.41, 0, 87.31, 0, 87.31, 0, 92.50, 0, 92.50, 0, 87.31, 0, 87.31, 0];
+      const bassBar2 = [82.41, 0, 87.31, 0, 92.50, 0, 98.00, 0, 92.50, 0, 87.31, 0, 82.41, 0, 61.74, 0];
+      const chords = [
+        [329.63, 392.00, 493.88],          // Em
+        [329.63, 392.00, 493.88, 622.25],  // Em(maj7)
+        [329.63, 392.00, 493.88, 587.33],  // Em7
+        [329.63, 392.00, 493.88, 554.37]   // Em6
+      ];
+
+      let step16 = 0;
+      let bondStopped = false;
+      const playStep = () => {
+        if (bondStopped || !isAmbientPlaying || audioPrefs.mode !== "bond-watch") return;
+        try {
+          const pt = ctx.currentTime;
+          const bar = Math.floor(step16 / 16);
+          const sIdx = step16 % 16;
+
+          // 1. Punchy low synth kick on 1 (0), 2-and (6), 3 (8), 4-and (14)
+          if (sIdx === 0 || sIdx === 6 || sIdx === 8 || sIdx === 14) {
+            const k = ctx.createOscillator();
+            const kg = ctx.createGain();
+            k.type = "sine";
+            k.frequency.setValueAtTime(155, pt);
+            k.frequency.exponentialRampToValueAtTime(44, pt + 0.085);
+            kg.gain.setValueAtTime(0.0001, pt);
+            kg.gain.linearRampToValueAtTime(sIdx === 0 || sIdx === 8 ? 0.56 : 0.42, pt + 0.005);
+            kg.gain.exponentialRampToValueAtTime(0.0001, pt + 0.16);
+            k.connect(kg);
+            kg.connect(voiceGain);
+            k.start(pt);
+            k.stop(pt + 0.18);
+          }
+
+          // 2. Crisp metallic snare / rim clack on 2 (4) and 4 (12)
+          if (sIdx === 4 || sIdx === 12) {
+            const sn = ctx.createBufferSource();
+            sn.buffer = snareBuf;
+            const bp = ctx.createBiquadFilter();
+            bp.type = "bandpass";
+            bp.frequency.setValueAtTime(2200, pt);
+            bp.Q.setValueAtTime(1.4, pt);
+            const sg = ctx.createGain();
+            sg.gain.setValueAtTime(0.28, pt);
+            sg.gain.exponentialRampToValueAtTime(0.0001, pt + 0.11);
+            sn.connect(bp);
+            bp.connect(sg);
+            sg.connect(voiceGain);
+            sg.connect(spyReverb);
+            sn.start(pt);
+          }
+
+          // 3. Ticking 16th-note watch hi-hats (crisp metallic groove)
+          const hat = ctx.createBufferSource();
+          hat.buffer = hatBuf;
+          const hhp = ctx.createBiquadFilter();
+          hhp.type = "highpass";
+          hhp.frequency.setValueAtTime(6800, pt);
+          const hg = ctx.createGain();
+          const hatAccent = (sIdx % 4 === 2) ? 0.095 : (sIdx % 2 === 0 ? 0.065 : 0.038);
+          hg.gain.setValueAtTime(hatAccent, pt);
+          hg.gain.exponentialRampToValueAtTime(0.0001, pt + 0.032);
+          hat.connect(hhp);
+          hhp.connect(hg);
+          hg.connect(voiceGain);
+          hat.start(pt);
+
+          // 4. Driving chromatic spy bassline (sawtooth + sub triangle through snappy resonant LP filter)
+          const bf = (bar % 2 === 0 ? bassBar1 : bassBar2)[sIdx];
+          if (bf > 0) {
+            const bSaw = ctx.createOscillator();
+            const bSub = ctx.createOscillator();
+            const blp = ctx.createBiquadFilter();
+            const bg = ctx.createGain();
+
+            bSaw.type = "sawtooth";
+            bSaw.frequency.setValueAtTime(bf, pt);
+            bSub.type = "triangle";
+            bSub.frequency.setValueAtTime(bf, pt);
+
+            blp.type = "lowpass";
+            blp.Q.setValueAtTime(3.6, pt);
+            blp.frequency.setValueAtTime(980, pt);
+            blp.frequency.exponentialRampToValueAtTime(195, pt + 0.17);
+
+            const sgSub = ctx.createGain();
+            sgSub.gain.setValueAtTime(0.55, pt);
+
+            bg.gain.setValueAtTime(0.0001, pt);
+            bg.gain.linearRampToValueAtTime(0.32, pt + 0.008);
+            bg.gain.exponentialRampToValueAtTime(0.0001, pt + 0.21);
+
+            bSaw.connect(blp);
+            bSub.connect(sgSub);
+            sgSub.connect(blp);
+            blp.connect(bg);
+            bg.connect(voiceGain);
+
+            bSaw.start(pt);
+            bSub.start(pt);
+            bSaw.stop(pt + 0.23);
+            bSub.stop(pt + 0.23);
+          }
+
+          // 5. Classic espionage synth-string / electric-piano chord stabs on beat 1 (step 0) & syncopated stab on step 10
+          if (sIdx === 0 || sIdx === 10) {
+            const chord = chords[bar % chords.length];
+            chord.forEach((cf, ci) => {
+              const co = ctx.createOscillator();
+              const cg = ctx.createGain();
+              const clp = ctx.createBiquadFilter();
+              co.type = ci % 2 === 0 ? "triangle" : "sine";
+              co.frequency.setValueAtTime(cf, pt);
+              co.detune.setValueAtTime(ci % 2 === 0 ? -4 : 4, pt);
+              clp.type = "lowpass";
+              clp.frequency.setValueAtTime(1900, pt);
+              clp.frequency.exponentialRampToValueAtTime(680, pt + 0.48);
+
+              const peak = sIdx === 0 ? 0.068 : 0.044;
+              cg.gain.setValueAtTime(0.0001, pt);
+              cg.gain.linearRampToValueAtTime(peak, pt + 0.015);
+              cg.gain.exponentialRampToValueAtTime(0.0001, pt + (sIdx === 0 ? 0.56 : 0.32));
+
+              co.connect(clp);
+              clp.connect(cg);
+              cg.connect(voiceGain);
+              cg.connect(spyReverb);
+              co.start(pt);
+              co.stop(pt + 0.62);
+            });
+          }
+
+          step16++;
+        } catch (_) {}
+      };
+      playStep();
+      const bondTimer = setInterval(playStep, 125);
+      stopList.push({ stop: () => { bondStopped = true; clearInterval(bondTimer); } });
+      };
+
+      const startRealBuffer = (buf) => {
+        if (cancelled || !isAmbientPlaying || audioPrefs.mode !== "bond-watch") return;
+        try {
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+          src.connect(voiceGain);
+          src.start(ctx.currentTime);
+          activeSrc = src;
+        } catch (_) {
+          startProceduralFallback();
+        }
+      };
+
+      if (window._jchGoldenEyeBuf) {
+        startRealBuffer(window._jchGoldenEyeBuf);
+      } else {
+        fetch("assets/audio/goldeneye-pause-loop.mp3")
+          .then(res => {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.arrayBuffer();
+          })
+          .then(ab => ctx.decodeAudioData(ab))
+          .then(decoded => {
+            const cleanBuf = trimBufferPadding(decoded);
+            window._jchGoldenEyeBuf = cleanBuf;
+            startRealBuffer(cleanBuf);
+          })
+          .catch(() => {
+            startProceduralFallback();
+          });
+      }
+
+      stopList.push({
+        stop: () => {
+          cancelled = true;
+          clearInterval(syncTimer);
+          if (activeSrc) {
+            try { activeSrc.stop(); } catch (_) {}
+            try { activeSrc.disconnect(); } catch (_) {}
+          }
+        }
+      });
+    }
+
+    activeVoiceCleanup = function (fadeSec) {
+      const t = ctx.currentTime;
+      const dur = Math.max(0.08, fadeSec);
+      try {
+        voiceGain.gain.cancelScheduledValues(t);
+        voiceGain.gain.setValueAtTime(Math.max(0.0001, voiceGain.gain.value), t);
+        voiceGain.gain.linearRampToValueAtTime(0.0001, t + dur);
+      } catch (_) {}
+      setTimeout(() => {
+        stopList.forEach(node => { try { node.stop(); } catch (_) {} });
+        disconnectList.forEach(node => { try { node.disconnect(); } catch (_) {} });
+      }, Math.ceil((dur + 0.08) * 1000));
+    };
+  }
+
+  function updateAudioUI() {
+    if (settingsAudioStatusPill) settingsAudioStatusPill.classList.toggle("active", isAmbientPlaying);
+    if (settingsAudioStatusText) settingsAudioStatusText.textContent = isAmbientPlaying ? "ON" : "OFF";
+    settingsAmbientToggle.checked = isAmbientPlaying;
+    settingsSfxToggle.checked = audioPrefs.sfx;
+    renderSoundscapeList();
+  }
+
+  function toggleAmbientAudio(forceState) {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    const targetOn = typeof forceState === "boolean" ? forceState : !isAmbientPlaying;
+    const now = ctx.currentTime;
+
+    if (targetOn) {
+      userManuallyMuted = false;
+      autoBootDone = true;
+      isAmbientPlaying = true;
+      startSoundscape(audioPrefs.mode);
+      ambientBus.gain.cancelScheduledValues(now);
+      ambientBus.gain.setValueAtTime(Math.max(0.0001, ambientBus.gain.value), now);
+      ambientBus.gain.linearRampToValueAtTime(1.0, now + 0.18);
+      playSfx("poweron");
+      showToast("AUDIO: " + getSoundMeta(audioPrefs.mode).name);
+    } else {
+      userManuallyMuted = true;
+      autoBootDone = true;
+      isAmbientPlaying = false;
+      playSfx("poweroff");
+      ambientBus.gain.cancelScheduledValues(now);
+      ambientBus.gain.setValueAtTime(Math.max(0.0001, ambientBus.gain.value), now);
+      ambientBus.gain.linearRampToValueAtTime(0.0001, now + 0.28);
+      stopCurrentVoice(0.28);
+      showToast("BACKGROUND AUDIO PAUSED");
+    }
+    updateAudioUI();
+  }
+
+  function playSfx(kind) {
+    const _is007Sfx = (typeof hubThemeMode !== "undefined" && hubThemeMode === "007");
+    if (_is007Sfx && kind !== "poweron" && kind !== "close" && kind !== "hover" && kind !== "open" && kind !== "tab" && kind !== "bootTick") return;
+    if (_is007Sfx && kind === "close" && window._jchWatchChimeBuf) { playBufDirect(window._jchWatchChimeBuf, 0.78); return; }
+    if (_is007Sfx && (kind === "open" || kind === "tab") && typeof window.playPp7Shot === "function") { window.playPp7Shot(); return; }
+    if (kind === "poweron") {
+      triggerCrtPulse(0.56, false, true);
+    }
+    if (kind !== "bootTick" && (!audioPrefs.sfx || audioPrefs.volume <= 0)) return;
+    const ctx = ensureAudioContext();
+    if (!ctx || !sfxBus) return;
+
+    const now = ctx.currentTime;
+    const _isBlip = (kind === "tab" || kind === "hover" || kind === "tick");
+    const _sfxScale = (_isBlip ? (sfxVols.blip ?? 75) : (sfxVols.chimes ?? 85)) / 100;
+    const beep = (freqStart, freqEnd, startOffset, dur, peak, type) => {
+      peak = peak * _sfxScale;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freqStart, now + startOffset);
+      if (freqEnd !== freqStart) {
+        osc.frequency.exponentialRampToValueAtTime(freqEnd, now + startOffset + dur);
+      }
+      g.gain.setValueAtTime(0.0001, now + startOffset);
+      g.gain.linearRampToValueAtTime(peak, now + startOffset + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + dur);
+      osc.connect(g);
+      g.connect(sfxBus);
+      osc.start(now + startOffset);
+      osc.stop(now + startOffset + dur + 0.03);
+    };
+
+    if (kind === "poweron") {
+      beep(392.00, 523.25, 0, 0.16, 0.09, "sine");
+      beep(523.25, 659.25, 0.06, 0.2, 0.10, "sine");
+      beep(783.99, 1046.50, 0.13, 0.3, 0.085, "triangle");
+      beep(1318.51, 1567.98, 0.19, 0.32, 0.055, "sine");
+    } else if (kind === "poweroff") {
+      beep(659.25, 392.00, 0, 0.18, 0.075, "sine");
+      beep(392.00, 246.94, 0.05, 0.2, 0.055, "sine");
+    } else if (kind === "tab") {
+      if ((document.body.classList.contains("theme-007") || (typeof hubThemeMode !== "undefined" && hubThemeMode === "007")) && pp7Cfg && pp7Cfg.enabled) { if (typeof window.fireActiveQwatchGun === "function") { window.fireActiveQwatchGun(false); } else if (typeof playPp7Shot === "function") { playPp7Shot(); } return; }
+      beep(880, 1174.66, 0, 0.052, 0.085, "sine");
+      beep(1760, 1760, 0.025, 0.032, 0.032, "sine");
+    } else if (kind === "hover") {
+      beep(1174.66, 1318.51, 0, 0.026, 0.025, "sine");
+    } else if (kind === "open") {
+      if ((document.body.classList.contains("theme-007") || (typeof hubThemeMode !== "undefined" && hubThemeMode === "007")) && pp7Cfg && pp7Cfg.enabled) { if (typeof window.fireActiveQwatchGun === "function") { window.fireActiveQwatchGun(false); } else if (typeof playPp7Shot === "function") { playPp7Shot(); } return; }
+      beep(520, 1380, 0, 0.085, 0.058, "sine");
+      beep(783.99, 783.99, 0.055, 0.09, 0.075, "triangle");
+      beep(1174.66, 1174.66, 0.085, 0.16, 0.072, "sine");
+    } else if (kind === "close") {
+      beep(840, 420, 0, 0.078, 0.062, "sine");
+    } else if (kind === "check") {
+      beep(659.25, 659.25, 0, 0.12, 0.095, "sine");
+      beep(987.77, 987.77, 0.045, 0.18, 0.088, "sine");
+      beep(1318.51, 1318.51, 0.09, 0.24, 0.055, "triangle");
+    } else if (kind === "uncheck") {
+      beep(420, 290, 0, 0.065, 0.065, "sine");
+    } else if (kind === "add") {
+      beep(659.25, 659.25, 0, 0.07, 0.08, "sine");
+      beep(880.00, 880.00, 0.045, 0.09, 0.08, "sine");
+      beep(1174.66, 1174.66, 0.09, 0.18, 0.072, "sine");
+    } else if (kind === "tick") {
+      beep(1480, 1760, 0, 0.036, 0.058, "sine");
+    } else if (kind === "bootTick") {
+      beep(1480, 1760, 0, 0.048, 0.155, "sine");
+    } else if (kind === "log") {
+      beep(783.99, 783.99, 0, 0.065, 0.082, "sine");
+      beep(1174.66, 1174.66, 0.045, 0.085, 0.075, "triangle");
+      beep(1567.98, 1567.98, 0.09, 0.16, 0.068, "sine");
+    } else if (kind === "test") {
+      beep(783.99, 783.99, 0, 0.11, 0.095, "sine");
+      beep(1046.50, 1046.50, 0.055, 0.15, 0.088, "sine");
+      beep(1567.98, 1567.98, 0.11, 0.24, 0.068, "triangle");
+    }
+  }
+
+  // Controls
+  settingsAmbientToggle.addEventListener("change", (e) => toggleAmbientAudio(e.target.checked));
+
+  openSettingsBtn.addEventListener("click", () => {
+    playSfx("open");
+    renderSoundscapeList();
+    settingsModal.classList.remove("holo-flash");
+    void settingsModal.offsetWidth;
+    settingsModal.classList.add("open", "holo-flash");
+    pushPageHistory("settings");
+  });
+
+  function closeSettings(fromPopState) {
+    const wasOpen = settingsModal.classList.contains("open");
+    if (wasOpen) playSfx("close");
+    settingsModal.classList.remove("open", "holo-flash");
+    if (wasOpen && !fromPopState) {
+      try {
+        /* v0.1.77: history.back managed by stepBackOneLevel */
+      } catch (_) {}
+    }
+  }
+
+  closeSettingsBtn.addEventListener("click", closeSettings);
+  settingsModal.addEventListener("click", (e) => {
+    if (e.target === settingsModal) closeSettings();
+  });
+
+
+
+  audioVolume.addEventListener("input", (e) => {
+    const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+    audioPrefs.volume = val;
+    audioVolPct.textContent = val + "%";
+    saveJSON(STORAGE_KEY_AUDIO, audioPrefs);
+    if (audioCtx && masterGain) {
+      masterGain.gain.setTargetAtTime(Math.max(0.0001, (val / 100) * 1.0), audioCtx.currentTime, 0.04);
+    }
+  });
+
+  settingsSfxToggle.addEventListener("change", (e) => {
+    audioPrefs.sfx = e.target.checked;
+    saveJSON(STORAGE_KEY_AUDIO, audioPrefs);
+    updateAudioUI();
+    if (audioPrefs.sfx) {
+      playSfx("test");
+      showToast("SFX ENABLED");
+    } else {
+      showToast("SFX MUTED");
+    }
+  });
+
+  testChimeBtn.addEventListener("click", () => {
+    const prev = audioPrefs.sfx;
+    audioPrefs.sfx = true;
+    playSfx("test");
+    audioPrefs.sfx = prev;
+    showToast("TEST CHIME PLAYED");
+  });
+
+  // Subtle throttled hover blip on tiles (desktop only, once audio unlocked)
+  document.addEventListener("pointerenter", (e) => {
+    if (e.pointerType !== "mouse" || !audioCtx || audioCtx.state !== "running") return;
+    if (!e.target || !e.target.closest || !e.target.closest(".tile")) return;
+    const nowMs = Date.now();
+    if (nowMs - lastHoverAt < 220) return;
+    lastHoverAt = nowMs;
+    playSfx("hover");
+  }, true);
+
+  function attemptAutoStartAudio(fromGesture) {
+    if (userManuallyMuted) return;
+    if (autoBootDone && audioCtx && audioCtx.state === "running" && isAmbientPlaying) return;
+
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+
+    if (!isAmbientPlaying) {
+      isAmbientPlaying = true;
+      startSoundscape(audioPrefs.mode);
+      const now = ctx.currentTime;
+      ambientBus.gain.cancelScheduledValues(now);
+      ambientBus.gain.setValueAtTime(Math.max(0.0001, ambientBus.gain.value), now);
+      ambientBus.gain.linearRampToValueAtTime(1.0, now + 0.18);
+    }
+
+    if (ctx.state === "running") {
+      autoBootDone = true;
+      playSfx("poweron");
+      removeAutoUnlockListeners();
+    } else if (fromGesture) {
+      ctx.resume().then(() => {
+        if (!userManuallyMuted && ctx.state === "running" && !autoBootDone) {
+          autoBootDone = true;
+          playSfx("poweron");
+          removeAutoUnlockListeners();
+        }
+        updateAudioUI();
+      }).catch(() => {});
+    }
+    updateAudioUI();
+  }
+
+  function onFirstUserGesture(e) {
+    if (userManuallyMuted) {
+      removeAutoUnlockListeners();
+      return;
+    }
+    if (e.target && e.target.closest && e.target.closest("#settingsAmbientToggle")) {
+      removeAutoUnlockListeners();
+      return;
+    }
+    attemptAutoStartAudio(true);
+  }
+
+  function removeAutoUnlockListeners() {
+    document.removeEventListener("pointerdown", onFirstUserGesture, true);
+    document.removeEventListener("keydown", onFirstUserGesture, true);
+  }
+
+  document.addEventListener("pointerdown", onFirstUserGesture, true);
+  document.addEventListener("keydown", onFirstUserGesture, true);
+
+  isAmbientPlaying = true;
+  updateAudioUI();
+  try {
+    const bootCtx = ensureAudioContext();
+    if (bootCtx) {
+      startSoundscape(audioPrefs.mode);
+      const now = bootCtx.currentTime;
+      ambientBus.gain.cancelScheduledValues(now);
+      ambientBus.gain.setValueAtTime(Math.max(0.0001, ambientBus.gain.value), now);
+      ambientBus.gain.linearRampToValueAtTime(1.0, now + 0.18);
+      if (bootCtx.state === "running") {
+        autoBootDone = true;
+        playSfx("poweron");
+        removeAutoUnlockListeners();
+      }
+    }
+  } catch (_) {}
+
+  // ── 007 GoldenEye CRT Static & Live Telemetry Signal FX ──
+  const crtGlitchLine = document.getElementById("crtGlitchLine");
+  const hudHeaderEl = document.querySelector(".hud-header");
+  const settingsCrtToggle = document.getElementById("settingsCrtToggle");
+  const signalCanvas = document.getElementById("signalScope");
+  const signalWrap = document.getElementById("signalWrap");
+  const signalCtx = signalCanvas ? signalCanvas.getContext("2d") : null;
+  const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let crtEnabled = loadJSON(STORAGE_KEY_CRT, true);
+  if (typeof crtEnabled !== "boolean") crtEnabled = true;
+
+  function applyCrtState() {
+    document.body.classList.toggle("crt-enabled", crtEnabled && !prefersReducedMotion);
+    if (settingsCrtToggle) settingsCrtToggle.checked = crtEnabled;
+    if (signalWrap) signalWrap.style.opacity = crtEnabled ? "1" : "0.38";
+  }
+
+  const crtTearBand = document.getElementById("crtTearBand");
+  const crtTearBand2 = document.getElementById("crtTearBand2");
+  const crtTearBand3 = document.getElementById("crtTearBand3");
+
+  // Real extracted GoldenEye watch radio-static SFX (5.4 KB mono MP3, embedded base64)
+  /* v0.1.77: legacy static clip removed — unified in window.JCH_AUDIO */
+  window._jchWatchStaticBuf = null;
+  window._jchWatchStaticLoading = false;
+
+  function ensureWatchStaticBuf() {
+    if (window._jchWatchStaticBuf || window._jchWatchStaticLoading || !audioCtx) return;
+    const url = (window.JCH_AUDIO && window.JCH_AUDIO.QWATCH_FULL_B64) || "";
+    if (!url || typeof window.jchFetchAndDecodeAudio !== "function") return;
+    window._jchWatchStaticLoading = true;
+    window.jchFetchAndDecodeAudio(url, audioCtx,
+      buf => { window._jchWatchStaticBuf = buf; },
+      () => { window._jchWatchStaticLoading = false; }
+    );
+  }
+
+
+
+  function triggerCrtPulse(intensity, withStaticBlip, bypassCooldown) {
+    if (!crtEnabled || prefersReducedMotion) return;
+    const nowMs = Date.now();
+    if (!bypassCooldown && nowMs - lastGlitchAt < 340) return;
+    lastGlitchAt = nowMs;
+
+
+    if (crtGlitchLine) {
+      crtGlitchLine.style.top = (12 + Math.random() * 72).toFixed(1) + "%";
+      crtGlitchLine.classList.remove("pulse");
+      void crtGlitchLine.offsetWidth;
+      crtGlitchLine.classList.add("pulse");
+    }
+    if ((intensity || 0) >= 0.24) {
+      [
+        { el: crtTearBand, min: 34, span: 28 },
+        { el: crtTearBand2, min: 10, span: 22 },
+        { el: crtTearBand3, min: 64, span: 26 }
+      ].forEach(slot => {
+        if (!slot.el) return;
+        slot.el.style.top = (slot.min + Math.random() * slot.span).toFixed(1) + "%";
+        slot.el.classList.remove("pulse");
+        void slot.el.offsetWidth;
+        slot.el.classList.add("pulse");
+      });
+    }
+    if ((intensity || 0) >= 0.3) {
+      document.body.classList.remove("crt-burst");
+      void document.body.offsetWidth;
+      document.body.classList.add("crt-burst");
+      setTimeout(() => document.body.classList.remove("crt-burst"), 2460);
+    }
+    if (withStaticBlip) playStaticMicroBurst();
+  }
+
+  // Instant Boot-Up Sequence Controller synced to Web Audio
+  const bootOverlay = document.getElementById("bootOverlay");
+  const bootStatus = document.getElementById("bootStatus");
+  const bootEngageBtn = document.getElementById("bootEngageBtn");
+  let bootStarted = false;
+
+  function _runJarvisBootChoreo() {
+    if (bootStarted || !bootOverlay) return;
+    bootStarted = true;
+    const bootLog = document.getElementById("bootLog");
+    const bootPct = document.getElementById("bootPct");
+    const bootHex = document.getElementById("bootHex");
+    if (bootLog) bootLog.innerHTML = "";
+    if (bootPct) bootPct.textContent = "0%";
+    const is007Boot = (typeof hubThemeMode !== "undefined" && hubThemeMode === "007");
+    if (bootEngageBtn) bootEngageBtn.style.display = "none";
+    bootOverlay.classList.add("boot-running");
+
+    // Immediately launch AudioContext + Stark Lab Hum v2 + power-up chime
+    try {
+      const ctx = ensureAudioContext();
+      if (ctx) {
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        isAmbientPlaying = true;
+        userManuallyMuted = false;
+        autoBootDone = true;
+        startSoundscape(audioPrefs.mode);
+        const t = ctx.currentTime;
+        ambientBus.gain.cancelScheduledValues(t);
+        ambientBus.gain.setValueAtTime(Math.max(0.0001, ambientBus.gain.value), t);
+        ambientBus.gain.linearRampToValueAtTime(1.0, t + 0.18);
+        playSfx("poweron");
+        updateAudioUI();
+        removeAutoUnlockListeners();
+      }
+    } catch (_) {}
+
+    const pctStart = Date.now();
+    const pctDur = 6700;
+    const pctInterval = setInterval(() => {
+      const elapsed = Date.now() - pctStart;
+      const pct = Math.min(100, Math.round((elapsed / pctDur) * 100));
+      if (bootPct) bootPct.textContent = pct + "%";
+      if (pct >= 100) clearInterval(pctInterval);
+    }, 65);
+
+    const hexTimer = setInterval(() => {
+      if (!bootHex) return;
+      const addr = Math.floor(0x1000 + Math.random() * 0xefff).toString(16).toUpperCase();
+      const sec = String(1 + Math.floor(Math.random() * 12)).padStart(2, "0");
+      bootHex.textContent = "SYS // 0x" + addr + " · TUCSON SECTOR " + sec;
+    }, 190);
+
+    const addLogLine = (html) => {
+      if (!bootLog) return;
+      const div = document.createElement("div");
+      div.className = "boot-log-line";
+      div.innerHTML = html;
+      bootLog.appendChild(div);
+      bootLog.scrollTop = bootLog.scrollHeight;
+    };
+
+    const bootLines = is007Boot ? [
+      { delay: 120,  html: '&gt; Q-WATCH FIRMWARE... <span class="warn">CALIBRATING</span>', status: "CALIBRATING Q-WATCH", glitch: 0.4, blip: true },
+      { delay: 680,  html: '&gt; MI6 // Q-BRANCH UPLINK... <span class="ok">LINKED</span>', status: "LINKING Q-BRANCH", sfx: "tick" },
+      { delay: 1280, html: '&gt; AUDIO MATRIX [007]... <span class="ok">ARMED</span>', status: "ARMING 007 AUDIO", sfx: "tick" },
+      { delay: 1880, html: '&gt; PAUSE MENU LOOP [36.01s]... <span class="ok">SYNCED</span>', status: "SYNCING 007 PAUSE LOOP", sfx: "tick" },
+      { delay: 2520, html: '&gt; Q-WATCH STATIC SFX... <span class="ok">LOCKED</span>', status: "LOCKING STATIC SFX", sfx: "tick" },
+      { delay: 3160, html: '&gt; PP7 SUPPRESSOR CLICK... <span class="ok">VERIFIED</span>', status: "VERIFYING PP7 CLICK", sfx: "tick" },
+      { delay: 3820, html: '&gt; ARMOR BAR [BLUE]... <span class="ok">100%</span>', status: "ARMOR ONLINE", sfx: "tick" },
+      { delay: 4480, html: '&gt; HEALTH BAR [ORANGE]... <span class="ok">100%</span>', status: "HEALTH ONLINE", sfx: "tick" },
+      { delay: 5120, html: '&gt; GOLDENEYE CRT PHOSPHOR... <span class="warn">WARMING</span>', status: "WARMING CRT PHOSPHOR", glitch: 0.36, blip: false },
+      { delay: 5760, html: '&gt; ENCRYPTION LAYER... <span class="ok">ACTIVE</span>', status: "ENCRYPTION ACTIVE", sfx: "tick" },
+      { delay: 6380, html: '&gt; Q-WATCH INTERFACE... <span class="ok">ONLINE</span>', status: "Q-WATCH ONLINE", sfx: "log" }
+    ] : [
+      { delay: 120,  html: '&gt; ARC REACTOR CORE... <span class="warn">CALIBRATING</span>', status: "CALIBRATING ARC REACTOR", glitch: 0.4, blip: true },
+      { delay: 680,  html: '&gt; TUCSON SCHEDULES [3 ACTIVE]... <span class="ok">ARMED</span>', status: "ARMING 3 SCHEDULES", sfx: "tick" },
+      { delay: 1280, html: '&gt; AUDIO MATRIX [7 CHANNELS]... <span class="ok">LOCKED</span>', status: "LOCKING AUDIO MATRIX", sfx: "tick" },
+      { delay: 1880, html: '&gt; STARK LAB v3 + 007 WATCH... <span class="ok">SYNCED</span>', status: "SYNCING AUDIO MATRIX V3", sfx: "tick" },
+      { delay: 2520, html: '&gt; GMAIL DEEP CLEAN [7,529+]... <span class="ok">VERIFIED</span>', status: "VERIFYING INBOX SWEEP", sfx: "tick" },
+      { delay: 3160, html: '&gt; GOLDENEYE CRT PHOSPHOR... <span class="warn">WARMING</span>', status: "WARMING CRT PHOSPHOR", glitch: 0.34, blip: false },
+      { delay: 3820, html: '&gt; SIGNAL WAVEFORM ANALYSER... <span class="ok">ACTIVE</span>', status: "LOCKING SIGNAL SCOPE", sfx: "tick" },
+      { delay: 4480, html: '&gt; APP INCUBATOR [8 CARDS]... <span class="ok">READY</span>', status: "LOADING APP INCUBATOR", sfx: "tick" },
+      { delay: 5120, html: '&gt; SHORTCUT LINKS &amp; ACTIVITY FEED... <span class="ok">LINKED</span>', status: "SYNCING LINKS & FEED", sfx: "tick" },
+      { delay: 5760, html: '&gt; DISPLAY CALIBRATION... <span class="ok">100%</span>', status: "CALIBRATING HUD THEME", sfx: "tick" },
+      { delay: 6380, html: '&gt; J.A.R.V.I.S. COMMAND HUB... <span class="ok">ONLINE</span>', status: "SYSTEMS ONLINE", sfx: "log" }
+    ];
+
+    bootLines.forEach(step => {
+      setTimeout(() => {
+        addLogLine(step.html);
+        if (bootStatus && step.status) bootStatus.textContent = step.status;
+        if (step.sfx) playSfx(step.sfx);
+        if (step.glitch) triggerCrtPulse(step.glitch, !!step.blip);
+      }, step.delay);
+    });
+
+    setTimeout(() => {
+      clearInterval(hexTimer);
+      if (bootHex) bootHex.textContent = is007Boot ? "MI6 // 0x007F · LOCK CONFIRMED" : "SYS // 0xFFFF · LOCK CONFIRMED";
+      triggerCrtPulse(1.0, false, true);
+      if (is007Boot && typeof playStaticClip === "function") playStaticClip("full");
+      else if (typeof playSfx === "function") playSfx("check");
+    }, 6920);
+
+    setTimeout(() => {
+      bootOverlay.classList.add("boot-hidden");
+      showToast((is007Boot ? "Q-WATCH ONLINE • 007 PAUSE MENU" : "SYSTEMS ONLINE • " + getSoundMeta(audioPrefs.mode).badge.toUpperCase()));
+    }, 7420);
+  }
+
+  window._bootEngaged = false;
+  window._jchBootTimers = [];
+  window._clearBootTimers = function () {
+    if (Array.isArray(window._jchBootTimers)) {
+      window._jchBootTimers.forEach(id => clearTimeout(id));
+      window._jchBootTimers.length = 0;
+    }
+  };
+  if (bootEngageBtn) {
+    bootEngageBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (window._bootEngaged) return;
+      window._bootEngaged = true;
+      bootEngageBtn.disabled = true;
+      bootEngageBtn.style.display = "none";
+      if (bootOverlay) bootOverlay.style.pointerEvents = "none";
+      if (typeof window.unlockBootAudio === "function") window.unlockBootAudio();
+      runBootSequence();
+    });
+  }
+
+  // If browser allows immediate autoplay (already running), run boot immediately!
+  /* v0.1.77 BETA: 60ms auto-start removed */
+
+  if (settingsCrtToggle) {
+    settingsCrtToggle.addEventListener("change", (e) => {
+      crtEnabled = e.target.checked;
+      saveJSON(STORAGE_KEY_CRT, crtEnabled);
+      applyCrtState();
+      playSfx("tick");
+      showToast(crtEnabled ? "CRT & SIGNAL FX ON" : "CRT & SIGNAL FX OFF");
+    });
+  }
+
+  let scopePhase = 0;
+  let _cachedCyanRgb = "0, 229, 255";
+  let _lastRgbRead = 0;
+  function drawSignalScope() {
+    const _boSc = document.getElementById("bootOverlay");
+    if (_boSc && !_boSc.classList.contains("boot-hidden") && _boSc.style.display !== "none") {
+      requestAnimationFrame(drawSignalScope);
+      return;
+    }
+    if (document.hidden ||
+        (detailModal && detailModal.classList.contains("open")) ||
+        (typeof settingsModal !== "undefined" && settingsModal && settingsModal.classList.contains("open"))) {
+      setTimeout(() => requestAnimationFrame(drawSignalScope), 250);
+      return;
+    }
+    const _nowRgb = Date.now();
+    if (_nowRgb - _lastRgbRead > 2000) {
+      _lastRgbRead = _nowRgb;
+      try {
+        _cachedCyanRgb = getComputedStyle(document.documentElement).getPropertyValue("--cyan-rgb").trim() || "0, 229, 255";
+      } catch (_) {}
+    }
+    if (signalCtx && signalCanvas) {
+      const w = signalCanvas.width;
+      const h = signalCanvas.height;
+      signalCtx.clearRect(0, 0, w, h);
+
+      const bars = 16;
+      const gap = 3;
+      const barW = Math.max(2, (w - gap * (bars - 1)) / bars);
+      const midY = h / 2;
+      const liveReady = crtEnabled && analyserNode && signalData && audioCtx && audioCtx.state === "running" && isAmbientPlaying;
+
+      if (liveReady) {
+        analyserNode.getByteFrequencyData(signalData);
+        let lowMid = 0;
+        let peak = 0;
+        const bins = Math.min(10, signalData.length);
+        for (let b = 0; b < bins; b++) {
+          lowMid += signalData[b];
+          if (signalData[b] > peak) peak = signalData[b];
+        }
+        const lvl = Math.min(1, (lowMid / Math.max(1, bins)) / 180);
+        const pulse = Math.min(1, peak / 220);
+        document.documentElement.style.setProperty("--audio-lvl", lvl.toFixed(3));
+        document.documentElement.style.setProperty("--audio-pulse", pulse.toFixed(3));
+      } else {
+        document.documentElement.style.setProperty("--audio-lvl", "0");
+        document.documentElement.style.setProperty("--audio-pulse", "0");
+      }
+
+      scopePhase += 0.09;
+      for (let i = 0; i < bars; i++) {
+        let amp = 0.08;
+        if (liveReady) {
+          const raw = signalData[Math.min(i, signalData.length - 1)] || 0;
+          amp = Math.max(0.1, Math.min(1, raw / 185));
+        } else if (crtEnabled) {
+          amp = 0.08 + 0.04 * Math.sin(scopePhase + i * 0.55);
+        }
+        const barH = Math.max(3, amp * (h - 6));
+        const x = i * (barW + gap);
+        const y = midY - barH / 2;
+
+        const rgb = _cachedCyanRgb;
+        signalCtx.fillStyle = liveReady
+          ? (amp > 0.65 ? "rgba(" + rgb + ", 1)" : "rgba(" + rgb + ", 0.78)")
+          : "rgba(" + rgb + ", 0.28)";
+        signalCtx.fillRect(x, y, barW, barH);
+      }
+    }
+    requestAnimationFrame(drawSignalScope);
+  }
+
+  applyCrtState();
+  requestAnimationFrame(drawSignalScope);
+
+  // ── Live HUD Color Theme Selector (jarvis_command_hub_theme_v1) ──
+  const THEME_LABELS = {
+    cyan: "ARC CYAN",
+    gold: "MARK GOLD",
+    crimson: "CRIMSON HUD",
+    emerald: "EMERALD MATRIX",
+    violet: "VIOLET PULSE"
+  };
+
+  let activeTheme = loadJSON(STORAGE_KEY_THEME, "cyan");
+  if (!THEME_LABELS[activeTheme]) activeTheme = "cyan";
+
+  function applyTheme(theme, notify) {
+    if (!THEME_LABELS[theme]) theme = "cyan";
+    activeTheme = theme;
+    document.documentElement.setAttribute("data-theme", theme);
+    saveJSON(STORAGE_KEY_THEME, theme);
+    document.querySelectorAll("[data-theme-pick]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.themePick === theme);
+    });
+    if (notify) {
+      playSfx("check");
+      triggerCrtPulse(0.45, true);
+      showToast("THEME: " + THEME_LABELS[theme]);
+    }
+  }
+
+  const themeGrid = document.getElementById("themeGrid");
+  if (themeGrid) {
+    themeGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-theme-pick]");
+      if (!btn) return;
+      applyTheme(btn.dataset.themePick, true);
+    });
+  }
+
+  const PRESET_HSL = {
+    cyan: { h: 186, s: 100, glow: 100 },
+    gold: { h: 45, s: 100, glow: 100 },
+    crimson: { h: 350, s: 100, glow: 100 },
+    emerald: { h: 158, s: 87, glow: 100 },
+    violet: { h: 271, s: 91, glow: 100 }
+  };
+
+  function hslToRgb(h, sat, light) {
+    const c = (1 - Math.abs(2 * light - 1)) * sat;
+    const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+    const m = light - c / 2;
+    let r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; }
+    else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+  }
+
+  const themeHueEl = document.getElementById("themeHue");
+  const themeSatEl = document.getElementById("themeSat");
+  const themeGlowEl = document.getElementById("themeGlow");
+  const themeHueVal = document.getElementById("themeHueVal");
+  const themeSatVal = document.getElementById("themeSatVal");
+  const themeGlowVal = document.getElementById("themeGlowVal");
+  const resetThemeBtn = document.getElementById("resetThemeBtn");
+
+  function applyCustomColor(h, satPct, glowPct, save) {
+    const hNum = Math.max(0, Math.min(360, Number(h) || 0));
+    const sNum = Math.max(30, Math.min(100, Number(satPct) || 100));
+    const gNum = Math.max(40, Math.min(150, Number(glowPct) || 100));
+
+    const [r, g, b] = hslToRgb(hNum, sNum / 100, 0.52);
+    const [sr, sg, sb] = hslToRgb(hNum, Math.max(0.25, sNum / 100 - 0.05), 0.78);
+    const rootStyle = document.documentElement.style;
+    const mult = (gNum / 100).toFixed(2);
+
+    rootStyle.setProperty("--cyan", "rgb(" + r + ", " + g + ", " + b + ")");
+    rootStyle.setProperty("--cyan-soft", "rgb(" + sr + ", " + sg + ", " + sb + ")");
+    rootStyle.setProperty("--cyan-rgb", r + ", " + g + ", " + b);
+    rootStyle.setProperty("--line", "rgba(" + r + ", " + g + ", " + b + ", 0.2)");
+    rootStyle.setProperty("--line-strong", "rgba(" + r + ", " + g + ", " + b + ", 0.52)");
+    rootStyle.setProperty("--glow-mult", mult);
+
+    if (themeHueEl) themeHueEl.value = String(hNum);
+    if (themeSatEl) themeSatEl.value = String(sNum);
+    if (themeGlowEl) themeGlowEl.value = String(gNum);
+    if (themeHueVal) themeHueVal.innerHTML = Math.round(hNum) + "&deg;";
+    if (themeSatVal) themeSatVal.textContent = Math.round(sNum) + "%";
+    if (themeGlowVal) themeGlowVal.textContent = Math.round(gNum) + "%";
+
+    if (save) {
+      saveJSON(STORAGE_KEY_CUSTOM_THEME, { h: hNum, s: sNum, glow: gNum });
+      document.querySelectorAll("[data-theme-pick]").forEach(btn => btn.classList.remove("active"));
+    }
+  }
+
+  function clearCustomColorVars() {
+    ["--cyan", "--cyan-soft", "--cyan-rgb", "--line", "--line-strong", "--glow-mult"].forEach(v => {
+      document.documentElement.style.removeProperty(v);
+    });
+    saveJSON(STORAGE_KEY_CUSTOM_THEME, null);
+  }
+
+  if (themeGrid) {
+    themeGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-theme-pick]");
+      if (!btn) return;
+      const preset = PRESET_HSL[btn.dataset.themePick];
+      clearCustomColorVars();
+      if (preset) applyCustomColor(preset.h, preset.s, preset.glow, false);
+    });
+  }
+
+  [themeHueEl, themeSatEl, themeGlowEl].forEach(el => {
+    if (!el) return;
+    el.addEventListener("input", () => {
+      applyCustomColor(themeHueEl.value, themeSatEl.value, themeGlowEl.value, true);
+    });
+  });
+
+  if (resetThemeBtn) {
+    resetThemeBtn.addEventListener("click", () => {
+      clearCustomColorVars();
+      applyTheme("cyan", true);
+      applyCustomColor(186, 100, 100, false);
+    });
+  }
+
+  applyTheme(activeTheme, false);
+  const savedCustom = loadJSON(STORAGE_KEY_CUSTOM_THEME, null);
+  if (savedCustom && typeof savedCustom === "object") {
+    applyCustomColor(savedCustom.h, savedCustom.s, savedCustom.glow, true);
+  } else if (PRESET_HSL[activeTheme]) {
+    const pr = PRESET_HSL[activeTheme];
+    applyCustomColor(pr.h, pr.s, pr.glow, false);
+  }
+
+  document.addEventListener("submit", (e) => {
+    if (e.target && e.target.id === "addContactForm") {
+      e.preventDefault();
+      const name = document.getElementById("newCtName").value.trim();
+      const email = document.getElementById("newCtEmail").value.trim();
+      const group = document.getElementById("newCtGroup").value || "Friends";
+      if (!name || !email) return;
+      contactsList.push({
+        id: "ct-" + Date.now(),
+        group: group,
+        name: name,
+        email: email,
+        badge: group.toUpperCase() + " UPLINK",
+        style: group === "Family" ? "pink" : "cyan",
+        icon: group === "Family" ? "kitty" : "spider"
+      });
+      saveJSON(STORAGE_KEY_CONTACTS, contactsList);
+      playSfx("add");
+      openDetail("uplinks", "uplinks");
+      renderOverviewDeck();
+      showToast("ADDED: " + name.toUpperCase());
+    }
+  });
+
+  // ── v0.0.8: Editable Top 4 KPI Tiles + Live Biometrics (Jose & Sammy) ──
+  let kpiEdits = loadJSON(STORAGE_KEY_KPI_EDITS, {});
+  if (!kpiEdits || typeof kpiEdits !== "object") kpiEdits = {};
+
+  function getTopKpiDefs() {
+    const rem = openItems.filter(i => !i.done).length;
+    return [
+      { id: "kpi-schedules", kind: "kpi-schedules", value: String(SCHEDULES.length), label: "Active Schedules", hint: "Open full page ↗", amber: false },
+      { id: "gmail-sweep", kind: "sweep", value: "201+", label: "Gmail Inbox (API Cap)", hint: "Full sweep page ↗", amber: false },
+      { id: "kpi-apps", kind: "kpi-apps", value: String(APPS.length), label: "Apps & Trackers", hint: "Open full page ↗", amber: false },
+      { id: "kpi-open", kind: "kpi-open", value: String(rem), label: "Unfinished Tasks Remaining", hint: "Open full page ↗", amber: true }
+    ].map(k => kpiEdits[k.id] ? Object.assign({}, k, kpiEdits[k.id]) : k);
+  }
+
+  const STORAGE_KEY_KPI_PIN = "jarvis_command_hub_kpi_pin_v1";
+  const STORAGE_KEY_KPI_HIDE = "jarvis_command_hub_kpi_hide_v1";
+  let pinnedKpis = loadJSON(STORAGE_KEY_KPI_PIN, []);
+  let hiddenKpis = loadJSON(STORAGE_KEY_KPI_HIDE, []);
+  if (!Array.isArray(pinnedKpis)) pinnedKpis = [];
+  if (!Array.isArray(hiddenKpis)) hiddenKpis = [];
+
+  function renderTopKpis() {
+    const strip = document.getElementById("topKpiStrip");
+    if (!strip) return;
+    const rem = openItems.filter(i => !i.done).length;
+    const base = [
+      { id: "kpi-open", kind: "kpi-open", value: String(rem), label: "Unfinished Tasks", hint: "Checklist", amber: rem > 0 },
+      { id: "kpi-apps", kind: "kpi-apps", value: String(READY_APPS_IDS.length), label: "Apps", hint: "Production", amber: false },
+      { id: "kpi-deadlines", kind: "deadlines", value: String(REAL_LIFE_DEADLINES.length + GAME_DEADLINES.length), label: "Active Deadlines", hint: "Timers & Collabs", amber: true },
+      { id: "kpi-cmd", kind: "gmail-unified", value: "201+", label: "Total Inbox", hint: "201+ Snapshot", amber: false }
+    ];
+    // Append any bottom deck tiles pinned to the top (>4 tiles allowed!)
+    const pinnedDeckIds = (typeof pinnedToTopIds !== "undefined" && Array.isArray(pinnedToTopIds)) ? pinnedToTopIds : [];
+    const deckLookup = typeof getBaseDeckTiles === "function" ? getBaseDeckTiles() : [];
+    const extraPinned = pinnedDeckIds.map(pid => {
+      const found = deckLookup.find(t => t.id === pid);
+      if (!found) return null;
+      return { id: "pin-" + found.id, deckId: found.id, kind: found.kind, value: found.tag || "Pinned", label: found.title, hint: "Pinned", amber: found.variant === "amber" };
+    }).filter(Boolean);
+
+    let list = base.map(k => kpiEdits[k.id] ? Object.assign({}, k, kpiEdits[k.id]) : k).concat(extraPinned);
+    list = list.filter(k => !hiddenKpis.includes(k.id));
+    list.sort((a, b) => (pinnedKpis.includes(b.id) ? 1 : 0) - (pinnedKpis.includes(a.id) ? 1 : 0));
+
+    // Review #1: Clean uncluttered top tiles — NO Edit/Pin/Hide overlay buttons on the tiles themselves!
+    strip.innerHTML = list.map(k => {
+      const isPin = pinnedKpis.includes(k.id) || !!k.deckId;
+      return '<div class="kpi-card' + (k.amber ? " amber" : "") + (isPin ? " kpi-pinned" : "") + '" data-open-kind="' + escapeHTML(k.kind) + '" data-open-id="' + escapeHTML(k.id) + '" role="button" tabindex="0">' +
+        '<span class="kpi-value">' + escapeHTML(k.value) + '</span>' +
+        '<span class="kpi-label">' + escapeHTML(k.label) + '</span>' +
+        '<span class="kpi-hint">' + escapeHTML(k.hint || "") + '</span>' +
+      '</div>';
+    }).join("");
+  }
+
+  function getPhoenixParts() {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Phoenix",
+      weekday: "short",
+      hour: "numeric",
+      minute: "numeric",
+      hour12: false
+    }).formatToParts(now);
+    const map = {};
+    parts.forEach(pt => { map[pt.type] = pt.value; });
+    const hour = Number(map.hour) % 24;
+    const minute = Number(map.minute) || 0;
+    return { weekday: map.weekday || "Sat", hour, minute, mins: hour * 60 + minute, label: (map.weekday || "") + " " + String(hour).padStart(2, "0") + ":" + String(minute).padStart(2, "0") + " MST" };
+  }
+
+  function getJoseBio(p) {
+    const m = p.mins;
+    if (m >= 23 * 60 || m < 8 * 60) return { state: "Asleep", activity: "Rest / Sleep", bpm: "48–60 BPM", sleeping: true };
+    if (m < 12 * 60) return { state: "Awake", activity: "School", bpm: "60–80 BPM", sleeping: false };
+    if (m < 14 * 60) return { state: "Awake", activity: "Midday / Transit", bpm: "60–80 BPM", sleeping: false };
+    if (m < 16 * 60) return { state: "Awake", activity: "Home", bpm: "60–80 BPM", sleeping: false };
+    if (m < 19 * 60) return { state: "Awake", activity: "Gaming", bpm: "60–80 BPM", sleeping: false };
+    if (m < 20 * 60) return { state: "Awake", activity: "Home", bpm: "60–80 BPM", sleeping: false };
+    if (m < 21 * 60) return { state: "Awake", activity: "Eating", bpm: "60–80 BPM", sleeping: false };
+    return { state: "Awake", activity: "Gaming", bpm: "60–80 BPM", sleeping: false };
+  }
+
+  function getSammyBio(p) {
+    const m = p.mins;
+    const isWorkDay = ["Wed", "Thu", "Fri", "Sat"].includes(p.weekday);
+    if (m >= 23 * 60 || m < 5 * 60) return { state: "Asleep", activity: "Rest / Sleep", bpm: "52–65 BPM", sleeping: true };
+    if (isWorkDay) {
+      const isTransit = (m >= 6 * 60 && m < 8 * 60) || (m >= 16 * 60 && m < 18 * 60);
+      return { state: "Awake", activity: isTransit ? "Transit / Shift Window" : "Work (" + p.weekday + ")", bpm: "65–85 BPM", sleeping: false };
+    }
+    return { state: "Awake", activity: "Home / Off (" + p.weekday + ")", bpm: "65–85 BPM", sleeping: false };
+  }
+
+  function ecgSvg(color, sleeping) {
+    return '<svg width="96" height="30" viewBox="0 0 96 30" fill="none" aria-hidden="true">' +
+      '<path class="ecg-line' + (sleeping ? " sleep" : "") + '" d="M0 16 H20 L26 8 L32 24 L38 4 L44 26 L50 16 H96" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>';
+  }
+
+  setInterval(() => {
+    if (detailModal.classList.contains("open") && detailTitle && detailTitle.textContent === "Biometrics & Schedules") {
+      openDetail("biometrics", "biometrics");
+    }
+  }, 60000);
+
+  // ── v0.0.8: Dual Base64 Q-Watch Static Clips (Full 2.46s Sweep + Tight 0.80s Burst) @ 1.0x speed ──
+  const QWATCH_FULL_B64 = (window.JCH_AUDIO && window.JCH_AUDIO.QWATCH_FULL_B64) || '';
+  const QWATCH_BURST_B64 = (window.JCH_AUDIO && window.JCH_AUDIO.QWATCH_BURST_B64) || '';
+  // ── v0.0.10: Confirmed Authentic N64 Silenced PP7 Pistol (B00I00S2D.wav) ──
+  const PP7_SHOT_B64 = (window.JCH_AUDIO && window.JCH_AUDIO.PP7_SHOT_B64) || '';
+  const STORAGE_KEY_PP7_CFG = "jarvis_command_hub_pp7_cfg_v1";
+  window._jchStaticFullBuf = null;
+  window._jchStaticBurstBuf = null;
+  window._jchPp7Buf = null;
+  window._jchStaticLoading = false;
+  let alternateClipFlip = false;
+
+  function makeSoftClipCurve(amount) {
+    const n = 1024;
+    const curve = new Float32Array(n);
+    const k = Math.max(0.5, amount);
+    const norm = Math.tanh(k);
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / (n - 1) - 1;
+      curve[i] = Math.tanh(k * x) / norm;
+    }
+    return curve;
+  }
+
+  function ensureBothStaticBufs() {
+    if (!audioCtx || window._jchStaticLoading) return;
+    if (typeof window.jchFetchAndDecodeAudio !== "function") return;
+    window._jchStaticLoading = true;
+    const fullUrl = (window.JCH_AUDIO && window.JCH_AUDIO.QWATCH_FULL_B64) || (typeof QWATCH_FULL_B64 !== "undefined" ? QWATCH_FULL_B64 : "");
+    const burstUrl = (window.JCH_AUDIO && window.JCH_AUDIO.QWATCH_BURST_B64) || (typeof QWATCH_BURST_B64 !== "undefined" ? QWATCH_BURST_B64 : "");
+    const pp7Url = (window.JCH_AUDIO && window.JCH_AUDIO.PP7_SHOT_B64) || (typeof PP7_SHOT_B64 !== "undefined" ? PP7_SHOT_B64 : "");
+    let done = 0;
+    const checkDone = () => { if (++done >= 3 && !window._jchStaticFullBuf && !window._jchStaticBurstBuf && !window._jchPp7Buf) window._jchStaticLoading = false; };
+    window.jchFetchAndDecodeAudio(fullUrl, audioCtx, (b) => { window._jchStaticFullBuf = b; done++; }, checkDone);
+    window.jchFetchAndDecodeAudio(burstUrl, audioCtx, (b) => { window._jchStaticBurstBuf = b; done++; }, checkDone);
+    window.jchFetchAndDecodeAudio(pp7Url, audioCtx, (b) => { window._jchPp7Buf = b; done++; }, checkDone);
+  }
+
+  let sfxVols = loadJSON(STORAGE_KEY_SFX_VOLS, { chimes: 85, blip: 75, full: 90, burst: 85 });
+  let pp7Cfg = loadJSON(STORAGE_KEY_PP7_CFG, { enabled: true, volume: 85 });
+  if (!pp7Cfg || typeof pp7Cfg !== "object") pp7Cfg = { enabled: true, volume: 85 };
+  let glitchCfg = loadJSON(STORAGE_KEY_GLITCH_CFG, { enabled: true, clipMode: "both", intervalSec: 15, timing: "fixed", boostDb: 0 });
+  if (!glitchCfg || typeof glitchCfg !== "object") glitchCfg = { enabled: true, clipMode: "both", intervalSec: 15, timing: "fixed", boostDb: 0 };
+  if (typeof glitchCfg.boostDb !== "number") glitchCfg.boostDb = 0;
+
+  window.playPp7Shot = playPp7Shot;
+  function playPp7Shot(forcePp7) {
+    if (!forcePp7 && window._jchActiveGunSfx === "ak" && typeof window.playAkFireShot === "function") {
+      window.playAkFireShot();
+      return;
+    }
+    if (!pp7Cfg.enabled || !audioPrefs.sfx || audioPrefs.volume <= 0) return;
+    const _rawPp7Vol = (Number.isFinite(Number(pp7Cfg.volume)) && Number(pp7Cfg.volume) > 0) ? Number(pp7Cfg.volume) : 85;
+    if (audioPrefs.sfx !== false && pp7Cfg.volume <= 0) pp7Cfg.volume = _rawPp7Vol;
+    const _gunMult = Math.max(0.25, (typeof window.getGunFxVolume === "function") ? window.getGunFxVolume(window._jchActiveGunTitle || "PP7 (SILENCED)") : 0.85);
+    const volScale = (_rawPp7Vol / 100) * _gunMult;
+    const ctx = ensureAudioContext();
+    if (ctx && ctx.state === "suspended" && typeof ctx.resume === "function") {
+      try { ctx.resume(); } catch (_) {}
+    }
+    const _pp7Buf = window._jchPp7Buf || (window._jchAudioBuffers && window._jchAudioBuffers.PP7_SHOT_B64) || null;
+    if (ctx && ctx.state === "running" && _pp7Buf && sfxBus) {
+      try {
+        const masterPct = Number.isFinite(Number(audioPrefs.volume)) ? Number(audioPrefs.volume) : 100;
+        if (typeof masterGain !== "undefined" && masterGain && masterGain.gain.value < Math.max(0.8, masterPct / 100)) {
+          masterGain.gain.value = Math.max(0.8, masterPct / 100);
+        }
+        if (sfxBus.gain.value < 0.75) sfxBus.gain.value = 0.75;
+        const src = ctx.createBufferSource();
+        src.buffer = _pp7Buf;
+        src.playbackRate.value = 1.0;
+        const g = ctx.createGain();
+        g.gain.value = volScale * 0.72;
+        src.connect(g);
+        g.connect(sfxBus);
+        src.start(0);
+        return;
+      } catch (_) {}
+    }
+    const _pp7b64 = (window.JCH_AUDIO && window.JCH_AUDIO.PP7_SHOT_B64) || (typeof PP7_SHOT_B64 !== "undefined" ? PP7_SHOT_B64 : "");
+    if (_pp7b64) {
+      // Decode only this single clip on demand if not yet decoded
+      if (ctx && ctx.decodeAudioData && !window._jchPp7Decoding && typeof window.jchFetchAndDecodeAudio === "function") {
+        window._jchPp7Decoding = true;
+        window.jchFetchAndDecodeAudio(_pp7b64, ctx, function (b) {
+          window._jchPp7Buf = b;
+          window._jchAudioBuffers = window._jchAudioBuffers || {};
+          window._jchAudioBuffers.PP7_SHOT_B64 = b;
+          window._jchPp7Decoding = false;
+        }, function () { window._jchPp7Decoding = false; });
+      }
+      // Reuse a single cached HTMLAudioElement per clip for instant fallback
+      try {
+        window._jchFallbackAudioCache = window._jchFallbackAudioCache || {};
+        if (!window._jchFallbackAudioCache.pp7) {
+          const uri = (typeof window.resolveAssetUrl === "function") ? window.resolveAssetUrl("assets/audio/pp7_shot.mp3") : "assets/audio/pp7_shot.mp3";
+          window._jchFallbackAudioCache.pp7 = new Audio(uri);
+        }
+        const a = window._jchFallbackAudioCache.pp7;
+        a.volume = Math.max(0.05, Math.min(1, volScale * 0.72));
+        a.currentTime = 0;
+        const _pp7Synth = function () {
+          if (!ctx) return;
+          try {
+            const t0 = ctx.currentTime;
+            const osc = ctx.createOscillator(); osc.type = "triangle";
+            osc.frequency.setValueAtTime(780, t0);
+            osc.frequency.exponentialRampToValueAtTime(140, t0 + 0.065);
+            const og = ctx.createGain();
+            og.gain.setValueAtTime(0.42 * volScale, t0);
+            og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.075);
+            osc.connect(og); og.connect(sfxBus || ctx.destination);
+            osc.start(t0); osc.stop(t0 + 0.08);
+          } catch (_) {}
+        };
+        const p = a.play();
+        if (p && typeof p.catch === "function") p.catch(_pp7Synth);
+        return;
+      } catch (_) {}
+    }
+    if (ctx && !_pp7Buf) {
+      try {
+        const t0 = ctx.currentTime;
+        const osc = ctx.createOscillator(); osc.type = "triangle";
+        osc.frequency.setValueAtTime(780, t0);
+        osc.frequency.exponentialRampToValueAtTime(140, t0 + 0.065);
+        const og = ctx.createGain();
+        og.gain.setValueAtTime(0.36 * volScale, t0);
+        og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.075);
+        osc.connect(og); og.connect(sfxBus || ctx.destination);
+        osc.start(t0); osc.stop(t0 + 0.08);
+      } catch (_) {}
+    }
+  }
+
+  function playStaticClip(forceType) {
+    if (typeof hubThemeMode !== "undefined" && hubThemeMode !== "007") {
+      if (typeof stopAll007StaticAudio === "function") stopAll007StaticAudio();
+      if (!forceType && typeof playSfx === "function") playSfx("check");
+      return;
+    }
+    glitchCfg.boostDb = 6;
+    forceType = forceType || "full";
+    if (glitchCfg.enabled === false || !audioPrefs.sfx || audioPrefs.volume <= 0 || !audioCtx || audioCtx.state !== "running" || !sfxBus) return;
+    ensureBothStaticBufs();
+    let pick = forceType;
+    if (!pick) {
+      if (glitchCfg.clipMode === "full") pick = "full";
+      else if (glitchCfg.clipMode === "burst") pick = "burst";
+      else { pick = alternateClipFlip ? "full" : "burst"; alternateClipFlip = !alternateClipFlip; }
+    }
+    const buf = pick === "full" ? window._jchStaticFullBuf : window._jchStaticBurstBuf;
+    const volScale = ((pick === "full" ? sfxVols.full : sfxVols.burst) || 85) / 100;
+    if (buf && volScale > 0) {
+      try {
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.value = 1.0;
+        window._jchActiveStaticSrcs = window._jchActiveStaticSrcs || [];
+        window._jchActiveStaticSrcs.push(src);
+        src.onended = () => { const _ix = window._jchActiveStaticSrcs.indexOf(src); if (_ix >= 0) window._jchActiveStaticSrcs.splice(_ix, 1); }; // Strictly 1.0x speed!
+        const boostDb = Number(glitchCfg.boostDb) || 0;
+        const boostLinear = Math.pow(10, boostDb / 20);
+        const preGain = audioCtx.createGain();
+        preGain.gain.value = volScale * 0.42 * Math.min(2.0, boostLinear);
+        // v0.0.26 Item 11: Trigger synced static overlay inside Q-Watch CRT
+        try {
+          const durMs = pick === "full" ? 2460 : 800;
+          document.body.classList.remove("crt-burst", "qw-static-active");
+          void document.body.offsetWidth;
+          document.body.classList.add("crt-burst", "qw-static-active");
+          const _boS = document.getElementById("bootOverlay");
+          if (_boS) { _boS.classList.remove("qw-static-active"); _boS.classList.add("qw-static-active"); }
+          clearTimeout(window._qwStaticTimer);
+          window._qwStaticTimer = setTimeout(() => {
+            document.body.classList.remove("crt-burst", "qw-static-active");
+            const _boE = document.getElementById("bootOverlay");
+            if (_boE) _boE.classList.remove("qw-static-active");
+          }, durMs);
+        } catch (_) {}
+
+        if (boostDb > 0) {
+          const shaper = audioCtx.createWaveShaper();
+          shaper.curve = makeSoftClipCurve(1.0 + boostDb * 0.14);
+          shaper.oversample = "2x";
+          const comp = audioCtx.createDynamicsCompressor();
+          comp.threshold.value = -14;
+          comp.knee.value = 12;
+          comp.ratio.value = 10;
+          comp.attack.value = 0.002;
+          comp.release.value = 0.08;
+          const postGain = audioCtx.createGain();
+          postGain.gain.value = 0.68;
+          src.connect(preGain);
+          preGain.connect(shaper);
+          shaper.connect(comp);
+          comp.connect(postGain);
+          postGain.connect(sfxBus);
+        } else {
+          src.connect(preGain);
+          preGain.connect(sfxBus);
+        }
+        src.start(audioCtx.currentTime);
+      } catch (_) {}
+    }
+  }
+
+  function playStaticMicroBurst() { playStaticClip("burst"); }
+
+  function scheduleNextPeriodicGlitch() {
+    if (periodicStaticTimer) clearTimeout(periodicStaticTimer);
+    if (glitchCfg.enabled === false) return;
+    const baseMs = Math.max(1000, (Number(glitchCfg.intervalSec) || 15) * 1000);
+    const delayMs = glitchCfg.timing === "random" ? (baseMs * (0.45 + Math.random() * 1.1)) : baseMs;
+    periodicStaticTimer = setTimeout(() => {
+      if (isAmbientPlaying && crtEnabled && glitchCfg.enabled !== false) {
+        triggerCrtPulse(0.95, false, true);
+        playStaticClip();
+      }
+      scheduleNextPeriodicGlitch();
+    }, delayMs);
+  }
+
+  // Accordions
+  document.addEventListener("click", (e) => {
+    const acc = e.target.closest("[data-acc-toggle]");
+    if (acc) {
+      const sec = document.getElementById(acc.dataset.accToggle);
+      if (sec) sec.classList.toggle("open");
+      playSfx("tick");
+      return;
+    }
+    const clipBtn = e.target.closest("[data-clip-mode]");
+    if (clipBtn) {
+      glitchCfg.clipMode = clipBtn.dataset.clipMode;
+      saveJSON(STORAGE_KEY_GLITCH_CFG, glitchCfg);
+      document.querySelectorAll("[data-clip-mode]").forEach(b => b.classList.toggle("active", b === clipBtn));
+      playSfx("tick");
+      return;
+    }
+    const boostBtn = e.target.closest("[data-boost-db]");
+    if (boostBtn) {
+      glitchCfg.boostDb = Number(boostBtn.dataset.boostDb) || 0;
+      saveJSON(STORAGE_KEY_GLITCH_CFG, glitchCfg);
+      document.querySelectorAll("[data-boost-db]").forEach(b => b.classList.toggle("active", b === boostBtn));
+      ensureAudioContext();
+      triggerCrtPulse(0.95, false, true);
+      playStaticClip("full");
+      const labels = { 0: "ORIGINAL (+0 dB)", 6: "LOUD (+6 dB)", 12: "EXTRA LOUD (+12 dB)", 18: "MAX OVERDRIVE (+18 dB)" };
+      showToast("STATIC BOOST: " + (labels[glitchCfg.boostDb] || ("+" + glitchCfg.boostDb + " dB")));
+      return;
+    }
+    const intBtn = e.target.closest("[data-int-sec]");
+    if (intBtn) {
+      glitchCfg.intervalSec = Number(intBtn.dataset.intSec) || 15;
+      saveJSON(STORAGE_KEY_GLITCH_CFG, glitchCfg);
+      document.querySelectorAll("[data-int-sec]").forEach(b => b.classList.toggle("active", b === intBtn));
+      scheduleNextPeriodicGlitch();
+      playSfx("tick");
+      return;
+    }
+    const timingBtn = e.target.closest("[data-timing-mode]");
+    if (timingBtn) {
+      glitchCfg.timing = timingBtn.dataset.timingMode;
+      saveJSON(STORAGE_KEY_GLITCH_CFG, glitchCfg);
+      document.querySelectorAll("[data-timing-mode]").forEach(b => b.classList.toggle("active", b === timingBtn));
+      scheduleNextPeriodicGlitch();
+      playSfx("tick");
+      return;
+    }
+    const editKpiBtn = e.target.closest("[data-edit-kpi]");
+    if (editKpiBtn) {
+      e.stopPropagation();
+      playSfx("open");
+      openDetail("edit-kpi", editKpiBtn.dataset.editKpi);
+      return;
+    }
+  });
+
+  // Per-SFX volume sliders
+  [["volChimes", "chimes"], ["volBlip", "blip"], ["volStaticFull", "full"], ["volStaticBurst", "burst"]].forEach(([elId, key]) => {
+    const el = document.getElementById(elId);
+    const valEl = document.getElementById(elId + "Val");
+    if (!el) return;
+    el.value = String(sfxVols[key] ?? 85);
+    if (valEl) valEl.textContent = el.value + "%";
+    el.addEventListener("input", () => {
+      sfxVols[key] = Number(el.value) || 0;
+      if (valEl) valEl.textContent = sfxVols[key] + "%";
+      saveJSON(STORAGE_KEY_SFX_VOLS, sfxVols);
+    });
+  });
+
+  const settingsStaticToggle = document.getElementById("settingsStaticToggle");
+  if (settingsStaticToggle) {
+    settingsStaticToggle.checked = glitchCfg.enabled !== false;
+    settingsStaticToggle.addEventListener("change", (e) => {
+      glitchCfg.enabled = e.target.checked;
+      saveJSON(STORAGE_KEY_GLITCH_CFG, glitchCfg);
+      scheduleNextPeriodicGlitch();
+      showToast(glitchCfg.enabled ? "RADIO STATIC SFX ON" : "RADIO STATIC SFX OFF");
+    });
+  }
+  const triggerStaticNowBtn = document.getElementById("triggerStaticNowBtn");
+  if (triggerStaticNowBtn) {
+    triggerStaticNowBtn.addEventListener("click", () => {
+      triggerCrtPulse(1.0, false, true);
+      playStaticClip("full");
+      showToast("Q-WATCH STATIC FIRED");
+    });
+  }
+
+  // Apply saved glitch preset buttons on init
+  document.querySelectorAll("[data-clip-mode]").forEach(b => b.classList.toggle("active", b.dataset.clipMode === glitchCfg.clipMode));
+  document.querySelectorAll("[data-boost-db]").forEach(b => b.classList.toggle("active", Number(b.dataset.boostDb) === Number(glitchCfg.boostDb || 0)));
+  document.querySelectorAll("[data-int-sec]").forEach(b => b.classList.toggle("active", Number(b.dataset.intSec) === Number(glitchCfg.intervalSec)));
+  document.querySelectorAll("[data-timing-mode]").forEach(b => b.classList.toggle("active", b.dataset.timingMode === glitchCfg.timing));
+
+  // Wire Silenced PP7 UI controls
+  const pp7ToggleEl = document.getElementById("settingsPp7Toggle");
+  if (pp7ToggleEl) {
+    pp7ToggleEl.checked = !!pp7Cfg.enabled;
+    pp7ToggleEl.addEventListener("change", (e) => {
+      pp7Cfg.enabled = e.target.checked;
+      saveJSON(STORAGE_KEY_PP7_CFG, pp7Cfg);
+      if (pp7Cfg.enabled) playPp7Shot();
+      showToast(pp7Cfg.enabled ? "PP7 SILENCED SFX ON" : "PP7 SILENCED SFX OFF");
+    });
+  }
+  const volPp7El = document.getElementById("volPp7");
+  const volPp7ValEl = document.getElementById("volPp7Val");
+  if (volPp7El) {
+    volPp7El.value = String(pp7Cfg.volume ?? 85);
+    if (volPp7ValEl) volPp7ValEl.textContent = volPp7El.value + "%";
+    volPp7El.addEventListener("input", () => {
+      pp7Cfg.volume = Number(volPp7El.value) || 0;
+      if (volPp7ValEl) volPp7ValEl.textContent = pp7Cfg.volume + "%";
+      saveJSON(STORAGE_KEY_PP7_CFG, pp7Cfg);
+    });
+  }
+  const testPp7Btn = document.getElementById("testPp7Btn");
+  if (testPp7Btn) {
+    testPp7Btn.addEventListener("click", () => {
+      const prev = pp7Cfg.enabled;
+      pp7Cfg.enabled = true;
+      ensureAudioContext();
+      playPp7Shot();
+      pp7Cfg.enabled = prev;
+      showToast("PP7 SILENCED SHOT FIRED");
+    });
+  }
+
+  // Save edited KPI tile form
+  document.addEventListener("submit", (e) => {
+    if (e.target && e.target.id === "editKpiForm") {
+      e.preventDefault();
+      const kid = e.target.dataset.kpiId;
+      kpiEdits[kid] = {
+        value: document.getElementById("ekVal").value.trim(),
+        label: document.getElementById("ekLabel").value.trim(),
+        hint: document.getElementById("ekHint").value.trim()
+      };
+      saveJSON(STORAGE_KEY_KPI_EDITS, kpiEdits);
+      renderTopKpis();
+      closeDetail();
+      playSfx("check");
+      showToast("KPI UPDATED");
+    }
+  });
+
+  ensureBothStaticBufs();
+  scheduleNextPeriodicGlitch();
+  renderTopKpis();
+  startDeadlineTickers();
+
+  // ── Wire Branding Editor, Calendar, Editable Tiles/Contacts & Automation Controls ──
+  const addTileBtn = document.getElementById("addCustomTileBtn");
+  if (addTileBtn) addTileBtn.addEventListener("click", () => { playSfx("open"); openDetail("edit-tile", "__new__"); });
+
+
+  const saveBrandingBtn = document.getElementById("saveBrandingBtn");
+  if (saveBrandingBtn) saveBrandingBtn.addEventListener("click", () => {
+    const aVal = (document.getElementById("brandAssistantInput").value || "J.A.R.V.I.S.").trim();
+    const uVal = (document.getElementById("brandUserInput").value || "M4VRIK").trim();
+    hubBranding = { assistant: aVal, user: uVal };
+    saveJSON(STORAGE_KEY_BRANDING, hubBranding);
+    applyBrandingUI();
+    renderOverviewDeck();
+    playSfx("check");
+    showToast("BRANDING SAVED");
+  });
+
+  document.addEventListener("click", (e) => {
+    const calTab = e.target.closest("[data-cal-tab]");
+    if (calTab) { calFilterTab = calTab.dataset.calTab; playSfx("tick"); openDetail("calendar", "calendar"); return; }
+
+    const delCal = e.target.closest("[data-del-cal]");
+    if (delCal) {
+      calEvents = calEvents.filter(x => x.id !== delCal.dataset.delCal);
+      saveJSON(STORAGE_KEY_CALENDAR, calEvents);
+      playSfx("uncheck");
+      renderOverviewDeck();
+      openDetail("calendar", "calendar");
+      return;
+    }
+
+    const editTileBtn = e.target.closest("[data-edit-tile]");
+    if (editTileBtn) {
+      e.stopPropagation();
+      playSfx("open");
+      openDetail("edit-tile", editTileBtn.dataset.editTile);
+      return;
+    }
+
+    const delCustomTile = e.target.closest("#deleteCustomTileBtn");
+    if (delCustomTile) {
+      const form = document.getElementById("editTileForm");
+      const tid = form ? form.dataset.tileId : "";
+      customTiles = customTiles.filter(x => x.id !== tid);
+      saveJSON(STORAGE_KEY_CUSTOM_TILES, customTiles);
+      renderOverviewDeck();
+      closeDetail();
+      playSfx("uncheck");
+      showToast("TILE DELETED");
+      return;
+    }
+
+    const editCt = e.target.closest("[data-edit-contact]");
+    if (editCt) { playSfx("open"); openDetail("edit-contact", editCt.dataset.editContact); return; }
+
+    const delCt = e.target.closest("[data-del-contact]");
+    if (delCt) {
+      contactsList = contactsList.filter(x => x.id !== delCt.dataset.delContact);
+      saveJSON(STORAGE_KEY_CONTACTS, contactsList);
+      renderOverviewDeck();
+      playSfx("uncheck");
+      openDetail("uplinks", "uplinks");
+      showToast("CONTACT REMOVED");
+      return;
+    }
+
+    const copyReq = e.target.closest("#copyScheduleReqBtn");
+    if (copyReq) {
+      const lines = [
+        "Please update my live schedules:",
+        "- Google Keep Auto-Sync: " + automationPrefs.keepSync
+      ].concat(automationPrefs.tasks.map(t => "- " + t.title + ": " + (t.enabled ? ("ON, " + t.freq + " (every " + (t.interval || 1) + "x)") : "PAUSED")));
+      copyText(lines.join("\n"));
+      playSfx("check");
+      showToast("SCHEDULE REQUEST COPIED");
+      return;
+    }
+  });
+
+  document.addEventListener("change", (e) => {
+    if (e.target && e.target.id === "keepSyncSelect") {
+      automationPrefs.keepSync = e.target.value;
+      saveJSON(STORAGE_KEY_AUTOMATION, automationPrefs);
+      playSfx("tick");
+    }
+    if (e.target && e.target.dataset && e.target.dataset.autoToggle !== undefined) {
+      const idx = Number(e.target.dataset.autoToggle);
+      if (automationPrefs.tasks[idx]) {
+        automationPrefs.tasks[idx].enabled = e.target.checked;
+        saveJSON(STORAGE_KEY_AUTOMATION, automationPrefs);
+        playSfx("tick");
+      }
+    }
+    if (e.target && e.target.dataset && e.target.dataset.autoFreq !== undefined) {
+      const idx = Number(e.target.dataset.autoFreq);
+      if (automationPrefs.tasks[idx]) {
+        automationPrefs.tasks[idx].freq = e.target.value;
+        saveJSON(STORAGE_KEY_AUTOMATION, automationPrefs);
+        playSfx("tick");
+      }
+    }
+  });
+
+  document.addEventListener("input", (e) => {
+    if (e.target && e.target.dataset && e.target.dataset.autoInterval !== undefined) {
+      const idx = Number(e.target.dataset.autoInterval);
+      if (automationPrefs.tasks[idx]) {
+        automationPrefs.tasks[idx].interval = Number(e.target.value) || 1;
+        const lbl = document.getElementById("autoIntVal-" + idx);
+        if (lbl) lbl.textContent = automationPrefs.tasks[idx].interval + "x";
+        saveJSON(STORAGE_KEY_AUTOMATION, automationPrefs);
+      }
+    }
+  });
+
+  document.addEventListener("submit", (e) => {
+    if (e.target && e.target.id === "addCalEventForm") {
+      e.preventDefault();
+      calEvents.push({
+        id: "cal-" + Date.now(),
+        title: document.getElementById("newCalTitle").value.trim(),
+        date: document.getElementById("newCalDate").value,
+        category: document.getElementById("newCalCat").value || "Real-Life",
+        note: "Custom added event"
+      });
+      saveJSON(STORAGE_KEY_CALENDAR, calEvents);
+      playSfx("add");
+      renderOverviewDeck();
+      openDetail("calendar", "calendar");
+      showToast("EVENT ADDED");
+    } else if (e.target && e.target.id === "editTileForm") {
+      e.preventDefault();
+      const tid = e.target.dataset.tileId;
+      const title = document.getElementById("etTitle").value.trim();
+      const tag = document.getElementById("etTag").value.trim() || "Custom";
+      const short = document.getElementById("etShort").value.trim();
+      if (tid === "__new__") {
+        customTiles.push({ id: "ctile-" + Date.now(), title, tag, short });
+        saveJSON(STORAGE_KEY_CUSTOM_TILES, customTiles);
+      } else {
+        const cIdx = customTiles.findIndex(x => x.id === tid);
+        if (cIdx >= 0) {
+          customTiles[cIdx] = Object.assign({}, customTiles[cIdx], { title, tag, short });
+          saveJSON(STORAGE_KEY_CUSTOM_TILES, customTiles);
+        } else {
+          tileEdits[tid] = { title, tag, short };
+          saveJSON(STORAGE_KEY_TILE_EDITS, tileEdits);
+        }
+      }
+      renderOverviewDeck();
+      closeDetail();
+      playSfx("check");
+      showToast("TILE SAVED");
+    } else if (e.target && e.target.id === "editContactForm") {
+      e.preventDefault();
+      const cid = e.target.dataset.ctId;
+      const ct = contactsList.find(x => x.id === cid);
+      if (ct) {
+        ct.name = document.getElementById("ecName").value.trim();
+        ct.email = document.getElementById("ecEmail").value.trim();
+        ct.badge = document.getElementById("ecBadge").value.trim();
+        ct.group = document.getElementById("ecGroup").value;
+        ct.style = document.getElementById("ecStyle").value;
+        ct.icon = ct.style === "pink" ? "kitty" : (ct.style === "purple" ? "kuromi" : "spider");
+        saveJSON(STORAGE_KEY_CONTACTS, contactsList);
+      }
+      renderOverviewDeck();
+      playSfx("check");
+      openDetail("uplinks", "uplinks");
+      showToast("CONTACT UPDATED");
+    }
+  });
+
+  applyBrandingUI();
+
+  // Init
+  updateClock();
+  setInterval(updateClock, 30000);
+  window.addEventListener("resize", moveTabIndicator);
+  setTab(activeTab, false);
+
+  // ══ v0.0.11 Controller: Theme & Sound Map, Full-Screen Subpages, 3 Hue Sliders, Sweep Interval, Contact Detail, Tile Pin/Hide/Delete ══
+  const STORAGE_KEY_HUB_THEME_MODE = "jarvis_command_hub_theme_mode_v1";
+  const STORAGE_KEY_BG_HUE = "jarvis_command_hub_bg_hue_v1";
+  const STORAGE_KEY_ACC2_HUE = "jarvis_command_hub_acc2_hue_v1";
+  const STORAGE_KEY_SWEEP_INT = "jarvis_command_hub_sweep_interval_v1";
+
+  let hubThemeMode = localStorage.getItem(STORAGE_KEY_HUB_THEME_MODE) || "jarvis";
+  if (hubThemeMode !== "007" && hubThemeMode !== "jarvis") hubThemeMode = "jarvis";
+
+  // Force boost baseline to Loud (+6 dB) per v0.0.11 spec
+  glitchCfg.boostDb = 6;
+  saveJSON(STORAGE_KEY_GLITCH_CFG, glitchCfg);
+
+  window.applyHubThemeVisuals = applyHubThemeVisuals;
+  function applyHubThemeVisuals(mode) {
+    if (mode !== "007" && typeof stopAll007StaticAudio === "function") stopAll007StaticAudio();
+    hubThemeMode = mode === "007" ? "007" : "jarvis";
+    localStorage.setItem(STORAGE_KEY_HUB_THEME_MODE, hubThemeMode);
+    const bo = document.getElementById("bootOverlay");
+    const bt = document.getElementById("bootTitleText");
+    const bd = document.getElementById("bootDivisionText");
+    if (bo) bo.classList.toggle("theme-007", hubThemeMode === "007");
+    document.body.classList.toggle("theme-007", hubThemeMode === "007");
+    document.documentElement.classList.toggle("init-007", hubThemeMode === "007");
+    // Apply saved per-theme custom hues if present, else authentic defaults
+    try {
+      const thKey = hubThemeMode === "007" ? "jarvis_cmd_hues_007_v1" : "jarvis_cmd_hues_jarvis_v1";
+      const th = loadJSON(thKey, null);
+      if (th && typeof th.bg === "number" && typeof th.acc2 === "number") {
+        if (typeof applyExtraHues === "function") applyExtraHues(th.bg, th.acc2);
+      } else if (hubThemeMode === "007") {
+        document.documentElement.style.setProperty("--bg-0", "#071018");
+        document.documentElement.style.setProperty("--bg-1", "#0c1a26");
+        document.documentElement.style.setProperty("--amber", "#ff8a1f");
+        document.documentElement.style.setProperty("--amber-soft", "#ffad5e");
+      } else {
+        const bgDef = Number(localStorage.getItem(STORAGE_KEY_BG_HUE) || 214);
+        const a2Def = Number(localStorage.getItem(STORAGE_KEY_ACC2_HUE) || 42);
+        if (typeof applyExtraHues === "function") applyExtraHues(bgDef, a2Def);
+      }
+    } catch (_) {}
+    if (bt) bt.textContent = hubThemeMode === "007" ? "Q WATCH" : "STARK INDUSTRIES";
+    if (bd) bd.textContent = hubThemeMode === "007" ? "MI6 // Q-BRANCH · 007" : "COMMAND HUB · TUCSON";
+    const bs = document.getElementById("bootStatus");
+    if (bs) bs.textContent = hubThemeMode === "007" ? "INITIALIZING Q WATCH // 007 AUDIO LINK" : "INITIALIZING J.A.R.V.I.S. // AUDIO LINK";
+    const eb = document.getElementById("bootEngageBtn");
+    if (eb) eb.textContent = hubThemeMode === "007" ? "ENGAGE Q-WATCH" : "ENGAGE HUD";
+    document.title = hubThemeMode === "007" ? "Q WATCH · 007 Command Hub" : "J.A.R.V.I.S. Command Hub";
+
+    // Full DOM visible text swap (skips script/style/inputs and the Theme picker cards themselves)
+    if (!window._jchOrigTextMap) window._jchOrigTextMap = new WeakMap();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const p = node.parentElement;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        const tag = p.tagName;
+        if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA" || tag === "INPUT" || tag === "OPTION") return NodeFilter.FILTER_REJECT;
+        if (p.closest("#themeCard007") || p.closest("#themeCardJarvis")) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    let tn;
+    while ((tn = walker.nextNode())) {
+      if (!window._jchOrigTextMap.has(tn)) {
+        const raw = tn.nodeValue;
+        if (/J\.A\.R\.V\.I\.S\.?|Jarvis|STARK INDUSTRIES|STARK|Stark/i.test(raw)) {
+          window._jchOrigTextMap.set(tn, raw);
+        }
+      }
+      if (window._jchOrigTextMap.has(tn)) {
+        const orig = window._jchOrigTextMap.get(tn);
+        if (hubThemeMode === "007") {
+          tn.nodeValue = orig
+            .replace(/STARK INDUSTRIES/g, "MI6 // Q-BRANCH")
+            .replace(/Stark Industries/g, "MI6 // Q-Branch")
+            .replace(/J\.A\.R\.V\.I\.S\.?/g, "Q WATCH")
+            .replace(/Jarvis/g, "Q Watch")
+            .replace(/JARVIS/g, "Q WATCH")
+            .replace(/STARK/g, "007")
+            .replace(/Stark/g, "007");
+        } else {
+          tn.nodeValue = orig;
+        }
+      }
+    }
+    const c007 = document.getElementById("themeCard007");
+    const cJarvis = document.getElementById("themeCardJarvis");
+    if (c007) c007.classList.toggle("active", hubThemeMode === "007");
+    if (cJarvis) cJarvis.classList.toggle("active", hubThemeMode === "jarvis");
+
+    // Auto-map background track to Theme Sound Map
+    const targetTrack = hubThemeMode === "007" ? "bond-watch" : "stark-v3";
+    if (typeof audioPrefs === "object" && audioPrefs) {
+      audioPrefs.mode = targetTrack;
+      audioPrefs.soundscape = targetTrack;
+      saveJSON(STORAGE_KEY_AUDIO, audioPrefs);
+      if (hubThemeMode === "007") {
+        // Bug 1 (v0.0.19): Do NOT start GoldenEye music before ENGAGE Q-WATCH is pressed!
+        try {
+          if (typeof stopCurrentVoice === "function") stopCurrentVoice(0.1);
+          isAmbientPlaying = false;
+        } catch (_) {}
+      } else if (typeof startSoundscape === "function") {
+        try {
+          if (typeof isAmbientPlaying !== "undefined" && isAmbientPlaying && typeof ensureAudioContext === "function") {
+            ensureAudioContext();
+            startSoundscape(targetTrack);
+          }
+        } catch (_) {}
+      }
+      const lbl = document.getElementById("settingsActiveSoundLabel");
+      if (lbl) lbl.textContent = hubThemeMode === "007"
+        ? "007 Pause Menu (36.01s loop) • Q Watch Static • PP7 Shot"
+        : "Stark Lab Hum — Version 3 • Stark Chimes • Stark Select Chime";
+    }
+  
+    if (mode === "007") {
+      if (typeof ensureBothStaticBufs === "function") ensureBothStaticBufs();
+      if (typeof ensureV15SfxBufs === "function") ensureV15SfxBufs();
+      if (typeof scheduleNextPeriodicGlitch === "function") scheduleNextPeriodicGlitch();
+    } else if (typeof stopAll007StaticAudio === "function") {
+      stopAll007StaticAudio();
+    }
+  }
+  applyHubThemeVisuals(hubThemeMode);
+
+  // Override playStaticClip to honor Theme Sound Map (007 -> Q-Watch Static @ Loud +6 dB | Jarvis -> Stark Chimes)
+
+
+  // Contact Detail Handler inside openDetail (supports clicking Transmission Uplinks cards)
+
+
+  // Delegated click handlers for subpages, theme cards, KPI pin/hide, bottom tile delete, restore buttons
+  document.addEventListener("click", (e) => {
+    const openSp = e.target.closest("[data-open-subpage]");
+    if (openSp) {
+      const sp = document.getElementById(openSp.dataset.openSubpage);
+      if (sp) sp.classList.add("open");
+      playSfx("open");
+      return;
+    }
+    const tPick = e.target.closest("[data-hub-theme-pick]");
+    if (tPick) {
+      const nextMode = tPick.dataset.hubThemePick;
+      applyHubThemeVisuals(nextMode);
+      // Close Settings & all open subpages and auto-reboot straight into the chosen theme's idle intro screen!
+      document.querySelectorAll(".settings-subpage.open").forEach(el => el.classList.remove("open"));
+      if (settingsModal) settingsModal.classList.remove("open");
+      const bo = document.getElementById("bootOverlay");
+      if (bo) {
+        bootStarted = false;
+        bo.classList.remove("boot-hidden", "boot-running");
+        const eb = document.getElementById("bootEngageBtn");
+        if (eb) eb.style.display = "";
+        const blog = document.getElementById("bootLog");
+        if (blog) blog.innerHTML = "";
+        const bpct = document.getElementById("bootPct");
+        if (bpct) bpct.textContent = "0%";
+        const bfill = document.getElementById("bootProgressFill");
+        if (bfill) { bfill.style.transition = "none"; bfill.style.width = "0%"; void bfill.offsetWidth; bfill.style.transition = ""; }
+        const qfill = document.getElementById("qwBootCrtBarFill");
+        if (qfill) { qfill.style.transition = "none"; qfill.style.width = "0%"; void qfill.offsetWidth; qfill.style.transition = ""; }
+        const qpct = document.getElementById("qwBootCrtPct");
+        if (qpct) qpct.textContent = "0%";
+        const qlog = document.getElementById("qwBootCrtLog");
+        if (qlog) qlog.innerHTML = "";
+        const qst = document.getElementById("qwBootCrtStatus");
+        if (qst) qst.textContent = "STANDBY";
+        bo.classList.remove("boot-zooming");
+        const _bwReset = document.getElementById("qwBootWatchWrap");
+        if (_bwReset) { _bwReset.style.transition = ""; _bwReset.style.transform = ""; }
+      }
+      if (nextMode === "007") playPp7Shot(); else playSfx("check");
+      showToast("REBOOTING INTO " + (nextMode === "007" ? "007 Q-WATCH" : "J.A.R.V.I.S. STARK"));
+      return;
+    }
+    // v0.0.48: Pin Top Tile handler removed
+    // v0.0.48: Hide Top Tile handler removed
+    const delDeckBtn = e.target.closest("[data-del-deck-tile]");
+    if (delDeckBtn) {
+      e.stopPropagation();
+      const tid = delDeckBtn.dataset.delDeckTile;
+      if (customTiles.some(ct => ct.id === tid)) {
+        customTiles = customTiles.filter(ct => ct.id !== tid);
+        saveJSON(STORAGE_KEY_CUSTOM_TILES, customTiles);
+      } else if (!deletedDeckIds.includes(tid)) {
+        deletedDeckIds.push(tid);
+        saveJSON(STORAGE_KEY_DEL_DECK, deletedDeckIds);
+      }
+      renderOverviewDeck();
+      showToast("BOTTOM TILE DELETED");
+      return;
+    }
+  });
+
+  const restoreHiddenBtn = document.getElementById("restoreHiddenKpisBtn");
+  if (restoreHiddenBtn) restoreHiddenBtn.addEventListener("click", () => {
+    hiddenKpis = [];
+    saveJSON(STORAGE_KEY_KPI_HIDE, hiddenKpis);
+    renderTopKpis();
+    showToast("HIDDEN TOP TILES RESTORED");
+  });
+
+  const restoreDeckBtn = document.getElementById("restoreDeletedDeckBtn");
+  if (restoreDeckBtn) restoreDeckBtn.addEventListener("click", () => {
+    deletedDeckIds = [];
+    saveJSON(STORAGE_KEY_DEL_DECK, deletedDeckIds);
+    renderOverviewDeck();
+    showToast("DELETED BOTTOM TILES RESTORED");
+  });
+
+  const replayBootBtn = document.getElementById("previewActiveBootBtn");
+  if (replayBootBtn) replayBootBtn.addEventListener("click", () => {
+    document.querySelectorAll(".settings-subpage.open").forEach(el => el.classList.remove("open"));
+    if (settingsModal) settingsModal.classList.remove("open");
+    const bo = document.getElementById("bootOverlay");
+    if (bo) {
+      bootStarted = false;
+      bo.classList.remove("boot-hidden", "boot-running");
+      setTimeout(() => runBootSequence(), 60);
+    }
+  });
+
+  // 3 Separate Hue Sliders: Background, Accent 1 (existing themeHue), Accent 2
+  const bgHueEl = document.getElementById("bgHueSlider");
+  const bgHueVal = document.getElementById("bgHueVal");
+  const acc2HueEl = document.getElementById("accent2HueSlider");
+  const acc2HueVal = document.getElementById("accent2HueVal");
+  const savedBgHue = Number(localStorage.getItem(STORAGE_KEY_BG_HUE) || 214);
+  const savedAcc2Hue = Number(localStorage.getItem(STORAGE_KEY_ACC2_HUE) || 42);
+  function applyExtraHues(bgH, acc2H) {
+    document.documentElement.style.setProperty("--bg-0", "hsl(" + bgH + ", 62%, 4%)");
+    document.documentElement.style.setProperty("--bg-1", "hsl(" + bgH + ", 54%, 8%)");
+    document.documentElement.style.setProperty("--amber", "hsl(" + acc2H + ", 96%, 52%)");
+    document.documentElement.style.setProperty("--amber-soft", "hsl(" + acc2H + ", 98%, 68%)");
+  }
+  applyExtraHues(savedBgHue, savedAcc2Hue);
+  if (bgHueEl) {
+    bgHueEl.value = String(savedBgHue);
+    if (bgHueVal) bgHueVal.innerHTML = savedBgHue + "&deg;";
+    bgHueEl.addEventListener("input", () => {
+      const v = Number(bgHueEl.value) || 0;
+      localStorage.setItem(STORAGE_KEY_BG_HUE, String(v));
+      if (bgHueVal) bgHueVal.innerHTML = v + "&deg;";
+      applyExtraHues(v, Number(acc2HueEl ? acc2HueEl.value : savedAcc2Hue));
+    });
+  }
+  if (acc2HueEl) {
+    acc2HueEl.value = String(savedAcc2Hue);
+    if (acc2HueVal) acc2HueVal.innerHTML = savedAcc2Hue + "&deg;";
+    acc2HueEl.addEventListener("input", () => {
+      const v = Number(acc2HueEl.value) || 0;
+      localStorage.setItem(STORAGE_KEY_ACC2_HUE, String(v));
+      if (acc2HueVal) acc2HueVal.innerHTML = v + "&deg;";
+      applyExtraHues(Number(bgHueEl ? bgHueEl.value : savedBgHue), v);
+    });
+  }
+
+  // Typed Glitch Interval numeric input (Item 5)
+  const intInput = document.getElementById("staticIntervalInput");
+  if (intInput) {
+    intInput.value = String(glitchCfg.intervalSec || 15);
+    intInput.addEventListener("change", () => {
+      glitchCfg.intervalSec = Math.max(1, Math.min(3600, Number(intInput.value) || 15));
+      intInput.value = String(glitchCfg.intervalSec);
+      saveJSON(STORAGE_KEY_GLITCH_CFG, glitchCfg);
+      scheduleNextPeriodicGlitch();
+      showToast("GLITCH INTERVAL: " + glitchCfg.intervalSec + "s");
+    });
+  }
+
+  // Dedicated Loud (+6 dB) volume slider inside Effects subpage (Item 4)
+  const volFxEl = document.getElementById("volStaticEffects");
+  const volFxVal = document.getElementById("volStaticEffectsVal");
+  if (volFxEl) {
+    volFxEl.value = String(sfxVols.full ?? 90);
+    if (volFxVal) volFxVal.textContent = volFxEl.value + "%";
+    volFxEl.addEventListener("input", () => {
+      sfxVols.full = Number(volFxEl.value) || 0;
+      if (volFxVal) volFxVal.textContent = sfxVols.full + "%";
+      const mainVol = document.getElementById("volStaticFull");
+      const mainVal = document.getElementById("volStaticFullVal");
+      if (mainVol) mainVol.value = String(sfxVols.full);
+      if (mainVal) mainVal.textContent = sfxVols.full + "%";
+      saveJSON(STORAGE_KEY_SFX_VOLS, sfxVols);
+    });
+  }
+
+  // Email Sweep Check Interval (Item 17)
+  const sweepCfg = loadJSON(STORAGE_KEY_SWEEP_INT, { value: 24, unit: "hours" });
+  const sweepIn = document.getElementById("emailSweepIntervalInput");
+  const sweepUnit = document.getElementById("emailSweepUnitSelect");
+  const sweepSave = document.getElementById("saveSweepIntervalBtn");
+  if (sweepIn) sweepIn.value = String(sweepCfg.value || 24);
+  if (sweepUnit) sweepUnit.value = sweepCfg.unit || "hours";
+  if (sweepSave) sweepSave.addEventListener("click", () => {
+    const val = Math.max(1, Math.min(365, Number(sweepIn ? sweepIn.value : 24) || 24));
+    const unit = sweepUnit ? sweepUnit.value : "hours";
+    saveJSON(STORAGE_KEY_SWEEP_INT, { value: val, unit: unit });
+    showToast("SWEEP INTERVAL: EVERY " + val + " " + unit.toUpperCase());
+  });
+
+
+  // ══ v0.0.15 Audio Assets: Watch Chime (BACK) + Gun Equip (007 Intro Finish) ══
+  const WATCH_CHIME_BACK_B64 = (window.JCH_AUDIO && window.JCH_AUDIO.WATCH_CHIME_BACK_B64) || '';
+  const GUN_EQUIP_INTRO_B64 = (window.JCH_AUDIO && window.JCH_AUDIO.GUN_EQUIP_INTRO_B64) || '';
+  window._jchWatchChimeBuf = null;
+  window._jchGunEquipBuf = null;
+  window._jchV15BufLoading = false;
+
+  function ensureV15SfxBufs() {
+    const ctx = ensureAudioContext();
+    if (!ctx || window._jchV15BufLoading) return;
+    if (typeof window.jchFetchAndDecodeAudio !== "function") return;
+    window._jchV15BufLoading = true;
+    const chimeUrl = (window.JCH_AUDIO && window.JCH_AUDIO.WATCH_CHIME_BACK_B64) || WATCH_CHIME_BACK_B64;
+    const equipUrl = (window.JCH_AUDIO && window.JCH_AUDIO.GUN_EQUIP_INTRO_B64) || GUN_EQUIP_INTRO_B64;
+    let failed = 0;
+    const onErr = () => { if (++failed >= 2) window._jchV15BufLoading = false; };
+    window.jchFetchAndDecodeAudio(chimeUrl, ctx, (cb) => { window._jchWatchChimeBuf = cb; }, onErr);
+    window.jchFetchAndDecodeAudio(equipUrl, ctx, (eb) => { window._jchGunEquipBuf = eb; }, onErr);
+  }
+
+  function playBufDirect(buf, vol) {
+    if (!buf || !audioPrefs.sfx || audioPrefs.volume <= 0) return;
+    const ctx = ensureAudioContext();
+    if (!ctx || !sfxBus) return;
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const g = ctx.createGain();
+      g.gain.value = vol;
+      src.connect(g);
+      g.connect(sfxBus);
+      src.start(ctx.currentTime);
+    } catch (_) {}
+  }
+
+  window.playWatchChimeBack = function () {
+    ensureV15SfxBufs();
+    playBufDirect(window._jchWatchChimeBuf, 0.78);
+  };
+  window.playGunEquipIntro = function () {
+    ensureV15SfxBufs();
+    if (window._jchGunEquipBuf) {
+      playBufDirect(window._jchGunEquipBuf, 0.85);
+      return;
+    }
+    try {
+      const src = (typeof window.resolveAssetUrl === "function") ? window.resolveAssetUrl("assets/audio/gun_equip_intro.mp3") : "assets/audio/gun_equip_intro.mp3";
+      const el = new Audio(src);
+      el.volume = 0.85;
+      const p = el.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    } catch (_) {}
+  };
+
+  // Override playSfx so BACK/close plays Watch chime noise in 007 Theme
+
+
+  // Pre-warm v15 audio buffers on first interaction
+  document.addEventListener("pointerdown", () => { ensureV15SfxBufs(); }, { once: true });
+
+  // ══ v0.0.15 Fast Food Collabs Tracker (Verified Dec 2026) inside Deadlines ══
+  const STORAGE_KEY_COLLABS = "jch_ff_collabs_v55";
+  const DEFAULT_COLLABS = window.DEFAULT_COLLABS;
+  let ffCollabs = loadJSON(STORAGE_KEY_COLLABS, null);
+  if (!Array.isArray(ffCollabs) || ffCollabs.length === 0) ffCollabs = DEFAULT_COLLABS.slice();
+  let collabFilter = "All";
+
+
+  // Wrap openDetail for: (1) Unified Gmail routing, (2) Fast Food Collabs tab in Deadlines, (3) Review #1 KPI controls inside expanded panel
+
+
+  document.addEventListener("click", (e) => {
+    const mv = e.target.closest("[data-move-deck]");
+    if (mv) {
+      e.stopPropagation();
+      const id = mv.dataset.moveDeck;
+      const dir = Number(mv.dataset.dir) || 0;
+      const curList = getBaseDeckTiles().filter(t => !deletedDeckIds.includes(t.id)).map(t => t.id);
+      if (deckOrderIds.length === 0) deckOrderIds = curList.slice();
+      curList.forEach(x => { if (!deckOrderIds.includes(x)) deckOrderIds.push(x); });
+      const i = deckOrderIds.indexOf(id);
+      const j = i + dir;
+      if (i !== -1 && j >= 0 && j < deckOrderIds.length) {
+        const tmp = deckOrderIds[i];
+        deckOrderIds[i] = deckOrderIds[j];
+        deckOrderIds[j] = tmp;
+        saveJSON(STORAGE_KEY_DECK_ORDER, deckOrderIds);
+        renderOverviewDeck();
+      }
+      return;
+    }
+    const pt = e.target.closest("[data-pin-top]");
+    if (pt) {
+      e.stopPropagation();
+      const pid = pt.dataset.pinTop;
+      if (pinnedToTopIds.includes(pid)) pinnedToTopIds = pinnedToTopIds.filter(x => x !== pid);
+      else pinnedToTopIds.push(pid);
+      saveJSON(STORAGE_KEY_PIN_TOP, pinnedToTopIds);
+      renderTopKpis();
+      renderOverviewDeck();
+      showToast(pinnedToTopIds.includes(pid) ? "PINNED TO TOP DECK" : "UNPINNED FROM TOP DECK");
+      return;
+    }
+  });
+
+  document.addEventListener("submit", (e) => {
+    if (e.target && e.target.id === "addCollabForm") {
+      e.preventDefault();
+      ffCollabs.unshift({
+        id: "ff-" + Date.now(),
+        chain: document.getElementById("cfChain").value.trim(),
+        tag: document.getElementById("cfTag").value,
+        title: document.getElementById("cfTitle").value.trim(),
+        dates: document.getElementById("cfDates").value.trim() || "Added manually",
+        details: document.getElementById("cfDetails").value.trim() || ""
+      });
+      saveJSON(STORAGE_KEY_COLLABS, ffCollabs);
+      showToast("COLLAB ADDED");
+    }
+  });
+
+  // Trigger Gun equip sound automatically when 007 intro boot finishes!
+
+
+  renderTopKpis();
+  renderOverviewDeck();
+
+
+  // ══ v0.0.16 Audio & Theme Bug Fixes + Long-Press Tile Menu + Clean Fast Food Collabs ══
+  window._jchActiveStaticSrcs = [];
+
+  // BUG FIX #3: Strictly stop ALL 007 static timers & active BufferSources when switching to J.A.R.V.I.S.!
+  function stopAll007StaticAudio() {
+    try {
+      if (typeof periodicStaticTimer !== "undefined" && periodicStaticTimer) {
+        clearTimeout(periodicStaticTimer);
+        periodicStaticTimer = null;
+      }
+      (window._jchActiveStaticSrcs || []).forEach(s => { try { s.stop(); s.disconnect(); } catch (_) {} });
+      window._jchActiveStaticSrcs = [];
+    } catch (_) {}
+  }
+
+  // Strictly gate playStaticClip() behind 007 theme; in J.A.R.V.I.S. play Stark Chimes only!
+
+
+  // BUG FIX #2: In 007 Theme, tile/button clicks MUST play PP7 Gun Shot (B00I00S2D), NOT Stark chime!
+
+
+  // Override applyHubThemeVisuals to IMMEDIATELY kill 007 static when leaving 007, and guarantee bond-watch audio starts!
+
+
+  // BUG FIX #1: Guarantee GoldenEye menu music starts immediately on ENGAGE Q-WATCH tap and NEVER stops until theme switch
+
+
+
+  // v0.1.77 BETA: Dead #jchUnusedBackdropRemoved floating long-press menu removed
+
+
+
+
+  // ══ v0.0.17 Interactive Fixes & Features ══
+  // Bug #11: Lock body scrolling whenever bootOverlay is visible
+  function syncBootScrollLock() {
+    const bo = document.getElementById("bootOverlay");
+    const isVisible = bo && !bo.classList.contains("boot-hidden");
+    document.body.classList.toggle("boot-locked", !!isVisible);
+  }
+  syncBootScrollLock();
+
+  // Bug #14: Remove gunshot sound from ENGAGE Q-WATCH boot button
+
+
+  // Bug #15 & #16: Interactive Rotating Gun GIF (Tap = PP7 Gunshot + Muzzle Flash + Recoil | Swipe L/R = Rotate + Feedback)
+  const qwWrap = document.getElementById("qwatchInteractiveWrap");
+  let gunAngle = 0;
+  let dragStartX = null;
+  let didSwipe = false;
+
+  // v0.0.24: Legacy bubbling qwWrap handler removed; unified capture-phase qwWrap18 owns all gestures.
+
+  // Bug #6 & #7: Ensure Gmail & Inbox button/tab AND Total Inbox tile ALWAYS open unified Gmail tab cleanly
+  document.addEventListener("click", (e) => {
+    const gBtn = e.target.closest('[data-tab="schedules"]'); /* v0.1.77: gmail-unified routes cleanly through openDetail */
+    if (gBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      // v0.0.28 Bug 1 Fix: Trigger single weapon gunshot/reload when clicking Gmail Inbox in 007 theme
+      if (typeof hubThemeMode !== "undefined" && hubThemeMode === "007" && typeof window.fireActiveQwatchGun === "function") {
+        window.fireActiveQwatchGun();
+      }
+      if (typeof detailModal !== "undefined" && detailModal) detailModal.classList.remove("open");
+      if (typeof setTab === "function") setTab("schedules", false);
+      return;
+    }
+    const qSwatch = e.target.closest('[data-theme-pick="qwatch"]');
+    if (qSwatch) {
+      document.documentElement.style.setProperty("--bg-0", "#071018");
+      document.documentElement.style.setProperty("--bg-1", "#0c1a26");
+      document.documentElement.style.setProperty("--accent", "#26a6ff");
+      document.documentElement.style.setProperty("--accent-rgb", "38, 166, 255");
+      document.documentElement.style.setProperty("--amber", "#ff8a1f");
+      document.documentElement.style.setProperty("--amber-soft", "#ffad5e");
+      updateLiveHudPreviewBox();
+      showToast("007 Q-WATCH PALETTE APPLIED");
+    }
+  }, true);
+
+  // Bug #5: Show Deadline Tracker message/toast ONLY ONCE per visit inside Deadlines
+  let _deadlineToastShown = false;
+
+
+  // Bug #8: Live HUD Preview Box genuinely reflects Background, Accent 1 & Accent 2 Hue sliders live!
+  function updateLiveHudPreviewBox() {
+    const prev = document.getElementById("hudColorPreview");
+    if (!prev) return;
+    const bgH = Number((document.getElementById("bgHueSlider") || {}).value || 214);
+    const a1H = Number((document.getElementById("themeHue") || {}).value || 186);
+    const a2H = Number((document.getElementById("accent2HueSlider") || {}).value || 42);
+    const sat = Number((document.getElementById("themeSat") || {}).value || 100);
+    prev.style.background = "linear-gradient(145deg, hsl(" + bgH + ", 54%, 11%), hsl(" + bgH + ", 62%, 5%))";
+    prev.style.borderColor = "hsl(" + a1H + ", " + sat + "%, 55%)";
+    const t = prev.querySelector(".hud-prev-title");
+    if (t) t.style.color = "hsl(" + a1H + ", " + sat + "%, 62%)";
+    const b = prev.querySelector(".hud-prev-badge");
+    if (b) { b.style.borderColor = "hsl(" + a2H + ", 96%, 55%)"; b.style.color = "hsl(" + a2H + ", 98%, 68%)"; }
+    const bar = prev.querySelector(".hud-prev-bar > i");
+    if (bar) bar.style.background = "linear-gradient(90deg, hsl(" + a1H + ", " + sat + "%, 55%), hsl(" + a2H + ", 96%, 55%))";
+  }
+  ["bgHueSlider", "themeHue", "accent2HueSlider", "themeSat", "themeGlow"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", updateLiveHudPreviewBox);
+  });
+  updateLiveHudPreviewBox();
+
+  // Bug #20 (from 20261219_232705.jpg): Actual Drag-to-Sort Mode (NO ↑ or ↓ arrows!)
+  const lpMu = document.getElementById("lpMoveUp");
+  const lpMd = document.getElementById("lpMoveDown");
+  if (lpMu) lpMu.textContent = "Sort (Drag to Move)";
+  if (lpMd) lpMd.style.display = "none";
+
+  let sortModeActive = false;
+  let draggedTileId = null;
+
+  function setSortMode(on) {
+    sortModeActive = !!on;
+    const deck = document.getElementById("overviewHubDeck");
+    const banner = document.getElementById("sortModeBanner");
+    if (deck) deck.classList.toggle("deck-sort-active", sortModeActive);
+    if (banner) banner.classList.toggle("open", sortModeActive);
+    if (deck) {
+      deck.querySelectorAll(".deck-tile-wrap").forEach(w => {
+        w.setAttribute("draggable", sortModeActive ? "true" : "false");
+      });
+    }
+  }
+
+  if (lpMu) {
+    lpMu.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeLpMenu();
+      setSortMode(true);
+      showToast("SORT MODE ON — DRAG TILES TO REORDER");
+    }, true);
+  }
+  const doneSortBtn = document.getElementById("doneSortModeBtn");
+  if (doneSortBtn) doneSortBtn.addEventListener("click", () => { setSortMode(false); showToast("SORT SAVED"); });
+
+  document.addEventListener("dragstart", (e) => {
+    if (!sortModeActive) return;
+    const w = e.target.closest(".deck-tile-wrap");
+    if (!w) return;
+    const eb = w.querySelector("[data-edit-tile]");
+    draggedTileId = eb ? eb.dataset.editTile : null;
+    w.classList.add("dragging");
+  });
+  document.addEventListener("dragend", (e) => {
+    const w = e.target.closest(".deck-tile-wrap");
+    if (w) w.classList.remove("dragging");
+    draggedTileId = null;
+  });
+  document.addEventListener("dragover", (e) => {
+    if (!sortModeActive || !draggedTileId) return;
+    e.preventDefault();
+  });
+  document.addEventListener("drop", (e) => {
+    if (!sortModeActive || !draggedTileId) return;
+    e.preventDefault();
+    const targetWrap = e.target.closest(".deck-tile-wrap");
+    if (!targetWrap) return;
+    const tb = targetWrap.querySelector("[data-edit-tile]");
+    const targetId = tb ? tb.dataset.editTile : null;
+    if (!targetId || targetId === draggedTileId) return;
+    const curList = getBaseDeckTiles().filter(t => !deletedDeckIds.includes(t.id)).map(t => t.id);
+    if (deckOrderIds.length === 0) deckOrderIds = curList.slice();
+    curList.forEach(x => { if (!deckOrderIds.includes(x)) deckOrderIds.push(x); });
+    const from = deckOrderIds.indexOf(draggedTileId);
+    const to = deckOrderIds.indexOf(targetId);
+    if (from !== -1 && to !== -1) {
+      const [moved] = deckOrderIds.splice(from, 1);
+      deckOrderIds.splice(to, 0, moved);
+      saveJSON(STORAGE_KEY_DECK_ORDER, deckOrderIds);
+      renderOverviewDeck();
+      setSortMode(true);
+    }
+  });
+
+
+
+  // ══ v0.0.18 Procedural 3D Low-Poly Silenced PP7 Engine (Watch/CRT/Arcs stay 100% stationary!) ══
+  const STORAGE_KEY_PP7_SPEED = "jarvis_command_hub_pp7_speed_v1";
+  const STORAGE_KEY_PP7_SCALE = "jarvis_command_hub_pp7_scale_v1";
+  let pp7SpinSpeed = Number(localStorage.getItem(STORAGE_KEY_PP7_SPEED) || 100) / 100;
+  let pp7ModelScale = Number(localStorage.getItem(STORAGE_KEY_PP7_SCALE) || 100) / 100;
+  if (!Number.isFinite(pp7ModelScale) || pp7ModelScale < 0.6 || pp7ModelScale > 1.5) pp7ModelScale = 1.0;
+  const pp7SizeEl = document.getElementById("pp7SizeSlider");
+  const pp7SizeValEl = document.getElementById("pp7SizeVal");
+  if (pp7SizeEl) {
+    pp7SizeEl.value = String(Math.round(pp7ModelScale * 100));
+    if (pp7SizeValEl) pp7SizeValEl.innerHTML = pp7ModelScale.toFixed(1) + "&times;";
+    pp7SizeEl.addEventListener("input", () => {
+      pp7ModelScale = Number(pp7SizeEl.value) / 100;
+      localStorage.setItem(STORAGE_KEY_PP7_SCALE, String(Math.round(pp7ModelScale * 100)));
+      if (pp7SizeValEl) pp7SizeValEl.innerHTML = pp7ModelScale.toFixed(1) + "&times;";
+      applyWholeWatchScale(pp7ModelScale);
+    });
+  }
+  function applyWholeWatchScale(sc) {
+    const w = document.getElementById("qwatchInteractiveWrap");
+    if (!w) return;
+    const _sc = Number.isFinite(sc) ? Math.max(0.6, Math.min(1.5, sc)) : 1.0;
+    w.style.transformOrigin = "center center";
+    w.style.transform = "scale(" + _sc.toFixed(2) + ")";
+    const baseH = (w.offsetHeight && w.offsetHeight > 80) ? w.offsetHeight : 280;
+    const extraHalf = Math.max(0, Math.round(((_sc - 1.0) * baseH) / 2));
+    const safeGap = _sc > 1.0 ? 14 : 0;
+    w.style.marginTop = (extraHalf + safeGap) + "px";
+    w.style.marginBottom = (extraHalf + safeGap) + "px";
+  }
+  window.applyWholeWatchScale = applyWholeWatchScale;
+  applyWholeWatchScale(pp7ModelScale);
+  const pp7SpeedEl = document.getElementById("pp7SpeedSlider");
+  const pp7SpeedValEl = document.getElementById("pp7SpeedVal");
+  if (pp7SpeedEl) {
+    pp7SpeedEl.value = String(Math.round(pp7SpinSpeed * 100));
+    if (pp7SpeedValEl) pp7SpeedValEl.innerHTML = pp7SpinSpeed.toFixed(1) + "&times;";
+    pp7SpeedEl.addEventListener("input", () => {
+      pp7SpinSpeed = Number(pp7SpeedEl.value) / 100;
+      localStorage.setItem(STORAGE_KEY_PP7_SPEED, String(Math.round(pp7SpinSpeed * 100)));
+      if (pp7SpeedValEl) pp7SpeedValEl.innerHTML = pp7SpinSpeed.toFixed(1) + "&times;";
+    });
+  }
+
+  // Low-poly 3D box builder -> faces with outward normals
+  const makeBox = window.makeBox;
+
+  // Silenced PP7 silhouette matching reference video proportions (barrel points LEFT at angle=0)
+  
+  // v0.0.46: Low-poly octagonal cylinder helper for authentic barrels, suppressors & grenade drums
+  const makeCylX = window.makeCylX;
+
+  // v0.1.77 BETA: Recessed dark circular bore hole end-cap + thin metallic rim ring
+  const makeBoreHoleX = window.makeBoreHoleX;
+
+  // v0.1.77 BETA: Solid disc cap helper along X-axis (used for drum faces & dark recesses)
+  const makeDiscX = window.makeDiscX;
+
+  // v0.1.77 BETA: Shared 3D Rocket Mesh matching AMMO_SVGS.rocket (nosecone, body, 4 swept fins, orange nozzle)
+  const makeRocketAmmoMesh3D = window.makeRocketAmmoMesh3D;
+  window.makeRocketAmmoMesh3D = makeRocketAmmoMesh3D;
+
+  // v0.1.77 BETA Item 1: Smooth Multi-Faceted Low-Poly PP7 (SILENCED) Mesh
+  const PP7_FACES = window.PP7_FACES;
+  // v0.1.77 BETA Section 4: Precompute top-surface light boost once on PP7_FACES
+  PP7_FACES.forEach(function (face) {
+    if (!face || !face.pts || face.pts.length < 3) return;
+    const e1x = face.pts[1][0] - face.pts[0][0], e1y = face.pts[1][1] - face.pts[0][1], e1z = face.pts[1][2] - face.pts[0][2];
+    const e2x = face.pts[2][0] - face.pts[0][0], e2y = face.pts[2][1] - face.pts[0][1], e2z = face.pts[2][2] - face.pts[0][2];
+    const nwx = e1y * e2z - e1z * e2y, nwy = e1z * e2x - e1x * e2z, nwz = e1x * e2y - e1y * e2x;
+    const nLen = Math.hypot(nwx, nwy, nwz);
+    if (nLen > 0.0001 && (nwy / nLen) < -0.55) face.topBoost = 0.32;
+  });
+
+  const pp7Canvas = document.getElementById("pp7Canvas3D");
+  const pp7Ctx = pp7Canvas ? pp7Canvas.getContext("2d") : null;
+  let pp7Yaw = 0;
+  let pp7Vel = 0;
+  let pp7Dragging = false;
+  let pp7LastX = 0;
+  let pp7Dragged = false;
+  let pp7Recoil = 0;
+  let pp7AmmoMag = 7, pp7AmmoRes = 47;
+
+  // v0.1.77 BETA Section 7: Superseded first renderPp73D() removed
+
+  let _lastFrameT = performance.now();
+  let renderPp73D = function () {};
+  function tickPp73D(now) {
+    if (typeof window._jchPrevTickTs === "number" && now) { window._jchLastFrameDt = Math.max(0.004, Math.min(0.05, (now - window._jchPrevTickTs) / 1000)); } window._jchPrevTickTs = now;
+    const dt = Math.min(0.05, (now - _lastFrameT) / 1000);
+    _lastFrameT = now;
+    if (!pp7Dragging) {
+      pp7Yaw += pp7Vel * dt;
+      pp7Vel *= Math.pow(0.08, dt);
+      const _nowSpin = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      const _postShotHold = (_nowSpin - (window.lastWeaponFireTimestamp || 0)) < 3000;
+      if (!_postShotHold && window.pp7SpinEnabled !== false && Math.abs(pp7Vel) < 0.08) {
+        pp7Yaw += dt * 0.92 * pp7SpinSpeed;
+      }
+    }
+    window._jchPp7Yaw = pp7Yaw;
+    if (pp7Recoil > 0.001) pp7Recoil *= Math.pow(0.0005, dt);
+    else pp7Recoil = 0;
+    // v0.0.46: Smart rAF gating — pause 3D redraws when hidden, covered, JARVIS theme, or static watch pages (1,3,4,5)
+    const _dm = document.getElementById("detailModal");
+    const _lb = document.getElementById("ffImgLightbox");
+    const _activeScr = (typeof window.qwActiveScreen === "number") ? window.qwActiveScreen :
+      (typeof qwScreenIdx === "number" ? qwScreenIdx : 0);
+    const _isStaticScr = (_activeScr !== 0);
+    const _boTick = document.getElementById("bootOverlay");
+    const _isBootZooming = !!(_boTick && _boTick.classList.contains("boot-zooming"));
+    const _shouldRender3D = !document.hidden &&
+      (!_boTick || _boTick.classList.contains("boot-hidden")) &&
+      document.body.classList.contains("theme-007") &&
+      (!(_dm && _dm.classList.contains("open")) || _isBootZooming) &&
+      !(_lb && _lb.classList.contains("open")) &&
+      !_isStaticScr;
+    window._jchLastShouldRender3D = _shouldRender3D;
+    const _nowAnim = Date.now();
+    const _magRs = window._jchMagnumReloadState;
+    const _sgRs = window._jchShotgunReloadState;
+    const _kfRs = window._jchKf7ReloadState;
+    const _grRs = window._jchGrenadeReloadState;
+    const _rkRs = window._jchRocketReloadState;
+    const _isHeatActive = _nowAnim < (window._jchBarrelHeatUntil || 0);
+    const _hasWeaponAnim =
+      !!(_magRs && (_nowAnim - _magRs.start) < (_magRs.totalMs + 60)) ||
+      !!(_sgRs && (_nowAnim - _sgRs.start) < (_sgRs.totalMs + 60)) ||
+      !!(_kfRs && (_nowAnim - _kfRs.start) < (_kfRs.totalMs + 60)) ||
+      !!(_grRs && (_nowAnim - _grRs.start) < (_grRs.totalMs + 60)) ||
+      !!(_rkRs && (_nowAnim - _rkRs.start) < (_rkRs.totalMs + 60)) ||
+      !!(window._jchP90ReloadState && (_nowAnim - window._jchP90ReloadState.start) < (window._jchP90ReloadState.totalMs + 60)) ||
+      !!(window._jchSniperReloadState && (_nowAnim - window._jchSniperReloadState.start) < (window._jchSniperReloadState.totalMs + 60)) ||
+      !!(window._jchSmgReloadState && (_nowAnim - window._jchSmgReloadState.start) < (window._jchSmgReloadState.totalMs + 60)) ||
+      ((_nowAnim - (window._jchMagnumShotStart || 0)) < 400) ||
+      ((_nowAnim - (window._jchSlideRecoilStart || 0)) < 220) ||
+      ((_nowAnim - (window._jchShotgunPumpStart || 0)) < 840) ||
+      !!(window._jchPistolReloadState && (_nowAnim - window._jchPistolReloadState.start) < (window._jchPistolReloadState.totalMs + 60)) ||
+      ((_nowAnim - (window._jchBoltRecoilStart || 0)) < 180) ||
+      _isHeatActive;
+    const _hasActiveCasings = _hasWeaponAnim || (typeof window._jchGetActiveCasingCountV59 === "function" && window._jchGetActiveCasingCountV59() > 0);
+    if (_shouldRender3D || (_hasActiveCasings && !document.hidden)) renderPp73D();
+    requestAnimationFrame(tickPp73D);
+  }
+  requestAnimationFrame(tickPp73D);
+
+  // Interactive drag/swipe (ONLY pistol rotates) + tap-to-fire (ONLY pistol recoils + muzzle flash + ammo + PP7 gunshot)
+  try { if (typeof ensureGunReloadBuf === "function") ensureGunReloadBuf(); } catch (_) {}
+
+  window._jchGunReloadBuf = null;
+  window._jchGunReloadLoading = false;
+  function ensureGunReloadBuf() {
+    const ctx = ensureAudioContext();
+    if (!ctx || window._jchGunReloadLoading || window._jchGunReloadBuf) return;
+    const url = (window.JCH_AUDIO && window.JCH_AUDIO.GUN_RELOAD_B64) || GUN_RELOAD_B64;
+    if (!url || typeof window.jchFetchAndDecodeAudio !== "function") return;
+    window._jchGunReloadLoading = true;
+    window.jchFetchAndDecodeAudio(url, ctx, b => {
+        window._jchGunReloadBuf = b;
+        try {
+          const ch = b.getChannelData(0), sr = b.sampleRate || 44100;
+          const totalMs = Math.round((b.duration || 0.46) * 1000);
+          const half = Math.floor(ch.length * 0.5);
+          let p1 = 0, i1 = Math.floor(sr * 0.185), p2 = 0, i2 = Math.floor(sr * 0.390);
+          for (let i = 0; i < half; i += 8) { const v = Math.abs(ch[i]); if (v > p1) { p1 = v; i1 = i; } }
+          for (let i = half; i < ch.length; i += 8) { const v = Math.abs(ch[i]); if (v > p2) { p2 = v; i2 = i; } }
+          window._jchReloadEnvelope = {
+            pullPeakMs: Math.max(80, Math.min(totalMs - 140, Math.round((i1 / sr) * 1000))),
+            snapPeakMs: Math.max(200, Math.min(totalMs - 20, Math.round((i2 / sr) * 1000))),
+            totalMs: totalMs
+          };
+        } catch (_) {
+          window._jchReloadEnvelope = { pullPeakMs: 185, snapPeakMs: 390, totalMs: 460 };
+        }
+    }, () => { window._jchGunReloadLoading = false; });
+  }
+  window.playGunReload = function () {
+    if (!audioPrefs.sfx || audioPrefs.volume <= 0) return;
+    if (window._jchGunReloadBuf) {
+      playBufDirect(window._jchGunReloadBuf, 0.90);
+      return;
+    }
+    const ctx = ensureAudioContext();
+    const url = (window.JCH_AUDIO && window.JCH_AUDIO.GUN_RELOAD_B64) || GUN_RELOAD_B64;
+    if (!ctx || !url || typeof window.jchFetchAndDecodeAudio !== "function") return;
+    // v0.1.77 BETA: Mechanical reload clack synth fallback when buffer null
+    try {
+      const t0 = ctx.currentTime;
+      const dest = (typeof sfxBus !== "undefined" && sfxBus) ? sfxBus : ctx.destination;
+      [0, 0.18, 0.34].forEach((dt, idx) => {
+        const osc = ctx.createOscillator(); osc.type = idx === 2 ? "sawtooth" : "triangle";
+        osc.frequency.setValueAtTime(idx === 0 ? 520 : (idx === 1 ? 820 : 1240), t0 + dt);
+        osc.frequency.exponentialRampToValueAtTime(idx === 2 ? 290 : 180, t0 + dt + 0.055);
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.28, t0 + dt); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.065);
+        osc.connect(g); g.connect(dest); osc.start(t0 + dt); osc.stop(t0 + dt + 0.07);
+      });
+    } catch (_) {}
+    window.jchFetchAndDecodeAudio(url, ctx, b => {
+      window._jchGunReloadBuf = b;
+      playBufDirect(b, 0.90);
+    }, () => {});
+  };
+  document.addEventListener("pointerdown", () => ensureGunReloadBuf(), { once: true });
+
+  /* v0.1.77: legacy reload pointerup removed — reloadActiveQwatchGun() is sole caller of playGunReload() */
+
+
+
+  // ══ v0.0.20 From-Scratch 007 Watch-CRT Boot Sequence -> Zoom-In Reveal ══
+  runBootSequence = window.runBootSequence = function () {
+    if (window._bootSequenceRunning) return;
+    window._bootSequenceRunning = true;
+    window._bootEngaged = true;
+    if (typeof window._clearBootTimers === "function") window._clearBootTimers();
+    const _schedBoot = (fn, ms) => {
+      const id = setTimeout(fn, ms);
+      if (Array.isArray(window._jchBootTimers)) window._jchBootTimers.push(id);
+      return id;
+    };
+    const is007 = (typeof hubThemeMode !== "undefined" && hubThemeMode === "007");
+    if (typeof ensureV15SfxBufs === "function") ensureV15SfxBufs();
+    if (typeof ensureGunReloadBuf === "function") ensureGunReloadBuf();
+    if (is007) {
+      audioPrefs.mode = "bond-watch";
+      audioPrefs.soundscape = "bond-watch";
+      isAmbientPlaying = true;
+      userManuallyMuted = false;
+      saveJSON(STORAGE_KEY_AUDIO, audioPrefs);
+      try {
+        const ctx = ensureAudioContext();
+        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+        startSoundscape("bond-watch");
+      } catch (_) {}
+      if (typeof window.unlockBootAudio === "function") window.unlockBootAudio();
+      const prevPp7 = pp7Cfg.enabled;
+      pp7Cfg.enabled = false;
+      setTimeout(() => { pp7Cfg.enabled = prevPp7; }, 450);
+      if (typeof syncBootScrollLock === "function") syncBootScrollLock();
+      const bo = document.getElementById("bootOverlay");
+      const st = document.getElementById("qwBootCrtStatus");
+      const lg = document.getElementById("qwBootCrtLog");
+      const fl = document.getElementById("qwBootCrtBarFill");
+      const pc = document.getElementById("qwBootCrtPct");
+      bootStarted = true;
+      const eb007 = document.getElementById("bootEngageBtn");
+      if (eb007) { eb007.disabled = true; eb007.style.display = "none"; }
+      if (bo) { bo.style.pointerEvents = "none"; bo.classList.add("boot-running"); }
+      try { if (typeof startSoundscape === "function") startSoundscape("bond-watch"); } catch (_) {}
+      try { if (typeof ensureV15SfxBufs === "function") ensureV15SfxBufs(); } catch (_) {}
+      try { if (typeof ensureGunReloadBuf === "function") ensureGunReloadBuf(); } catch (_) {}
+      if (bo) { bo.classList.remove("boot-zooming"); bo.classList.remove("boot-hidden"); }
+      if (st) st.classList.remove("qw-boot-complete-flash");
+      const _bwR = document.getElementById("qwBootWatchWrap"); if (_bwR) { _bwR.classList.remove("qw-crt-tv-off"); _bwR.style.transition = ""; _bwR.style.transform = ""; }
+      if (lg) lg.innerHTML = "";
+      if (fl) fl.style.width = "0%";
+      if (pc) pc.textContent = "0%";
+      const msgs = [
+        [150,  "BOOTING Q-WATCH..."],
+        [850,  "MI6 LINK... OK"],
+        [1550, "AUDIO [007]... ARMED"],
+        [2250, "PAUSE LOOP... SYNCED"],
+        [2950, "STATIC SFX... READY"],
+        [3650, "CRT PHOSPHOR... WARM"],
+        [4350, "HEALTH/ARMOR... 100%"],
+        [5050, "ENCRYPTION... ACTIVE"],
+        [5750, "LOADING PP7..."]
+      ];
+      msgs.forEach(([d, txt], idx) => {
+        _schedBoot(() => {
+          if (st) st.textContent = txt;
+          if (lg) {
+            const div = document.createElement("div");
+            div.textContent = "> " + txt;
+            lg.appendChild(div);
+            while (lg.children.length > 4) lg.removeChild(lg.firstChild);
+          }
+          if (typeof window.playBootStepBeep === "function") window.playBootStepBeep(idx);
+          else if (typeof playSfx === "function") playSfx("bootTick");
+        }, d);
+      });
+      const t0 = Date.now();
+      const iv = setInterval(() => {
+        const p = Math.min(100, Math.round(((Date.now() - t0) / 6000) * 100));
+        if (fl) fl.style.width = p + "%";
+        if (pc) pc.textContent = p + "%";
+        if (p >= 100) clearInterval(iv);
+      }, 65);
+      // v0.1.77 BETA Section 1: 2x flash at 6800ms -> 2s hold -> pre-measure @ 8900ms -> octagonal CRT TV-off @ 9440ms -> FLIP zoom @ 9740ms -> CRT power-on @ 10260ms
+      let _preFlipRects = null;
+      setTimeout(() => {
+        if (st) {
+          st.textContent = "BOOT UP SEQUENCE COMPLETE";
+          st.classList.remove("qw-boot-complete-flash");
+          void st.offsetWidth;
+          st.classList.add("qw-boot-complete-flash");
+        }
+        if (lg) {
+          const div = document.createElement("div");
+          div.textContent = "> BOOT UP SEQUENCE COMPLETE";
+          lg.appendChild(div);
+          while (lg.children.length > 4) lg.removeChild(lg.firstChild);
+        }
+      }, 6000);
+      setTimeout(() => {
+        const bwOff = document.getElementById("qwBootWatchWrap");
+        if (bwOff) bwOff.classList.add("qw-crt-tv-off");
+        if (typeof window.playWatchChimeBack === "function") window.playWatchChimeBack();
+      }, 7640);
+      // v0.1.77 BETA Part A1: Pre-measure FLIP rects at 8450ms (ZERO layout reads at 8960ms / 9000ms)
+      setTimeout(() => {
+        const qwStandby = document.getElementById("qwatchInteractiveWrap");
+        const bwPre = document.getElementById("qwBootWatchWrap");
+        if (bwPre && qwStandby) {
+          bwPre.style.willChange = "transform";
+          const sRect = bwPre.getBoundingClientRect();
+          const tRect = qwStandby.getBoundingClientRect();
+          if (sRect.width > 0 && tRect.width > 0) {
+            const natW = sRect.width / 0.88;
+            _preFlipRects = {
+              dx: (tRect.left + tRect.width / 2) - (sRect.left + sRect.width / 2),
+              dy: (tRect.top + tRect.height / 2) - (sRect.top + sRect.height / 2),
+              sc: tRect.width / natW
+            };
+          }
+          bwPre.style.transform = "scale(0.88) translateZ(0)";
+        }
+      }, 7450);
+      setTimeout(() => {
+        const qwStandby = document.getElementById("qwatchInteractiveWrap");
+        if (qwStandby) qwStandby.classList.add("qw-screen-standby-off");
+        document.body.classList.add("boot-locked");
+      }, 7960);
+      setTimeout(() => {
+        if (bo) bo.classList.add("boot-zooming");
+        const bw = document.getElementById("qwBootWatchWrap");
+        const target = document.getElementById("qwatchInteractiveWrap");
+        if (bw) {
+          bw.style.willChange = "transform";
+          bw.style.backfaceVisibility = "hidden";
+          let flip = _preFlipRects;
+          if (!flip && target) {
+            const sRect = bw.getBoundingClientRect();
+            const tRect = target.getBoundingClientRect();
+            if (sRect.width > 0 && tRect.width > 0) {
+              flip = {
+                dx: (tRect.left + tRect.width / 2) - (sRect.left + sRect.width / 2),
+                dy: (tRect.top + tRect.height / 2) - (sRect.top + sRect.height / 2),
+                sc: tRect.width / (bw.offsetWidth || 276)
+              };
+            }
+          }
+          if (flip) {
+            bw.style.transition = "transform 0.46s cubic-bezier(0.22, 1, 0.36, 1)";
+            bw.style.opacity = "1";
+            bw.style.transform = "translate3d(" + flip.dx.toFixed(1) + "px, " + flip.dy.toFixed(1) + "px, 0) scale(" + flip.sc.toFixed(4) + ")";
+          }
+        }
+      }, 8000);
+      setTimeout(() => {
+        document.body.classList.remove("boot-locked");
+        if (bo) bo.classList.add("boot-hidden");
+        const bwDone = document.getElementById("qwBootWatchWrap");
+        if (bwDone) { bwDone.classList.remove("qw-crt-tv-off"); bwDone.style.willChange = "auto"; }
+        if (st) st.classList.remove("qw-boot-complete-flash");
+        const qw = document.getElementById("qwatchInteractiveWrap");
+        if (qw) {
+          qw.classList.remove("qw-screen-standby-off");
+          qw.classList.remove("qw-tv-power-on");
+          void qw.offsetWidth;
+          qw.classList.add("qw-tv-power-on");
+          setTimeout(() => qw.classList.remove("qw-tv-power-on"), 360);
+        }
+        if (typeof renderPp73D === "function") { try { renderPp73D(); } catch (_) {} }
+        setTimeout(() => {
+          if (typeof window.playGunReload === "function") { try { window.playGunReload(); } catch (_) {} }
+        }, 120);
+      }, 8460);
+    } else {
+      if (typeof stopAll007StaticAudio === "function") stopAll007StaticAudio();
+      audioPrefs.mode = "stark-v3";
+      audioPrefs.soundscape = "stark-v3";
+      saveJSON(STORAGE_KEY_AUDIO, audioPrefs);
+      _runJarvisBootChoreo();
+      if (typeof syncBootScrollLock === "function") syncBootScrollLock();
+    }
+  };
+
+
+  // ══ v0.0.21 2nd 3D Gun Model: KF7 SOVIET (AK-47 style matching Screenshot_20261220_014225_YouTube.jpg) ══
+  const KF7_FACES = window.KF7_FACES;
+
+  // ══ v0.0.30 Complete 13-Weapon GoldenEye 007 Q-Watch Arsenal (from 17 Drive Ref Images) ══
+  // Placeholder SFX noted per weapon below — swap B00I00S2D ("pp7") or AK_FIRE_B64 ("ak") whenever custom clips are ready!
+  const DD44_FACES = window.DD44_FACES;
+
+  // v0.1.77 BETA Item 5: Cougar Magnum continuous bridge rail + capped 12-sided 6-recess rotating drum
+  const _makeDrumRecesses = window._makeDrumRecesses;
+  const COUGAR_FACES = window.COUGAR_FACES;
+
+  const KLOBB_FACES = window.KLOBB_FACES;
+
+
+  // v0.1.77 BETA: Restored PHANTOM_FACES & SHOTGUN_FACES (eliminates fatal ReferenceError in GUN_SPECS)
+  // v0.1.77 BETA: Sculpted PHANTOM_FACES (8-sided barrel, vented shroud, twin folded stock rails, detachable stick mag)
+  const PHANTOM_FACES = window.PHANTOM_FACES;
+
+  // v0.1.77 BETA: Sculpted SHOTGUN_FACES (8-sided ribbed wooden pump + 5 grooves + chamfered receiver + tapered buttstock)
+  const SHOTGUN_FACES = window.SHOTGUN_FACES;
+
+  const RCP90_FACES = window.RCP90_FACES;
+
+  // v0.1.77 BETA: Sculpted SNIPER_FACES (8-sided barrel, muzzle brake, 3-stage scope, Monte Carlo stock, detachable lower mag)
+  const SNIPER_FACES = window.SNIPER_FACES;
+
+  // v0.1.77 BETA Item 1: Tagged Grenade Launcher whole-assembly front, rotary drum w/ 6 flutes & stationary lower hinge
+  const GRENADE_FACES = window.GRENADE_FACES;
+
+  // v0.1.77 BETA Item 13: GoldenEye N64 gunmetal-slate Rocket Launcher w/ seated hinged latch
+  const ROCKET_FACES = window.ROCKET_FACES;
+
+  const LASER_FACES = window.LASER_FACES;
+
+
+  // v0.1.77 BETA: Post-tag KF7, KLOBB & RC-P90 dynamic parts + recessed dark bore caps
+  (function () {
+    KF7_FACES.forEach(function (f) {
+      const c = f.col || [];
+      if (c[0] === 21 && c[1] === 31 && c[2] === 22) {
+        const xs = f.pts.map(p => p[0]), ys = f.pts.map(p => p[1]);
+        if (Math.min(...xs) >= 0.09 && Math.max(...xs) <= 0.88 && Math.min(...ys) >= -0.40 && Math.max(...ys) <= 0.72) {
+          f.isKf7Magazine = true;
+        }
+      }
+    });
+    KF7_FACES.push(...makeBox(0.48, 0.84, -0.375, -0.355, -0.065, 0.045, [16, 20, 18]).map(f => ({ ...f, isKf7Magazine: true })));
+    // v0.1.77 BETA: Physically remove right-side KF7 triangles overlapping open port window (x:0.40..0.92, y:-0.630..-0.505, z>0.05)
+    // and replace with split front (x<0.40), rear (x>0.92), and lower (y>-0.505) outer plates for 360-deg corner safety
+    for (let _ki = KF7_FACES.length - 1; _ki >= 0; _ki--) {
+      const f = KF7_FACES[_ki];
+      if (!f || !Array.isArray(f.pts)) continue;
+      const xs = f.pts.map(p => p[0]), ys = f.pts.map(p => p[1]), zs = f.pts.map(p => p[2]);
+      if (Math.max(...xs) > 0.40 && Math.min(...xs) < 0.92 && Math.max(...ys) > -0.630 && Math.min(...ys) < -0.505 && Math.max(...zs) > 0.05 && !f.isKf7Magazine && !f.isWeaponBolt) {
+        KF7_FACES.splice(_ki, 1);
+      }
+    }
+    // v0.1.77 BETA: Split front, rear, lower plates + open horizontal charging-handle slot (x:0.40..1.28, y:-0.605..-0.555)
+    KF7_FACES.push(...makeBox(0.336, 0.398, -0.630, -0.378, 0.052, 0.082, [44, 44, 44]).map(f => ({ ...f, isKf7SplitWall: true })));
+    KF7_FACES.push(...makeBox(0.922, 1.280, -0.630, -0.607, 0.052, 0.082, [44, 44, 44]).map(f => ({ ...f, isKf7SplitWall: true, isKf7SlotRail: true })));
+    KF7_FACES.push(...makeBox(0.922, 1.280, -0.553, -0.378, 0.052, 0.082, [44, 44, 44]).map(f => ({ ...f, isKf7SplitWall: true, isKf7SlotRail: true })));
+    KF7_FACES.push(...makeBox(1.282, 1.628, -0.630, -0.378, 0.052, 0.082, [44, 44, 44]).map(f => ({ ...f, isKf7SplitWall: true })));
+    KF7_FACES.push(...makeBox(0.398, 0.922, -0.503, -0.378, 0.052, 0.082, [39, 39, 39]).map(f => ({ ...f, isKf7SplitWall: true })));
+    KF7_FACES.push(...makeBox(0.922, 1.280, -0.605, -0.555, 0.052, 0.056, [10, 12, 16]).map(f => ({ ...f, isKf7SlotWell: true, detailOverlay: true, noStroke: true, portLayer: "recess", depthBias: -0.004 })));
+    // Single unobstructed KF7 upper ejection port + sliding brushed stainless steel dust cover (isDustCover: true)
+    if (typeof window.makeEjectionPortCutaway === "function") {
+      KF7_FACES.push(...window.makeEjectionPortCutaway(0.40, 0.92, -0.630, -0.505, 0.086, { rightOnly: true, caliber: "7.62x39" }));
+    }
+    // v0.1.77 BETA: Integrated brushed stainless bolt carrier recessed inside right-side receiver track (z:0.068..0.078)
+    // Only the upturned charging handle stem & knob protrude outward through the receiver slot (z:0.080..0.178)
+    KF7_FACES.push(...makeBox(0.42, 0.90, -0.624, -0.590, 0.068, 0.078, [207, 216, 224]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.028 })));
+    KF7_FACES.push(...makeBox(0.42, 0.90, -0.590, -0.542, 0.068, 0.078, [184, 194, 204]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.028 })));
+    KF7_FACES.push(...makeBox(0.42, 0.90, -0.542, -0.510, 0.068, 0.078, [168, 179, 190]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.028 })));
+    // Upturned brushed stainless charging handle stem + curved knob protruding cleanly through receiver slot
+    KF7_FACES.push(...makeBox(0.43, 0.49, -0.592, -0.556, 0.080, 0.166, [200, 210, 220]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isChargingHandle: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.028 })));
+    KF7_FACES.push(...makeBox(0.425, 0.495, -0.626, -0.588, 0.148, 0.178, [227, 233, 239]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isChargingHandle: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.028 })));
+    KF7_FACES.push(...makeCylX(0.48, 0.78, -0.362, -0.005, 0.026, 8, [234, 179, 8]).map(f => ({ ...f, isKf7Magazine: true, isMagazineTopRound: true })));
+    KF7_FACES.push(...makeBoreHoleX(-1.726, -0.44, 0, 0.048, 10, -1));
+
+    KLOBB_FACES.forEach(function (f) {
+      const c = f.col || [];
+      const xs = f.pts.map(p => p[0]), ys = f.pts.map(p => p[1]), zs = f.pts.map(p => p[2]);
+      if (Math.min(...xs) >= -0.29 && Math.max(...xs) <= 0.21 && Math.min(...ys) >= 0.08 && Math.max(...ys) <= 0.57) {
+        f.isSmgMagazine = true;
+      }
+      // v0.1.77 BETA: Largest side-plate circular knob ([56,56,56]) acts as reciprocating charging handle
+      if (c[0] === 56 && c[1] === 56 && c[2] === 56 && Math.min(...xs) >= 0.44 && Math.max(...xs) <= 0.72) {
+        f.isWeaponBolt = true;
+        f.isKlobbChargingKnob = true;
+      }
+    });
+    // Horizontal side-plate guide slot beneath Klobb charging knob (right & left)
+    KLOBB_FACES.push(...makeBox(0.24, 0.78, -0.535, -0.505, 0.2325, 0.235, [14, 18, 22]).map(f => ({ ...f, detailOverlay: true, portLayer: "recess" })));
+    KLOBB_FACES.push(...makeCylX(-0.14, 0.08, 0.00, 0.058, 0.022, 8, [234, 179, 8]).map(f => ({ ...f, isSmgMagazine: true, isMagazineTopRound: true })));
+    if (typeof window.makeEjectionPortCutaway === "function") {
+      KLOBB_FACES.push(...window.makeEjectionPortCutaway(-0.10, 0.34, -0.425, -0.305, 0.264, { rightOnly: true, caliber: "9mm" }));
+    }
+    // Top-receiver ejection port well + hinged dust cover linked to bolt travel
+    KLOBB_FACES.push({ pts: [[-0.10,-0.467,0.085],[0.34,-0.467,0.085],[0.34,-0.467,-0.085],[-0.10,-0.467,-0.085]], base: [10, 12, 16], col: [10, 12, 16], isEjectionPort: true, detailOverlay: true, portLayer: "recess" });
+    KLOBB_FACES.push(...makeBox(-0.06, 0.30, -0.474, -0.469, -0.078, 0.078, [207, 216, 224]).map(f => ({ ...f, isDustCover: true, isWeaponBolt: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.028 })));
+    KLOBB_FACES.push(...makeBox(-0.06, 0.28, -0.415, -0.315, 0.266, 0.268, [182, 192, 202]).map(f => ({ ...f, isWeaponBolt: true, isRightSideDetail: true, isEjectionPort: true, detailOverlay: true, portLayer: "bolt" })));
+    KLOBB_FACES.push(...makeBoreHoleX(-1.277, -0.344, 0, 0.044, 10, -1));
+
+    // v0.1.77 BETA: Remove stray floating top box (col [54,54,54] hovering y<-0.29), tag upper mag wedge & add prop rounds
+    for (let ri = RCP90_FACES.length - 1; ri >= 0; ri--) {
+      const f = RCP90_FACES[ri];
+      const c = f.col || [];
+      if (c[0] === 54 && c[1] === 54 && c[2] === 54 && f.pts && f.pts.every(p => p[1] <= -0.285)) {
+        RCP90_FACES.splice(ri, 1);
+      }
+    }
+    RCP90_FACES.forEach(function (f) {
+      const c = f.col || [];
+      if (c[0] === 39 && c[1] === 39 && c[2] === 39) {
+        const xs = f.pts.map(p => p[0]), ys = f.pts.map(p => p[1]);
+        if (Math.min(...xs) >= -0.06 && Math.max(...xs) <= 0.97 && Math.min(...ys) >= -0.46 && Math.max(...ys) <= -0.24) {
+          f.isP90Magazine = true;
+          f.col = [68, 60, 48];
+        }
+      }
+    });
+    for (let pi = 0; pi < 6; pi++) {
+      const px = 0.04 + pi * 0.14;
+      RCP90_FACES.push(...makeCylX(px, px + 0.082, -0.34, 0, 0.022, 4, [234, 179, 8]).map(f => ({ ...f, isP90Magazine: true, isP90Round: true, roundIdx: pi })));
+    }
+    // v0.1.77 BETA: Strictly bottom-belly (+Y underside) ejection chute + spring dust cover (left/right polymer sides completely solid)
+    RCP90_FACES.push({ pts: [[0.02,0.134,-0.068],[0.36,0.134,-0.068],[0.36,0.134,0.068],[0.02,0.134,0.068]], base: [10, 12, 16], col: [10, 12, 16], isEjectionPort: true, detailOverlay: true, noStroke: true, portLayer: "recess", depthBias: -0.004 });
+    // 5.7x28mm chambered round seated inside underside belly chute (revealed only when flap opens)
+    RCP90_FACES.push(...makeCylX(0.08, 0.30, 0.136, 0.0, 0.020, 8, [234, 179, 8]).map(f => ({ ...f, isChamberRound: true, isEjectionPort: true, detailOverlay: true, noStroke: true, portLayer: "round", caliber: "5.7x28", depthBias: -0.016 })));
+    // Spring-loaded underside dust cover flap (noStroke: true, outward depthBias -0.028)
+    RCP90_FACES.push(...makeBox(0.04, 0.34, 0.138, 0.144, -0.060, 0.060, [207, 216, 224]).map(f => ({ ...f, isDustCover: true, isWeaponBolt: true, isEjectionPort: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.028 })));
+    // Reciprocating side charging handle knob riding cleanly outside solid polymer receiver
+    RCP90_FACES.push(...makeBox(-0.36, -0.22, -0.18, -0.12, 0.150, 0.196, [188, 198, 210]).map(f => ({ ...f, isWeaponBolt: true, noStroke: true })));
+    RCP90_FACES.push(...makeBoreHoleX(1.527, -0.02, 0, 0.048, 10, 1));
+    // v0.1.77 BETA Section 5: Mark pre-triangulated raw meshes doubleSided (excluding detailOverlay)
+    [KF7_FACES, KLOBB_FACES, RCP90_FACES].forEach(function (arr) {
+      arr.forEach(function (f) {
+        if (f && !f.detailOverlay && f.pts && f.pts.length === 3) f.doubleSided = true;
+      });
+    });
+    // v0.1.77 BETA CRITICAL FIX: Sync post-tagged KF7, KLOBB & RC-P90 meshes back into GUN_SPECS[i].faces
+    // (watch3d.js sanitizeWeaponMesh replaced array refs earlier, so app.js pushes were going to detached arrays!)
+    if (Array.isArray(window.GUN_SPECS)) {
+      const _sync = { "KF7 SOVIET": KF7_FACES, "KLOBB": KLOBB_FACES, "RC-P90": RCP90_FACES };
+      window.GUN_SPECS.forEach(function (g) {
+        if (g && _sync[g.title]) {
+          g.faces = (typeof window.sanitizeWeaponMesh === "function") ? window.sanitizeWeaponMesh(_sync[g.title]) : _sync[g.title];
+        }
+      });
+    }
+  })();
+
+  var activeGunIdx = 0;
+  window._jchActiveGunIdx = 0;
+  const GUN_SPECS = window.GUN_SPECS;
+  window.GUN_SPECS = GUN_SPECS;
+
+  const AMMO_SVGS = window.AMMO_SVGS;
+
+
+  // v0.1.77 BETA Item 9: Shared recoil-matched 3D barrel-bore projection helper
+
+
+
+  // v0.1.77 BETA Section 5: True 3D cylindrical ammunition builders (replaced flat 2D line renderers)
+  const makeGrenadeAmmoMesh3D = window.makeGrenadeAmmoMesh3D;
+  const makeMagnumAmmoMesh3D = window.makeMagnumAmmoMesh3D;
+  const makeShotgunShellMesh3D = window.makeShotgunShellMesh3D;
+
+
+  // v0.1.77 BETA: Full 3D renderer w/ Z-depth occlusion, tagged animations, overheat smoke & unified rocket reload
+  renderPp73D = function () {
+    if (!pp7Ctx || !pp7Canvas) return;
+    const gSpec = GUN_SPECS[activeGunIdx];
+    const W = pp7Canvas.width, H = pp7Canvas.height;
+    pp7Ctx.clearRect(0, 0, W, H);
+
+    pp7Ctx.save();
+    pp7Ctx.beginPath();
+    pp7Ctx.moveTo(W * 0.24, H * 0.06);
+    pp7Ctx.lineTo(W * 0.76, H * 0.06);
+    pp7Ctx.lineTo(W * 0.94, H * 0.24);
+    pp7Ctx.lineTo(W * 0.94, H * 0.76);
+    pp7Ctx.lineTo(W * 0.76, H * 0.94);
+    pp7Ctx.lineTo(W * 0.24, H * 0.94);
+    pp7Ctx.lineTo(W * 0.06, H * 0.76);
+    pp7Ctx.lineTo(W * 0.06, H * 0.24);
+    pp7Ctx.closePath();
+    pp7Ctx.clip();
+
+    // Translucent real-time analog watch hands BEHIND the 3D gun
+    const nowD = new Date();
+    const sec = nowD.getSeconds() + nowD.getMilliseconds() / 1000;
+    const min = nowD.getMinutes() + sec / 60;
+    const hr = (nowD.getHours() % 12) + min / 60;
+    const drawHand = (angleRad, len, width, alpha) => {
+      pp7Ctx.save();
+      pp7Ctx.translate(W / 2, H / 2);
+      pp7Ctx.rotate(angleRad - Math.PI / 2);
+      pp7Ctx.strokeStyle = "rgba(78, 245, 110, " + alpha + ")";
+      pp7Ctx.lineWidth = width;
+      pp7Ctx.lineCap = "round";
+      pp7Ctx.beginPath();
+      pp7Ctx.moveTo(-10, 0);
+      pp7Ctx.lineTo(len, 0);
+      pp7Ctx.stroke();
+      pp7Ctx.restore();
+    };
+    drawHand((hr / 12) * Math.PI * 2, 68, 7, 0.26);
+    drawHand((min / 60) * Math.PI * 2, 102, 5, 0.30);
+    drawHand((sec / 60) * Math.PI * 2, 118, 2, 0.38);
+
+    const cosY = Math.cos(pp7Yaw), sinY = Math.sin(pp7Yaw);
+    const tiltX = 0.10 + pp7Recoil * 0.045, cosX = Math.cos(tiltX), sinX = Math.sin(tiltX);
+    const _scMult = (typeof window.getGunScaleMult === "function" && gSpec) ? window.getGunScaleMult(gSpec.title) : 1.0;
+    const scale = ((gSpec && gSpec.scale) ? gSpec.scale : 52) * _scMult;
+    const fov = 5.8;
+    const _gTitleUp = gSpec && gSpec.title ? String(gSpec.title).replace(/<[^>]+>/g, " ").toUpperCase() : "";
+    const _isSlideGun = _gTitleUp.indexOf("PP7") !== -1 || _gTitleUp.indexOf("DD44") !== -1;
+    const recoilShift = _isSlideGun ? (pp7Recoil * 0.10) : (pp7Recoil * 0.32);
+    const _nowR = Date.now();
+
+    function _projLocal(lx, ly, lz) {
+      const px = lx + recoilShift;
+      const py = ly - pp7Recoil * 0.08;
+      const rx = px * cosY - lz * sinY;
+      const rz = px * sinY + lz * cosY;
+      const ry = py * cosX - rz * sinX;
+      const rz2 = py * sinX + rz * cosX;
+      const p = fov / Math.max(2.6, fov + rz2 + 3.4);
+      return { x: W / 2 + rx * scale * p, y: H / 2 - 6 + ry * scale * p, z: rz2, rx, ry };
+    }
+
+    // Item 12: 5-second barrel heat smoke fizzle emitter (~110ms interval, tapers over final 1.5s)
+    const _heatLeft = (window._jchBarrelHeatUntil || 0) - _nowR;
+    if (_heatLeft > 0 && gSpec && _gTitleUp.indexOf("GRENADE") === -1) {
+      if ((_nowR - (window._jchLastHeatSmokeTs || 0)) >= 110) {
+        window._jchLastHeatSmokeTs = _nowR;
+        const _taper = _heatLeft < 1500 ? Math.max(0.18, _heatLeft / 1500) : 1;
+        if (typeof window.spawnMuzzleSmokeWisp === "function") {
+          try { window.spawnMuzzleSmokeWisp(gSpec, { heatScale: _taper, isHeat: true }); } catch (_) {}
+        }
+      }
+    }
+
+    // Item 2: Deeper slide blowback (0.50 max: 35ms back, 135ms forward) + empty slide-lock (0.50)
+    let _slideTravel = 0;
+    if (_isSlideGun) {
+      if (gSpec && gSpec.mag === 0) _slideTravel = 0.46;
+      const _slEl = window._jchSlideRecoilStart ? (_nowR - window._jchSlideRecoilStart) : 9999;
+      if (_slEl >= 0 && _slEl < 170) {
+        if (_slEl < 35) { const _sp = _slEl / 35; _slideTravel = Math.max(_slideTravel, _sp * _sp * (3 - 2 * _sp) * 0.46); }
+        else { const _sp = (_slEl - 35) / 135; _slideTravel = Math.max(_slideTravel, Math.pow(1 - Math.min(1, _sp), 2) * 0.46); }
+      }
+    }
+
+    // Item 6: Reciprocating side bolt/slider travel across KF7, KLOBB, PHANTOM, RC-P90, SHOTGUN, SNIPER
+    const _isKf7 = _gTitleUp.indexOf("KF7") !== -1;
+    const _isKlobb = _gTitleUp.indexOf("KLOBB") !== -1;
+    const _isPhantom = _gTitleUp.indexOf("PHANTOM") !== -1;
+    const _isP90 = _gTitleUp.indexOf("P90") !== -1;
+    const _isShotgun = _gTitleUp.indexOf("SHOTGUN") !== -1;
+    const _isSniper = _gTitleUp.indexOf("SNIPER") !== -1;
+    let _boltTravel = 0;
+    let _sniperBoltLift = 0; // ~65 deg (1.134 rad) upward rotation around bolt X-axis
+    const _boltEl = window._jchBoltRecoilStart ? (_nowR - window._jchBoltRecoilStart) : 9999;
+    if (_isSniper && window._sniperBoltShotStart) {
+      const _sEl = _nowR - window._sniperBoltShotStart;
+      if (_sEl >= 0 && _sEl < 920) {
+        if (_sEl < 180) {
+          const _lp = _sEl / 180;
+          _sniperBoltLift = (_lp * _lp * (3 - 2 * _lp)) * 1.134; // 0-180ms: lift handle ~65 deg
+          _boltTravel = 0;
+        } else if (_sEl < 460) {
+          const _p = (_sEl - 180) / 280;
+          _sniperBoltLift = 1.134;
+          _boltTravel = _p * _p * (3 - 2 * _p) * 0.54; // 180-460ms: full-throw slide back exposing 7.62x51mm
+        } else if (_sEl < 740) {
+          const _p = (_sEl - 460) / 280;
+          _sniperBoltLift = 1.134;
+          _boltTravel = (1 - _p * _p * (3 - 2 * _p)) * 0.54; // 460-740ms: full-throw slide forward into battery
+        } else {
+          const _lp = 1 - (_sEl - 740) / 180;
+          _sniperBoltLift = Math.max(0, _lp * _lp * (3 - 2 * _lp)) * 1.134; // 740-920ms: lock down 65 -> 0 deg
+          _boltTravel = 0;
+        }
+      }
+    } else if (_boltEl >= 0 && _boltEl < 130) {
+      const _bMax = _isKf7 ? 0.18 : (_isP90 ? -0.30 : (_isKlobb || _isPhantom ? 0.30 : 0.32));
+      const _bFrac = _boltEl < 35 ? (_boltEl / 35) : (1 - (_boltEl - 35) / 95);
+      _boltTravel = _bFrac * _bMax;
+    }
+
+    // Item 5: Heavy Cougar Magnum muzzle flip (360ms) + 5-stage swing-out reload + synced 360° spin
+    const _isMagnum = _gTitleUp.indexOf("COUGAR") !== -1;
+    const _magShotP = (_isMagnum && window._jchMagnumShotStart) ? (_nowR - window._jchMagnumShotStart) / 360 : 1;
+    const _magnumFlip = (_isMagnum && _magShotP >= 0 && _magShotP < 1) ? Math.sin(_magShotP * Math.PI) * 0.28 : 0;
+    const _magFlipCos = Math.cos(_magnumFlip), _magFlipSin = Math.sin(_magnumFlip);
+    const _magRel = (_isMagnum && window._jchMagnumReloadState) ? window._jchMagnumReloadState : null;
+    let _cylSwing = 0;
+    let _cylAngle = window._jchMagnumCylAngle || 0;
+    if (_isMagnum && window._jchMagnumCylAnim) {
+      const _ca = window._jchMagnumCylAnim;
+      const _cp = Math.min(1, (_nowR - _ca.start) / _ca.dur);
+      if (_cp < 1) _cylAngle = _ca.from + (_ca.to - _ca.from) * (1 - Math.pow(1 - _cp, 3));
+      else window._jchMagnumCylAnim = null;
+    }
+    let _liveRoundX = null;
+    if (_magRel) {
+      const _relT = _nowR - _magRel.start;
+      const _s3End = 1250 + _magRel.firedCount * 780;
+      const _s4End = _s3End + 480;
+      const _baseA = _magRel.baseAngle || 0;
+      const _mgPlan = Array.isArray(_magRel.plan) && _magRel.plan.length ? _magRel.plan : null;
+      const _endA = typeof _magRel.endAngle === "number" ? _magRel.endAngle : (_baseA + _magRel.firedCount * (Math.PI / 3));
+      const _firstA = _mgPlan ? _mgPlan[0].angle : _baseA;
+      if (_relT < 650) _cylSwing = Math.max(0, Math.min(1, _relT / 650));
+      else if (_relT < _s3End) {
+        _cylSwing = 1;
+        if (_relT < 1250) {
+          const _preP = Math.max(0, Math.min(1, (_relT - 900) / 320));
+          const _preEase = 1 - Math.pow(1 - _preP, 3);
+          _cylAngle = _baseA + (_firstA - _baseA) * _preEase;
+        } else {
+          const _kIdx = Math.min((_mgPlan ? _mgPlan.length : _magRel.firedCount) - 1, Math.floor((_relT - 1250) / 780));
+          const _kMs = (_relT - 1250) % 780;
+          const _curA = _mgPlan ? _mgPlan[_kIdx].angle : (_baseA + _kIdx * (Math.PI / 3));
+          const _nxtA = (_mgPlan && _kIdx + 1 < _mgPlan.length) ? _mgPlan[_kIdx + 1].angle : _curA;
+          if (_kMs < 440) {
+            _liveRoundX = 0.86 - Math.min(1, _kMs / 440) * (0.86 - 0.28);
+            _cylAngle = _curA;
+          } else if (_kMs >= 480) {
+            const _ip = Math.min(1, (_kMs - 480) / 240);
+            _cylAngle = _curA + (_nxtA - _curA) * (1 - Math.pow(1 - _ip, 3));
+          } else {
+            _cylAngle = _curA;
+          }
+        }
+      } else if (_relT < _s4End) {
+        _cylSwing = Math.max(0, 1 - (_relT - _s3End) / 480);
+        _cylAngle = _endA;
+      } else if (_relT < _magRel.totalMs) {
+        const _spP = (_relT - _s4End) / 760;
+        _cylAngle = _endA + _spP * Math.PI * 4;
+      }
+    }
+    const _cylCos = Math.cos(_cylAngle), _cylSin = Math.sin(_cylAngle);
+
+    // Item 4: Two-stroke Shotgun forend + side slider cycle (0->140ms delay, 140->320ms back +0.46, 320->500ms fwd)
+    let _sgPumpOff = 0;
+    let _sgShellProg = null;
+    let _sgTiltPitch = 0, _sgTiltRoll = 0, _sgDy = 0;
+    if (_isShotgun) {
+      if (window._jchShotgunPumpStart) {
+        const _sgT = _nowR - window._jchShotgunPumpStart;
+        if (_sgT >= 720 && _sgT < 960) _sgPumpOff = ((_sgT - 720) / 240) * 0.54;
+        else if (_sgT >= 960 && _sgT < 1000) _sgPumpOff = 0.54;
+        else if (_sgT >= 1000 && _sgT < 1240) _sgPumpOff = (1 - (_sgT - 1000) / 240) * 0.54;
+      }
+      const _sgRel = window._jchShotgunReloadState;
+      if (_sgRel) {
+        const _rt = _nowR - _sgRel.start;
+        if (_rt < 180) {
+          const _ep = _rt / 180;
+          _sgDy = _ep * 0.08; _sgTiltPitch = _ep * -0.34; _sgTiltRoll = _ep * -0.62;
+        } else if (_rt < _sgRel.shellsEnd) {
+          _sgDy = 0.08; _sgTiltPitch = -0.34; _sgTiltRoll = -0.62;
+          _sgShellProg = (_rt % 480) / 480;
+          if (_sgShellProg >= 0.68 && _sgShellProg <= 0.84) {
+            _sgDy -= 0.035 * Math.sin(((_sgShellProg - 0.68) / 0.16) * Math.PI);
+          }
+        } else if (_rt < _sgRel.shellsEnd + 220) {
+          const _lp = Math.max(0, 1 - (_rt - _sgRel.shellsEnd) / 220);
+          _sgDy = _lp * 0.08; _sgTiltPitch = _lp * -0.34; _sgTiltRoll = _lp * -0.62;
+        }
+        if (_rt >= _sgRel.shellsEnd && _rt < _sgRel.totalMs) {
+          const _pt = _rt - _sgRel.shellsEnd;
+          _sgPumpOff = _pt < 260 ? (_pt / 260) * 0.46 : Math.max(0, (1 - (_pt - 260) / 240) * 0.46);
+        }
+      }
+      if (_sgPumpOff > 0) _boltTravel = _sgPumpOff;
+    }
+    const _sgPitchCos = Math.cos(_sgTiltPitch), _sgPitchSin = Math.sin(_sgTiltPitch);
+    const _sgRollCos = Math.cos(_sgTiltRoll), _sgRollSin = Math.sin(_sgTiltRoll);
+
+    // v0.1.77 BETA Items 6 & 7: KF7 1880ms reload (tilt + pull-and-release bolt rack) & Pistol 1520ms mag reload
+    let _kfMagDx = 0, _kfMagDy = 0, _kfMagRot = 0, _kfShowRounds = false, _kfHideMag = false;
+    let _kfTiltRoll = 0, _kfTiltPitch = 0, _kfMagRoundVisible = false;
+    if (_isKf7 && window._jchKf7ReloadState) {
+      const _ks = window._jchKf7ReloadState;
+      const _kt = _nowR - _ks.start;
+      if (_kt >= 0 && _kt < 320) {
+        const _p = _kt / 320;
+        _kfMagDy = _p * 0.62; _kfMagDx = -_p * 0.10; _kfMagRot = _p * 0.18;
+        _kfMagRoundVisible = (_ks.oldMag || 0) > 0;
+      } else if (_kt >= 320 && _kt < 720) {
+        if (_kt >= 640) _kfHideMag = true;
+        else {
+          const _p = (_kt - 320) / 320;
+          _kfMagDx = -0.10 - _p * 2.15; _kfMagDy = 0.62 + _p * 1.88; _kfMagRot = 0.18 + _p * 1.47;
+          _kfMagRoundVisible = (_ks.oldMag || 0) > 0;
+        }
+      } else if (_kt >= 720 && _kt < 1240) {
+        const _p = (_kt - 720) / 520;
+        _kfMagDy = (1 - _p) * 1.95; _kfMagDx = (1 - _p) * 0.24; _kfMagRot = (1 - _p) * -0.22;
+        _kfShowRounds = true;
+        _kfMagRoundVisible = (_ks.newMag || 0) > 0;
+      } else if (_kt >= 1240 && _kt < 1880) {
+        if (_kt < 1360) {
+          const _tp = (_kt - 1240) / 120;
+          _kfTiltRoll = _tp * 0.26; _kfTiltPitch = _tp * -0.11;
+        } else if (_kt < 1680) {
+          _kfTiltRoll = 0.26; _kfTiltPitch = -0.11;
+        } else {
+          const _lp = 1 - (_kt - 1680) / 200;
+          _kfTiltRoll = _lp * 0.26; _kfTiltPitch = _lp * -0.11;
+        }
+        if (_kt >= 1340 && _kt < 1520) {
+          const _bp = (_kt - 1340) / 180;
+          _boltTravel = (1 - Math.pow(1 - _bp, 3)) * 0.42;
+        } else if (_kt >= 1520 && _kt < 1570) {
+          _boltTravel = 0.42;
+        } else if (_kt >= 1570 && _kt < 1690) {
+          _boltTravel = Math.max(0, (1 - (_kt - 1570) / 120) * 0.42);
+        }
+      }
+    }
+    const _kfRotCos = Math.cos(_kfMagRot), _kfRotSin = Math.sin(_kfMagRot);
+    const _kfRollCos = Math.cos(_kfTiltRoll), _kfRollSin = Math.sin(_kfTiltRoll);
+    const _kfPitchCos = Math.cos(_kfTiltPitch), _kfPitchSin = Math.sin(_kfTiltPitch);
+
+    let _pMagDx = 0, _pMagDy = 0, _pHideMag = false, _pShowMagRound = false;
+    if (_isSlideGun && window._jchPistolReloadState) {
+      const _ps = window._jchPistolReloadState;
+      const _pt = _nowR - _ps.start;
+      if (_pt >= 0 && _pt < 260) {
+        const _p = _pt / 260; _pMagDy = _p * 0.65; _pMagDx = _p * 0.17;
+        _pShowMagRound = (_ps.oldMag || 0) > 0;
+      } else if (_pt >= 260 && _pt < 680) {
+        if (_pt >= 640) _pHideMag = true;
+        else {
+          const _p = (_pt - 260) / 380; _pMagDy = 0.65 + _p * 1.95; _pMagDx = 0.17 + _p * 0.50;
+          _pShowMagRound = (_ps.oldMag || 0) > 0;
+        }
+      } else if (_pt >= 680 && _pt < 1180) {
+        const _p = (_pt - 680) / 500; _pMagDy = (1 - _p) * 1.85; _pMagDx = (1 - _p) * 0.48;
+        _pShowMagRound = (_ps.newMag || 0) > 0;
+      } else if (_pt >= 1180 && _pt < 1340) {
+        _slideTravel = Math.max(0, (1 - (_pt - 1180) / 160) * 0.50);
+      }
+    }
+    // v0.1.77 BETA Section 6: RC-P90 (1520ms), Phantom/Klobb (1420ms), Sniper (1560ms) 3D reload poses
+    let _p90MagDy = 0, _p90MagTilt = 0, _p90HideMag = false;
+    if (_isP90 && window._jchP90ReloadState) {
+      const _rtP = _nowR - window._jchP90ReloadState.start;
+      if (_rtP < 520) {
+        const _p = _rtP / 520;
+        const _e = _p * _p * (3 - 2 * _p);
+        _p90MagDy = -_e * 0.74;
+        _p90MagTilt = -_e * 0.21; // -12 deg rear tilt up & off
+      } else if (_rtP < 920) {
+        _p90HideMag = true;
+      } else if (_rtP < 1420) {
+        const _p = (_rtP - 920) / 500;
+        const _e = 1 - Math.pow(1 - _p, 3);
+        _p90MagDy = -(1 - _e) * 0.78;
+        _p90MagTilt = 0.21 * (1 - _e * 0.65); // +12 deg nose-down hook into front slot
+      } else if (_rtP < 1580) {
+        const _p = (_rtP - 1420) / 160;
+        _p90MagDy = 0;
+        _p90MagTilt = 0.0735 * (1 - _p); // snap rear latch flush to 0 deg
+      } else if (_rtP >= 1620 && _rtP < 1840) {
+        _boltTravel = -((_rtP - 1620) / 220) * 0.46; // deadbolt pull back
+      } else if (_rtP >= 1840 && _rtP < 1900) {
+        _boltTravel = -0.46;
+      } else if (_rtP >= 1900 && _rtP < 2080) {
+        _boltTravel = -(1 - (_rtP - 1900) / 180) * 0.46; // deadbolt return into battery
+      }
+    }
+    let _smgTiltRoll = 0, _smgDy = 0;
+    let _smgMagDy = 0, _smgMagDx = 0, _smgHideMag = false, _smgShowMagRound = false;
+    if ((_isKlobb || _isPhantom) && window._jchSmgReloadState) {
+      const _rtS = _nowR - window._jchSmgReloadState.start;
+      if (_rtS < 300) {
+        const _p = _rtS / 300;
+        _smgTiltRoll = _p * 0.22; _smgDy = _p * 0.10;
+        _smgMagDy = _p * 1.95; _smgMagDx = _isKlobb ? (-_smgMagDy * 0.24) : 0;
+      } else if (_rtS < 560) {
+        _smgTiltRoll = 0.22; _smgDy = 0.10; _smgHideMag = true;
+      } else if (_rtS < 1060) {
+        const _p = (_rtS - 560) / 500;
+        _smgTiltRoll = 0.22; _smgDy = 0.10;
+        _smgMagDy = (1 - _p) * 1.95; _smgMagDx = _isKlobb ? (-_smgMagDy * 0.24) : 0;
+        _smgShowMagRound = true;
+      } else if (_rtS < 1420) {
+        const _p = Math.max(0, 1 - (_rtS - 1060) / 360);
+        _smgTiltRoll = _p * 0.22; _smgDy = _p * 0.10;
+        if (_rtS < 1360) _boltTravel = Math.sin(((_rtS - 1060) / 300) * Math.PI) * 0.28;
+      }
+    }
+    let _snTiltPitch = 0, _snDy = 0, _snMagDy = 0, _snHideMag = false, _snShowMagRound = false;
+    if (_gTitleUp.indexOf("SNIPER") !== -1 && window._jchSniperReloadState) {
+      const _rtN = _nowR - window._jchSniperReloadState.start;
+      if (_rtN < 340) {
+        const _p = _rtN / 340; _snTiltPitch = _p * -0.18; _snDy = _p * 0.10; _snMagDy = _p * 1.45;
+      } else if (_rtN < 680) {
+        _snTiltPitch = -0.18; _snDy = 0.10; _snHideMag = true;
+      } else if (_rtN < 1160) {
+        const _p = (_rtN - 680) / 480; _snTiltPitch = -0.18; _snDy = 0.10; _snMagDy = (1 - _p) * 1.45; _snShowMagRound = true;
+      } else if (_rtN < 1560) {
+        const _p = Math.max(0, 1 - (_rtN - 1160) / 400);
+        _snTiltPitch = _p * -0.18; _snDy = _p * 0.10;
+        if (_rtN < 1440) _boltTravel = Math.sin(((_rtN - 1160) / 280) * Math.PI) * 0.34;
+      }
+    }
+    const _smgRollCos = Math.cos(_smgTiltRoll), _smgRollSin = Math.sin(_smgTiltRoll);
+    const _snPitchCos = Math.cos(_snTiltPitch), _snPitchSin = Math.sin(_snTiltPitch);
+
+    // v0.1.77 BETA Items 1, 2 & 4: Whole-assembly downward fold (-0.46 rad @ 0.38,0.15) & smooth drum rotation
+    const _isGrenade = _gTitleUp.indexOf("GRENADE") !== -1;
+    let _grTilt = 0, _grLiveRoundX = null;
+    let _grDrumAngle = window._jchGrenadeDrumAngle || 0;
+    if (_isGrenade && window._jchGrenadeDrumAnim) {
+      const _ga = window._jchGrenadeDrumAnim;
+      const _gpA = Math.min(1, (_nowR - _ga.start) / _ga.dur);
+      if (_gpA < 1) _grDrumAngle = _ga.from + (_ga.to - _ga.from) * (1 - Math.pow(1 - _gpA, 3));
+      else window._jchGrenadeDrumAnim = null;
+    }
+    if (_isGrenade) {
+      const _grRel = window._jchGrenadeReloadState;
+      if (_grRel) {
+        const _gt2 = _nowR - _grRel.start;
+        const _s3End = _grRel.s3End || (1250 + (_grRel.firedCount || 1) * 580);
+        if (_gt2 < 620) _grTilt = -(_gt2 / 620) * 0.54;
+        else if (_gt2 < _s3End) {
+          _grTilt = -0.54;
+          const _grPlan = Array.isArray(_grRel.plan) && _grRel.plan.length ? _grRel.plan : null;
+          const _grBaseA = _grRel.baseAngle || 0;
+          const _grFirstA = _grPlan ? _grPlan[0].angle : _grBaseA;
+          if (_gt2 < 1250) {
+            const _preP = Math.max(0, Math.min(1, (_gt2 - 900) / 320));
+            _grDrumAngle = _grBaseA + (_grFirstA - _grBaseA) * (1 - Math.pow(1 - _preP, 3));
+          } else {
+            const _kIdx = Math.min((_grPlan ? _grPlan.length : (_grRel.firedCount || 1)) - 1, Math.floor((_gt2 - 1250) / 580));
+            const _kMs = (_gt2 - 1250) % 580;
+            const _kP = _kMs / 580;
+            const _curA = _grPlan ? _grPlan[_kIdx].angle : (_grBaseA + _kIdx * (Math.PI / 3));
+            const _nxtA = (_grPlan && _kIdx + 1 < _grPlan.length) ? _grPlan[_kIdx + 1].angle : _curA;
+            if (_kP < 0.65) {
+              _grLiveRoundX = 0.92 - (_kP / 0.65) * (0.92 - 0.24);
+              _grDrumAngle = _curA;
+            } else {
+              _grLiveRoundX = null;
+              const _ip = Math.min(1, (_kP - 0.65) / 0.35);
+              _grDrumAngle = _curA + (_nxtA - _curA) * (1 - Math.pow(1 - _ip, 3));
+            }
+          }
+        } else if (_gt2 < _grRel.totalMs) {
+          _grTilt = -(Math.max(0, 1 - (_gt2 - _s3End) / 550) * 0.54);
+        }
+      }
+    }
+    const _grCos = Math.cos(_grTilt), _grSin = Math.sin(_grTilt);
+    const _grDrumCos = Math.cos(_grDrumAngle), _grDrumSin = Math.sin(_grDrumAngle);
+
+    // v0.1.77 BETA Item 8: Rocket Launcher upward breech hinge (-0.52 rad @ 1.62,-0.26) + full inside-tube load (2.35->0.15)
+    const _isRocket = _gTitleUp.indexOf("ROCKET") !== -1;
+    let _rkBreechTilt = 0, _rkLoadTipX = null;
+    if (_isRocket && window._jchRocketReloadState) {
+      const _rt2 = _nowR - window._jchRocketReloadState.start;
+      if (_rt2 < 480) _rkBreechTilt = -(_rt2 / 480) * 0.68;
+      else if (_rt2 < 1480) {
+        _rkBreechTilt = -0.68;
+        const _rp = Math.max(0, Math.min(1, (_rt2 - 480) / 940));
+        _rkLoadTipX = 2.35 - _rp * (2.35 - 0.15);
+      } else if (_rt2 < 1950) {
+        _rkBreechTilt = -(Math.max(0, 1 - (_rt2 - 1480) / 470) * 0.68);
+      }
+    }
+    const _rkCos = Math.cos(_rkBreechTilt), _rkSin = Math.sin(_rkBreechTilt);
+    const _isPp7Sil = _gTitleUp.indexOf("PP7") !== -1;
+    const _isDd44 = _gTitleUp.indexOf("DD44") !== -1;
+
+    const baseFaces = (gSpec && Array.isArray(gSpec.faces) ? gSpec.faces : PP7_FACES).slice();
+    // Append unified 3D rocket mesh when reloading Rocket Launcher
+    if (_rkLoadTipX !== null && typeof makeRocketAmmoMesh3D === "function") {
+      baseFaces.push(...makeRocketAmmoMesh3D(_rkLoadTipX, 1.28, -0.06, 0).filter(f => f.pts.every(p => p[0] >= 1.61)));
+    }
+
+    // v0.1.77 BETA Item 2: Unified live rotating 3D barrel-tip projection helper
+    function _projLiveMuzzleTip(spec) {
+      let lx = (spec && typeof spec.tipX === "number") ? spec.tipX : -1.6;
+      let ly = (spec && typeof spec.tipY === "number") ? spec.tipY : -0.10;
+      let lz = 0;
+      if (_magnumFlip > 0) {
+        const fx = lx - 0.50, fy = ly - 0.18;
+        lx = 0.50 + fx * _magFlipCos - fy * _magFlipSin;
+        ly = 0.18 + fx * _magFlipSin + fy * _magFlipCos;
+      }
+      return _projLocal(lx, ly, lz);
+    }
+    const _liveTip = _projLiveMuzzleTip(gSpec);
+    window._jchLastMuzzleTip = _liveTip;
+    const _liveTipP = fov / Math.max(2.2, fov + _liveTip.z + 3.4);
+    window._jchLastMuzzleTipFn = () => ({ tip: _liveTip, ux: _fUx, uy: _fUy, p: _liveTipP, scale: scale, scaleMult: _scMult });
+    // v0.1.77 BETA: Expose live 3D ejection port center & outward normal velocity vector
+    const _ejX = (gSpec && typeof gSpec.ejectX === "number") ? gSpec.ejectX : 0.05;
+    const _ejY = (gSpec && typeof gSpec.ejectY === "number") ? gSpec.ejectY : -0.17;
+    const _ejZ = (gSpec && typeof gSpec.ejectZ === "number") ? gSpec.ejectZ : 0.11;
+    const _ejSlideDx = _isSlideGun ? (Number.isFinite(_slideTravel) ? _slideTravel : 0) : 0;
+    const _ejLive = _projLocal(_ejX + _ejSlideDx, _ejY, _ejZ);
+    const _ejOut = _projLocal(_ejX + _ejSlideDx, _ejY + (_isP90 ? 0.35 : -0.05), _ejZ + (_isP90 ? 0.0 : 0.35));
+    const _ejDx = _ejOut.x - _ejLive.x, _ejDy = _ejOut.y - _ejLive.y;
+    const _ejLen = Math.hypot(_ejDx, _ejDy) || 1;
+    const _ejP = fov / Math.max(2.6, fov + (Number.isFinite(_ejLive.z) ? _ejLive.z : 0) + 3.4);
+    window._jchLastEjectPortFn = () => ({
+      x: Number.isFinite(_ejLive.x) ? _ejLive.x : 176,
+      y: Number.isFinite(_ejLive.y) ? _ejLive.y : 144,
+      z: Number.isFinite(_ejLive.z) ? _ejLive.z : 0,
+      nx: _ejDx / _ejLen, ny: _ejDy / _ejLen,
+      p: Number.isFinite(_ejP) ? _ejP : 1,
+      scale: Number.isFinite(scale) ? scale : 50,
+      downward: _isP90
+    });
+    const _tipAheadSpec = gSpec ? { tipX: (gSpec.tipX || -1.6) + ((gSpec.tipX || -1.6) > 0 ? 0.42 : -0.42), tipY: gSpec.tipY || -0.10 } : null;
+    const _liveTipAhead = _projLiveMuzzleTip(_tipAheadSpec);
+    const _fDx = _liveTipAhead.x - _liveTip.x, _fDy = _liveTipAhead.y - _liveTip.y;
+    const _fLen = Math.hypot(_fDx, _fDy);
+    const _fUx = _fLen >= 0.001 ? _fDx / _fLen : -1;
+    const _fUy = _fLen >= 0.001 ? _fDy / _fLen : 0;
+    const _fAng = Math.atan2(_fUy, _fUx);
+    const centerZ2 = _projLocal(0, 0, 0).z;
+    const tipZ2 = _liveTip.z;
+
+    // BACK PASS — draw particles & occluded muzzle flash behind weapon polygons
+    if (typeof window._jchRenderCasings === "function") {
+      window._jchRenderCasings(pp7Ctx, W, H, window._jchLastFrameDt || 0.0166, "back", centerZ2, _liveTip);
+    }
+    // v0.1.77 BETA Section 4: Isolated tracer streaks (window._jchProjectiles) & sharp jagged flame polygons
+    const _drawTracerStreaks = () => {
+      const list = window._jchProjectiles;
+      if (!Array.isArray(list) || !list.length) return;
+      const nowT = Date.now();
+      pp7Ctx.save();
+      for (let i = list.length - 1; i >= 0; i--) {
+        const tr = list[i];
+        const age = nowT - tr.start;
+        if (age >= tr.dur) { list.splice(i, 1); continue; }
+        const p = age / tr.dur;
+        const a = Math.max(0, 1 - p);
+        pp7Ctx.globalAlpha = a;
+        const _tSc = (typeof tr.scaleFactor === "number" && tr.scaleFactor > 0) ? tr.scaleFactor : (_scMult * _liveTipP);
+        pp7Ctx.strokeStyle = tr.color || "#fef08a";
+        pp7Ctx.lineWidth = (tr.width || 2.2) * _tSc;
+        pp7Ctx.beginPath();
+        pp7Ctx.moveTo(tr.x + tr.ux * (p * 42 * _tSc), tr.y + tr.uy * (p * 42 * _tSc));
+        pp7Ctx.lineTo(tr.x + tr.ux * (p * 42 * _tSc + (tr.len || 24) * _tSc), tr.y + tr.uy * (p * 42 * _tSc + (tr.len || 24) * _tSc));
+        pp7Ctx.stroke();
+      }
+      pp7Ctx.restore();
+    };
+    const _drawMuzzleFlash = () => {
+      _drawTracerStreaks();
+      const _isReloadingNow = (typeof window.isWeaponReloading === "function") ? window.isWeaponReloading() : !!(window.pp7Reloading || Date.now() < (window._jchReloadUntil || 0));
+      const _flashNow = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      const _flashHeld = _flashNow < (window._jchMuzzleFlashUntil || 0);
+      const _flashAmp = Math.max(pp7Recoil, _flashHeld ? 0.72 : 0);
+      if (!_isReloadingNow && gSpec && (pp7Recoil > 0.25 || _flashHeld) && gSpec.ammoType !== "laser" && gSpec.short !== "LASER" && gSpec.ammoType !== "grenade") {
+        const tipP = fov / Math.max(2.2, fov + _liveTip.z + 3.4);
+        const _gtF = String(gSpec.title || "").toUpperCase();
+        const isSil = _gtF.indexOf("SILENCED") !== -1;
+        const isHeavy = _gtF.indexOf("SHOTGUN") !== -1 || _gtF.indexOf("SNIPER") !== -1 || _gtF.indexOf("ROCKET") !== -1 || _gtF.indexOf("COUGAR") !== -1;
+        const mult = isSil ? 0.58 : (isHeavy ? 1.88 : 1.35);
+        const fr = (14 + _flashAmp * 16) * tipP * mult;
+        pp7Ctx.save();
+        pp7Ctx.translate(_liveTip.x + _fUx * (0.35 * fr), _liveTip.y + _fUy * (0.35 * fr));
+        pp7Ctx.rotate(_fAng);
+        const cMult = isSil ? 0.72 : (_gtF.indexOf("PHANTOM") !== -1 ? 0.85 : (isHeavy ? 1.45 : 1.05));
+        const rOut = Math.max(8, (18 + _flashAmp * 22) * tipP * cMult);
+        const grad = pp7Ctx.createRadialGradient(0, 0, 0.5, 0, 0, rOut);
+        grad.addColorStop(0.00, "rgba(255,225,95,0.96)");
+        grad.addColorStop(0.35, "rgba(255,175,30,0.90)");
+        grad.addColorStop(0.70, "rgba(255,95,15,0.55)");
+        grad.addColorStop(1.00, "rgba(255,70,0,0)");
+        pp7Ctx.fillStyle = grad;
+        pp7Ctx.beginPath();
+        pp7Ctx.arc(0, 0, rOut, 0, Math.PI * 2);
+        pp7Ctx.fill();
+        pp7Ctx.restore();
+      }
+    };
+    if (tipZ2 >= centerZ2 - 0.18) _drawMuzzleFlash();
+
+    let _dynFaces = baseFaces;
+    if (_isGrenade && _grLiveRoundX !== null) {
+      const _grLen = (window.GRENADE_SHELL_SPEC && window.GRENADE_SHELL_SPEC.totalLen) || 0.24;
+      const _grTdcSlot = (typeof window.getTdcChamberSlot === "function") ? window.getTdcChamberSlot(_grDrumAngle) : 3;
+      const _grInsA = (_grTdcSlot / 6) * Math.PI * 2 + _grDrumAngle;
+      const _grBoreY = -0.02 + Math.cos(_grInsA) * 0.175;
+      const _grBoreZ = Math.sin(_grInsA) * 0.175;
+      _dynFaces = _dynFaces.concat(makeGrenadeAmmoMesh3D(_grLiveRoundX, _grLen, _grBoreY, _grBoreZ));
+    }
+    if (_isMagnum && _liveRoundX !== null) {
+      const _mgLen = (window.MAGNUM_ROUND_SPEC && window.MAGNUM_ROUND_SPEC.totalLen) || 0.36;
+      const _mgTdcSlot = (typeof window.getTdcChamberSlot === "function") ? window.getTdcChamberSlot(_cylAngle) : 3;
+      const _mgInsA = (_mgTdcSlot / 6) * Math.PI * 2 + _cylAngle;
+      const _mgBoreY = -0.04 + Math.cos(_mgInsA) * 0.105 + _cylSwing * 0.12;
+      const _mgBoreZ = Math.sin(_mgInsA) * 0.105 + _cylSwing * 0.34;
+      _dynFaces = _dynFaces.concat(makeMagnumAmmoMesh3D(_liveRoundX, _mgLen, _mgBoreY, _mgBoreZ));
+    }
+    if (_isShotgun && _sgShellProg !== null && _sgShellProg < 0.88) {
+      const _t = _sgShellProg / 0.88;
+      const sx = _t < 0.5 ? (0.28 + (_t / 0.5) * (0.06 - 0.28)) : (0.06 + ((_t - 0.5) / 0.5) * (-0.16 - 0.06));
+      const sy = _t < 0.5 ? (0.52 + (_t / 0.5) * (0.16 - 0.52)) : (0.16 + ((_t - 0.5) / 0.5) * (0.11 - 0.16));
+      if (!(sx < 0.18 && sy < 0.115)) {
+        _dynFaces = _dynFaces.concat(makeShotgunShellMesh3D(sx - 0.16, 0.32, sy, 0));
+      }
+    }
+    const proj = _dynFaces.map(face => {
+      if (_kfHideMag && face.isKf7Magazine === true) return null;
+      if (_pHideMag && face.isPistolMagazine === true) return null;
+      if (face.isPistolMagShaft === true && !window._jchPistolReloadState) return null;
+      if (_p90HideMag && face.isP90Magazine === true) return null;
+      if (_smgHideMag && face.isSmgMagazine === true) return null;
+      if (_snHideMag && face.isSniperMagazine === true) return null;
+      if ((face.isMagnumChamberRound === true || face.isDrumChamberRound === true) && gSpec) {
+        const _chIdx = face.chamberIdx || 0;
+        const _chState = Array.isArray(gSpec.loadedChambers) ? gSpec.loadedChambers[_chIdx] : (_chIdx < gSpec.mag ? true : "spent");
+        if (_chState === false || _chState === "empty") return null;
+        if (_chState === "spent") {
+          if (face.isCylinderLivePrimer === true || face.isCylinderFrontCap === true) return null;
+        } else {
+          if (face.isCylinderSpentPrimer === true) return null;
+        }
+      }
+      if (face.isMagazineTopRound === true) {
+        if (face.isKf7Magazine && !_kfMagRoundVisible) return null;
+        if (face.isPistolMagazine && !_pShowMagRound) return null;
+      }
+      if (face.isChamberRound === true) {
+        if (!gSpec || gSpec.mag <= 0) return null;
+        if (_isKf7 && (_boltTravel < 0.24 || cosY <= 0.34)) return null;
+        if (_isSlideGun && _slideTravel < 0.12) return null;
+      }
+      if (face.isInnerBarrel === true && _slideTravel <= 0.12) return null;
+      if (face.isP90Round === true && gSpec) {
+        const ratio = Math.max(0, Math.min(1, gSpec.mag / Math.max(1, gSpec.magMax)));
+        if ((face.roundIdx || 0) >= Math.ceil(ratio * 6)) return null;
+      }
+      const tPts = face.pts.map(([x, y, z]) => {
+        let lx = x, ly = y, lz = z;
+        if (_slideTravel > 0 && face.isSlidePart === true) lx += _slideTravel;
+        if (_slideTravel > 0.12 && face.isInnerBarrel === true) { const _bTip = (typeof face.barrelTipX === 'number') ? face.barrelTipX : -1.20; const _sRest = (typeof face.slideRestX === 'number') ? face.slideRestX : -1.20; lx = Math.max(_bTip, Math.min(_sRest + _slideTravel, lx)); }
+        if (_isSniper && _sniperBoltLift > 0 && face.isSniperBoltHandle === true) {
+          const _by = ly + 0.14, _bz = lz - 0.082;
+          const _bc = Math.cos(_sniperBoltLift), _bs = Math.sin(_sniperBoltLift);
+          ly = -0.14 + _by * _bc - _bz * _bs;
+          lz = 0.082 + _by * _bs + _bz * _bc;
+        }
+        if (_isPp7Sil && _slideTravel > 0.02 && (face.isDustCover === true || face.isBarrelHood === true)) {
+          lx += _slideTravel * 0.45;
+        }
+        if (_boltTravel !== 0 && face.isWeaponBolt === true) { const _safeBt = Number.isFinite(_boltTravel) ? (_isKf7 ? Math.max(-0.02, Math.min(0.18, _boltTravel)) : _boltTravel) : 0; if (face.isDustCover === true && Math.abs(_safeBt) > 0.02) { lx += _safeBt; ly += (_isP90 ? 0.065 : (_isKf7 ? -0.016 : -0.032)); } else { lx += _safeBt; } }
+        if (_sgPumpOff > 0 && face.isShotgunPump === true) lx += _sgPumpOff;
+        if (face.isKf7Magazine === true && (_kfMagDy !== 0 || _kfMagDx !== 0 || _kfMagRot !== 0)) {
+          const mx = lx - 0.48, my = ly - 0.16;
+          lx = 0.48 + mx * _kfRotCos - my * _kfRotSin + _kfMagDx;
+          ly = 0.16 + mx * _kfRotSin + my * _kfRotCos + _kfMagDy;
+        }
+        if (face.isMagnumCylinder === true && _isMagnum) {
+          const cy = ly + 0.04, cz = lz;
+          ly = -0.04 + cy * _cylCos - cz * _cylSin;
+          lz = cy * _cylSin + cz * _cylCos;
+          if (_cylSwing > 0) { lz += _cylSwing * 0.34; ly += _cylSwing * 0.12; }
+        }
+        if (face.isGrenadeDrum === true && _isGrenade && _grDrumAngle !== 0) {
+          const dy = ly + 0.02, dz = lz;
+          ly = -0.02 + dy * _grDrumCos - dz * _grDrumSin;
+          lz = dy * _grDrumSin + dz * _grDrumCos;
+        }
+        if (_grTilt !== 0 && face.isGrenadeFront === true) {
+          const hx = lx - 0.38, hy = ly - 0.15;
+          lx = 0.38 + hx * _grCos - hy * _grSin;
+          ly = 0.15 + hx * _grSin + hy * _grCos;
+        }
+        if (_pMagDy !== 0 && face.isPistolMagazine === true) {
+          lx += _pMagDx; ly += _pMagDy;
+          if (face.isPistolMagShaft === true) {
+            const _wellY = _isPp7Sil ? 0.78 : 0.88;
+            const _slope = _isPp7Sil ? 0.26 : 0.27;
+            if (ly < _wellY) { lx += (_wellY - ly) * _slope; ly = _wellY; }
+          }
+        }
+        if ((_p90MagDy !== 0 || _p90MagTilt !== 0) && (face.isP90Magazine === true || face.isP90Round === true)) {
+          if (_p90MagTilt !== 0) {
+            const _px = 0.90, _py = -0.26;
+            const _dx = lx - _px, _dy = ly - _py;
+            const _ct = Math.cos(_p90MagTilt), _st = Math.sin(_p90MagTilt);
+            lx = _px + _dx * _ct - _dy * _st;
+            ly = _py + _dx * _st + _dy * _ct;
+          }
+          ly += _p90MagDy;
+        }
+        if ((_smgMagDy !== 0 || _smgMagDx !== 0) && face.isSmgMagazine === true) {
+          lx += _smgMagDx; ly += _smgMagDy;
+        }
+        if (_smgTiltRoll !== 0 || _smgDy !== 0) {
+          ly += _smgDy;
+          const ry = ly * _smgRollCos - lz * _smgRollSin;
+          const rz = ly * _smgRollSin + lz * _smgRollCos;
+          ly = ry; lz = rz;
+        }
+        if (_snMagDy !== 0 && face.isSniperMagazine === true) { ly += _snMagDy; if (ly < 0.12) ly = 0.12; }
+        if (_snTiltPitch !== 0 || _snDy !== 0) {
+          ly += _snDy;
+          const px = lx * _snPitchCos - ly * _snPitchSin;
+          const py = lx * _snPitchSin + ly * _snPitchCos;
+          lx = px; ly = py;
+        }
+        if (face.isMagnumHammer === true && _isMagnum && _magnumFlip > 0) {
+          const ha = -_magnumFlip * 1.45, hc = Math.cos(ha), hs = Math.sin(ha);
+          const hx = lx - 0.62, hy = ly + 0.16;
+          lx = 0.62 + hx * hc - hy * hs;
+          ly = -0.16 + hx * hs + hy * hc;
+        }
+        if (_rkBreechTilt !== 0 && face.isRocketBreech === true) {
+          const hx = lx - 1.56, hy = ly + 0.27;
+          lx = 1.56 + hx * _rkCos - hy * _rkSin;
+          ly = -0.27 + hx * _rkSin + hy * _rkCos;
+        }
+        if (_kfTiltRoll !== 0 && _isKf7) {
+          const ry = ly * _kfRollCos - lz * _kfRollSin;
+          const rz = ly * _kfRollSin + lz * _kfRollCos;
+          ly = ry; lz = rz;
+          const px = lx * _kfPitchCos - ly * _kfPitchSin;
+          const py = lx * _kfPitchSin + ly * _kfPitchCos;
+          lx = px; ly = py;
+        }
+        if ((_sgTiltRoll !== 0 || _sgTiltPitch !== 0 || _sgDy !== 0) && _isShotgun) {
+          ly += _sgDy;
+          const ry = ly * _sgRollCos - lz * _sgRollSin;
+          const rz = ly * _sgRollSin + lz * _sgRollCos;
+          ly = ry; lz = rz;
+          const px = lx * _sgPitchCos - ly * _sgPitchSin;
+          const py = lx * _sgPitchSin + ly * _sgPitchCos;
+          lx = px; ly = py;
+        }
+        if (_magnumFlip > 0) {
+          const fx = lx - 0.50, fy = ly - 0.18;
+          lx = 0.50 + fx * _magFlipCos - fy * _magFlipSin;
+          ly = 0.18 + fx * _magFlipSin + fy * _magFlipCos;
+        }
+        return _projLocal(lx, ly, lz);
+      });
+      if (tPts.some(p => !Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.z))) return null;
+      const _rawAvgZ = tPts.reduce((s, p) => s + p.z, 0) / tPts.length;
+      const _minZ = Math.min(...tPts.map(p => p.z));
+      let avgZ = _rawAvgZ * 0.70 + _minZ * 0.30 + (typeof face.depthBias === "number" ? face.depthBias : 0);
+      const ux = tPts[1].rx - tPts[0].rx, uy = tPts[1].ry - tPts[0].ry;
+      const vx = tPts[2].rx - tPts[0].rx, vy = tPts[2].ry - tPts[0].ry;
+      const nzRaw = ux * vy - uy * vx;
+      const _uLen = Math.hypot(ux, uy) || 1, _vLen = Math.hypot(vx, vy) || 1;
+      const _nzNorm = nzRaw / (_uLen * _vLen);
+      if (face.isChamberRound === true && (_isPp7Sil || _isDd44 || _isKf7 || _isKlobb || _isPhantom || _isP90 || _isSniper) && (_slideTravel <= 0.02 && Math.abs(_boltTravel) <= 0.02)) return null;
+      if (face.isEjectionPort && (_nzNorm <= 0.015 || (!face.isDustCover && !face.isBarrelHood && _isSlideGun && ((sinY > 0.55 && cosY > 0.10) || (sinY < -0.55 && cosY > 0.25))))) return null;
+      if (face.isInnerBarrel === true) avgZ += 0.035;
+      if (face.isMuzzleCrown === true) avgZ -= 0.018;
+      if (face.isMuzzleBore === true) avgZ -= 0.010;
+      if (typeof face.pumpDepthBias === "number") avgZ += face.pumpDepthBias;
+      if (face.detailOverlay === true) {
+        if (_nzNorm <= ((face.isCylinderRearCap || face.isCylinderFrontCap) ? 0.005 : 0.015)) return null;
+        const _pl = face.portLayer;
+        const _pBias = _pl === "bolt" ? 0.028 : (_pl === "round" ? 0.016 : (_pl === "hood" ? 0.012 : (_pl === "rim" ? 0.009 : (_pl === "recess" ? 0.004 : 0))));
+        avgZ -= _pBias > 0 ? _pBias : ((face.isCylinderFrontRecessed && face.isCylinderPrimer) ? 0.056 : (face.isCylinderFrontRecessed ? 0.046 : (face.isCylinderPrimer ? 0.068 : (face.isCylinderRecess ? 0.038 : ((face.isCylinderRearCap || face.isCylinderFrontCap) ? 0.055 : (face.isEjectionPort ? 0.002 : (face.isChamberRound ? 0.012 : 0.015)))))));
+      }
+      if (nzRaw <= -0.001 && !face.detailOverlay && !face.doubleSided) return null;
+      let light = Math.max(0.45, Math.min(1.45, 0.85 + nzRaw * 0.5));
+      if (face.topBoost) light = Math.min(1.75, light + face.topBoost);
+      return { tPts, avgZ, base: (face.base || face.col || [80, 96, 84]), light, isTri: face.pts.length === 3, detailOverlay: !!face.detailOverlay, isShotgunPump: !!face.isShotgunPump, isSubdivided: !!face.isSubdivided, isEjectionPort: !!face.isEjectionPort, isCylinderFlute: !!face.isCylinderFlute, noStroke: !!face.noStroke, isSteelEdge: !!face.isSteelEdge };
+    }).filter(Boolean);
+
+    // v0.1.77 BETA: Zero-dependency self-contained WebGL hardware Z-buffer renderer (gl.DEPTH_TEST + gl.LEQUAL)
+    // Replaces manual Canvas 2D painter's-algorithm sort with per-pixel hardware depth resolution.
+    function _getWebGLState(w, h) {
+      if (typeof document === "undefined") return null;
+      let st = window._jchWebGLState;
+      if (!st) {
+        const glCanvas = document.createElement("canvas");
+        glCanvas.width = Math.max(1, Math.round(w));
+        glCanvas.height = Math.max(1, Math.round(h));
+        const gl = glCanvas.getContext("webgl", { antialias: true, alpha: true, depth: true, preserveDrawingBuffer: true, premultipliedAlpha: false })
+          || glCanvas.getContext("experimental-webgl", { antialias: true, alpha: true, depth: true, preserveDrawingBuffer: true, premultipliedAlpha: false });
+        if (!gl || typeof gl.createProgram !== "function" || typeof gl.createShader !== "function" || typeof gl.createBuffer !== "function") return null;
+        const vsSrc = "attribute vec3 aPos; attribute vec4 aCol; varying vec4 vCol; void main(){ gl_Position = vec4(aPos, 1.0); vCol = aCol; }";
+        const fsSrc = "precision mediump float; varying vec4 vCol; void main(){ gl_FragColor = vCol; }";
+        const mkShader = (type, src) => {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          return s;
+        };
+        const prog = gl.createProgram();
+        gl.attachShader(prog, mkShader(gl.VERTEX_SHADER, vsSrc));
+        gl.attachShader(prog, mkShader(gl.FRAGMENT_SHADER, fsSrc));
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+        st = {
+          canvas: glCanvas,
+          gl,
+          prog,
+          aPos: gl.getAttribLocation(prog, "aPos"),
+          aCol: gl.getAttribLocation(prog, "aCol"),
+          posBuf: gl.createBuffer(),
+          colBuf: gl.createBuffer(),
+          linePosBuf: gl.createBuffer(),
+          lineColBuf: gl.createBuffer()
+        };
+        window._jchWebGLState = st;
+      }
+      const tw = Math.max(1, Math.round(w)), th = Math.max(1, Math.round(h));
+      if (st.canvas.width !== tw || st.canvas.height !== th) {
+        st.canvas.width = tw;
+        st.canvas.height = th;
+      }
+      return st;
+    }
+
+    function _renderFacesWebGL(faces, w, h) {
+      const st = _getWebGLState(w, h);
+      if (!st) return false;
+      const gl = st.gl;
+      const triPos = [];
+      const triCol = [];
+      const linePos = [];
+      const lineCol = [];
+      const toNdcX = x => (x / w) * 2 - 1;
+      const toNdcY = y => 1 - (y / h) * 2;
+      const toNdcZ = z => Math.max(-0.998, Math.min(0.998, z / 6.0));
+
+      for (let fi = 0; fi < faces.length; fi++) {
+        const f = faces[fi];
+        const pts = f.tPts;
+        if (!pts || pts.length < 3) continue;
+        const _rawAvgZ = pts.reduce((s, p) => s + p.z, 0) / pts.length;
+        const _zBias = f.avgZ - _rawAvgZ;
+        const _rgb = f.base || f.col || [80, 96, 84];
+        const r = Math.min(255, Math.round(_rgb[0] * f.light)) / 255;
+        const g = Math.min(255, Math.round(_rgb[1] * f.light)) / 255;
+        const b = Math.min(255, Math.round(_rgb[2] * f.light)) / 255;
+        const p0 = pts[0];
+        for (let i = 1; i < pts.length - 1; i++) {
+          const p1 = pts[i], p2 = pts[i + 1];
+          triPos.push(
+            toNdcX(p0.x), toNdcY(p0.y), toNdcZ(p0.z + _zBias),
+            toNdcX(p1.x), toNdcY(p1.y), toNdcZ(p1.z + _zBias),
+            toNdcX(p2.x), toNdcY(p2.y), toNdcZ(p2.z + _zBias)
+          );
+          triCol.push(r, g, b, 1, r, g, b, 1, r, g, b, 1);
+        }
+        if (f.noStroke !== true) {
+          let er = 88 / 255, eg = 130 / 255, eb = 96 / 255, ea = 0.30;
+          if (f.isSteelEdge === true) {
+            er = 207 / 255; eg = 216 / 255; eb = 224 / 255; ea = 0.72;
+          } else if (!f.isEjectionPort && (f.isSubdivided || f.isCylinderFlute || f.isShotgunPump || ((_isKf7 || _isKlobb || _isP90) && f.isTri && !f.detailOverlay))) {
+            er = r; eg = g; eb = b; ea = 1.0;
+          }
+          for (let i = 0; i < pts.length; i++) {
+            const pa = pts[i], pb = pts[(i + 1) % pts.length];
+            linePos.push(
+              toNdcX(pa.x), toNdcY(pa.y), toNdcZ(pa.z + _zBias) - 0.0018,
+              toNdcX(pb.x), toNdcY(pb.y), toNdcZ(pb.z + _zBias) - 0.0018
+            );
+            lineCol.push(er, eg, eb, ea, er, eg, eb, ea);
+          }
+        }
+      }
+
+      gl.viewport(0, 0, st.canvas.width, st.canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LEQUAL);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.polygonOffset(1.0, 1.0);
+      gl.useProgram(st.prog);
+
+      if (triPos.length > 0) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, st.posBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(triPos), gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(st.aPos);
+        gl.vertexAttribPointer(st.aPos, 3, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, st.colBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(triCol), gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(st.aCol);
+        gl.vertexAttribPointer(st.aCol, 4, gl.FLOAT, false, 0, 0);
+
+        gl.drawArrays(gl.TRIANGLES, 0, triPos.length / 3);
+      }
+
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      if (linePos.length > 0) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, st.linePosBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(linePos), gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(st.aPos);
+        gl.vertexAttribPointer(st.aPos, 3, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, st.lineColBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(lineCol), gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(st.aCol);
+        gl.vertexAttribPointer(st.aCol, 4, gl.FLOAT, false, 0, 0);
+
+        gl.drawArrays(gl.LINES, 0, linePos.length / 2);
+      }
+
+      pp7Ctx.drawImage(st.canvas, 0, 0, w, h);
+      return true;
+    }
+
+    if (!_renderFacesWebGL(proj, W, H)) {
+      // Safe headless / no-WebGL Canvas 2D fallback (preserves smoke-test.js & non-WebGL compatibility)
+      proj.forEach(f => {
+        const _rgb = f.base || f.col || [80, 96, 84];
+        const r = Math.min(255, Math.round(_rgb[0] * f.light));
+        const g = Math.min(255, Math.round(_rgb[1] * f.light));
+        const b = Math.min(255, Math.round(_rgb[2] * f.light));
+        pp7Ctx.beginPath();
+        pp7Ctx.moveTo(f.tPts[0].x, f.tPts[0].y);
+        for (let i = 1; i < f.tPts.length; i++) pp7Ctx.lineTo(f.tPts[i].x, f.tPts[i].y);
+        pp7Ctx.closePath();
+        const _fillCol = "rgb(" + r + "," + g + "," + b + ")";
+        pp7Ctx.fillStyle = _fillCol;
+        pp7Ctx.fill();
+        if (f.noStroke === true) {
+        } else if (f.isSteelEdge === true) {
+          pp7Ctx.strokeStyle = "rgba(207, 216, 224, 0.72)";
+          pp7Ctx.lineWidth = 1.0;
+          pp7Ctx.lineJoin = "round";
+          pp7Ctx.stroke();
+        } else if (!f.isEjectionPort && (f.isSubdivided || f.isCylinderFlute || f.isShotgunPump || ((_isKf7 || _isKlobb || _isP90) && f.isTri && !f.detailOverlay))) {
+          pp7Ctx.strokeStyle = _fillCol;
+          pp7Ctx.lineWidth = 0.7;
+          pp7Ctx.lineJoin = "round";
+          pp7Ctx.stroke();
+        } else {
+          pp7Ctx.strokeStyle = "rgba(88, 130, 96, 0.3)";
+          pp7Ctx.lineWidth = 0.9;
+          pp7Ctx.lineJoin = "round";
+          pp7Ctx.stroke();
+        }
+      });
+    }
+
+
+
+
+
+
+
+    // v0.1.77 BETA Item 6: Recessed 7.62mm cartridge rotates & translates with fresh magazine
+    if (_kfShowRounds && _isKf7 && !_kfHideMag) {
+      const _kfPt = (lx, ly, lz) => {
+        const mx = lx - 0.48, my = ly - 0.16;
+        return _projLocal(0.48 + mx * _kfRotCos - my * _kfRotSin + _kfMagDx, 0.16 + mx * _kfRotSin + my * _kfRotCos + _kfMagDy, lz);
+      };
+      const pT = _kfPt(0.78, -0.362, -0.005);
+      const pN = _kfPt(0.48, -0.362, -0.005);
+      pp7Ctx.save();
+      pp7Ctx.strokeStyle = "#facc15"; pp7Ctx.lineWidth = 4; pp7Ctx.lineCap = "round";
+      pp7Ctx.beginPath(); pp7Ctx.moveTo(pT.x, pT.y); pp7Ctx.lineTo((pT.x + pN.x) / 2, (pT.y + pN.y) / 2); pp7Ctx.stroke();
+      pp7Ctx.strokeStyle = "#cbd5e1"; pp7Ctx.lineWidth = 3;
+      pp7Ctx.beginPath(); pp7Ctx.moveTo((pT.x + pN.x) / 2, (pT.y + pN.y) / 2); pp7Ctx.lineTo(pN.x, pN.y); pp7Ctx.stroke();
+      pp7Ctx.restore();
+    }
+
+
+
+    // Item 9: FRONT PASS — flash, laser bolt & particles in front of weapon polygons
+    if (tipZ2 < centerZ2 - 0.18) _drawMuzzleFlash();
+    if (gSpec && (gSpec.ammoType === "laser" || gSpec.short === "LASER") && pp7Recoil > 0.15) {
+      const pStart = _projLocal(gSpec.tipX, gSpec.tipY, 0);
+      const pEnd = _projLocal(gSpec.tipX - 2.6, gSpec.tipY, 0);
+      pp7Ctx.save();
+      pp7Ctx.globalAlpha = Math.max(0, Math.min(1, pp7Recoil));
+      const _lSc = _scMult * _liveTipP;
+      pp7Ctx.strokeStyle = "#00e5ff"; pp7Ctx.lineWidth = 5 * _lSc; pp7Ctx.lineCap = "round";
+      pp7Ctx.beginPath(); pp7Ctx.moveTo(pStart.x, pStart.y); pp7Ctx.lineTo(pEnd.x, pEnd.y); pp7Ctx.stroke();
+      pp7Ctx.strokeStyle = "#e0f7ff"; pp7Ctx.lineWidth = 2 * _lSc;
+      pp7Ctx.beginPath(); pp7Ctx.moveTo(pStart.x, pStart.y); pp7Ctx.lineTo(pEnd.x, pEnd.y); pp7Ctx.stroke();
+      pp7Ctx.restore();
+    }
+    if (typeof window._jchRenderCasings === "function") {
+      window._jchRenderCasings(pp7Ctx, W, H, window._jchLastFrameDt || 0.0166, "front", centerZ2, _liveTip);
+    }
+    pp7Ctx.restore();
+  };
+  renderPp73D();
+
+  // v0.1.77 BETA: Transmission Uplinks filter tabs & '+' Add Contact drawer toggle
+  document.addEventListener("click", (e) => {
+    const fBtn = e.target && e.target.closest ? e.target.closest("[data-uplink-filter]") : null;
+    if (fBtn) {
+      uplinksFilter = fBtn.getAttribute("data-uplink-filter") || "all";
+      openDetail("uplinks", "uplinks");
+      return;
+    }
+    if (e.target && e.target.closest && e.target.closest("#toggleAddContactDrawer")) {
+      uplinksDrawerOpen = !uplinksDrawerOpen;
+      openDetail("uplinks", "uplinks");
+    }
+  });
+
+  // Item 9: Swipe DOWN inside Q-Watch to toggle PP7 (SILENCED) <-> KF7 SOVIET (strictly isolated!)
+  // Swipe-down merged cleanly into unified capture-phase gesture handler above (v0.0.23)
+
+
+
+  // ══ v0.0.22 Approved Trimmed AK Fire SFX (0.505s -> 0.875s, 0.370s, 3.5 KB) ══
+  const AK_FIRE_B64 = (window.JCH_AUDIO && window.JCH_AUDIO.AK_FIRE_B64) || '';
+  window._jchAkFireBuf = null;
+  window._jchAkFireLoading = false;
+  function ensureAkFireBuf() {
+    const ctx = ensureAudioContext();
+    if (!ctx || window._jchAkFireLoading || window._jchAkFireBuf) return;
+    const url = (window.JCH_AUDIO && window.JCH_AUDIO.AK_FIRE_B64) || AK_FIRE_B64;
+    if (!url || typeof window.jchFetchAndDecodeAudio !== "function") return;
+    window._jchAkFireLoading = true;
+    window.jchFetchAndDecodeAudio(url, ctx,
+      b => { window._jchAkFireBuf = b; },
+      () => { window._jchAkFireLoading = false; }
+    );
+  }
+  window.playAkFireShot = function () {
+    if (!audioPrefs.sfx || audioPrefs.volume <= 0) return;
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    if (ctx.state === "suspended") { try { ctx.resume(); } catch (_) {} }
+    const volScale = ((typeof pp7Cfg !== "undefined" && pp7Cfg ? Number(pp7Cfg.volume) : 85) || 85) / 100;
+    const fireBuf = (b) => {
+      try {
+        const masterPct = Number.isFinite(Number(audioPrefs.volume)) ? Number(audioPrefs.volume) : 100;
+        if (typeof masterGain !== "undefined" && masterGain && masterGain.gain.value < Math.max(0.8, masterPct / 100)) {
+          masterGain.gain.value = Math.max(0.8, masterPct / 100);
+        }
+        if (typeof sfxBus !== "undefined" && sfxBus && sfxBus.gain.value < 0.75) sfxBus.gain.value = 0.75;
+        const src = ctx.createBufferSource();
+        src.buffer = b;
+        src.playbackRate.value = 1.0;
+        const g = ctx.createGain();
+        g.gain.value = Math.max(0.05, volScale * 0.88);
+        src.connect(g);
+        g.connect(typeof sfxBus !== "undefined" && sfxBus ? sfxBus : ctx.destination);
+        src.start(0);
+      } catch (_) {
+        playBufDirect(b, 0.88);
+      }
+    };
+    const _akBuf = window._jchAkFireBuf || (window._jchAudioBuffers && window._jchAudioBuffers.AK_FIRE_B64) || null;
+    if (ctx && ctx.state === "running" && _akBuf) {
+      fireBuf(_akBuf);
+      return;
+    }
+    const _akb64 = (window.JCH_AUDIO && window.JCH_AUDIO.AK_FIRE_B64) || (typeof AK_FIRE_B64 !== "undefined" ? AK_FIRE_B64 : "");
+    const _akSynth = function () {
+      try {
+        const t0 = ctx.currentTime;
+        const len = Math.floor(ctx.sampleRate * 0.13);
+        const nb = ctx.createBuffer(1, len, ctx.sampleRate);
+        const ch = nb.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.65);
+        const src = ctx.createBufferSource(); src.buffer = nb;
+        const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.setValueAtTime(1180, t0); bp.Q.value = 0.85;
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.82 * volScale, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.13);
+        src.connect(bp); bp.connect(g); g.connect(typeof sfxBus !== "undefined" && sfxBus ? sfxBus : ctx.destination);
+        src.start(t0); src.stop(t0 + 0.14);
+        const sub = ctx.createOscillator(); sub.type = "sine";
+        sub.frequency.setValueAtTime(185, t0); sub.frequency.exponentialRampToValueAtTime(52, t0 + 0.08);
+        const sg = ctx.createGain(); sg.gain.setValueAtTime(0.55 * volScale, t0); sg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
+        sub.connect(sg); sg.connect(typeof sfxBus !== "undefined" && sfxBus ? sfxBus : ctx.destination);
+        sub.start(t0); sub.stop(t0 + 0.10);
+      } catch (_) {}
+    };
+    if (_akb64) {
+      try {
+        window._jchFallbackAudioCache = window._jchFallbackAudioCache || {};
+        if (!window._jchFallbackAudioCache.ak) {
+          const uri = (typeof window.resolveAssetUrl === "function") ? window.resolveAssetUrl("assets/audio/ak_fire.mp3") : "assets/audio/ak_fire.mp3";
+          window._jchFallbackAudioCache.ak = new Audio(uri);
+        }
+        const a = window._jchFallbackAudioCache.ak;
+        a.volume = Math.max(0.05, Math.min(1, volScale * 0.88));
+        a.currentTime = 0;
+        const p = a.play();
+        if (p && typeof p.catch === "function") p.catch(_akSynth);
+        return;
+      } catch (_) {}
+    }
+    if (_akBuf) return;
+    _akSynth();
+    const akUrl = (window.JCH_AUDIO && window.JCH_AUDIO.AK_FIRE_B64) || AK_FIRE_B64;
+    if (!akUrl || typeof window.jchFetchAndDecodeAudio !== "function") return;
+    window.jchFetchAndDecodeAudio(akUrl, ctx, b => {
+      window._jchAkFireBuf = b;
+      fireBuf(b);
+    }, () => {});
+  };
+  ensureAkFireBuf(); document.addEventListener("pointerdown", () => ensureAkFireBuf(), { once: true });
+
+  // ══ v0.0.27 Helpers: Total Inbox Safeguard Modal, Accomplishments Tile, Dynamic INCOMPLETE/COMPLETE, CRT Controls, 007 Toast Swap ══
+  // Item 12: Swap any "Jarvis Hub" / "J.A.R.V.I.S." toast text to "Q-WATCH" while 007 theme is active
+
+
+  // Item 7: Dynamic MISSION STATUS: INCOMPLETE <-> COMPLETE based on open tasks count
+  window.syncMissionStatusText = function () {
+    const openCount = (typeof openItems !== "undefined" && Array.isArray(openItems))
+      ? openItems.filter(i => !i.done).length
+      : 0;
+    const isComplete = openCount === 0;
+    document.querySelectorAll(".qw-pulse-inc").forEach(el => {
+      el.textContent = isComplete ? "COMPLETE" : "INCOMPLETE";
+      el.style.color = isComplete ? "#7bff94" : "";
+    });
+  };
+
+  window.syncMissionStatusText();
+
+  // Items 1 & 2: openDetail handlers for "total-inbox-safeguard" and "accomplishments"
+
+
+  // Items 4 & 5: Settings sliders & direction controls for Inner Watch CRT + Outer CRT
+  const _inSpd = document.getElementById("innerCrtSpeedSlider");
+  const _inSpdVal = document.getElementById("innerCrtSpeedVal");
+  if (_inSpd) {
+    _inSpd.addEventListener("input", () => {
+      const pct = Number(_inSpd.value) || 100;
+      const mult = pct / 100;
+      const dur = Math.max(1.2, 5.6 / mult);
+      document.documentElement.style.setProperty("--inner-crt-dur", dur.toFixed(2) + "s");
+      if (_inSpdVal) _inSpdVal.textContent = mult.toFixed(1) + "×";
+    });
+  }
+  const _outSpd = document.getElementById("outerCrtSpeedSlider");
+  const _outSpdVal = document.getElementById("outerCrtSpeedVal");
+  if (_outSpd) {
+    _outSpd.addEventListener("input", () => {
+      const pct = Number(_outSpd.value) || 100;
+      const mult = pct / 100;
+      const dur = Math.max(1.5, 6.5 / mult);
+      document.documentElement.style.setProperty("--outer-crt-dur", dur.toFixed(2) + "s");
+      if (_outSpdVal) _outSpdVal.textContent = mult.toFixed(1) + "×";
+    });
+  }
+// ══ v0.0.28: Independent Outer/Inner Distortion Toggles + Clickable Fast Food Chain Tiles & Showcase ══
+  const STORAGE_KEY_OUTER_DISTORT = "jch_outer_distort_v28";
+  const STORAGE_KEY_INNER_DISTORT = "jch_inner_distort_v28";
+  let outerDistortOn = localStorage.getItem(STORAGE_KEY_OUTER_DISTORT) !== "0";
+  let innerDistortOn = localStorage.getItem(STORAGE_KEY_INNER_DISTORT) !== "0";
+
+  function applyDistortToggles() {
+    document.body.classList.toggle("outer-distort-off", !outerDistortOn);
+    document.body.classList.toggle("inner-distort-off", !innerDistortOn);
+    const ot = document.getElementById("settingsOuterDistortToggle");
+    const it = document.getElementById("settingsInnerDistortToggle");
+    if (ot) ot.checked = outerDistortOn;
+    if (it) it.checked = innerDistortOn;
+  }
+  applyDistortToggles();
+
+  const _otEl = document.getElementById("settingsOuterDistortToggle");
+  if (_otEl) _otEl.addEventListener("change", (e) => {
+    outerDistortOn = !!e.target.checked;
+    localStorage.setItem(STORAGE_KEY_OUTER_DISTORT, outerDistortOn ? "1" : "0");
+    applyDistortToggles();
+    showToast(outerDistortOn ? "OUTER DISTORTION ON" : "OUTER DISTORTION OFF");
+  });
+  const _itEl = document.getElementById("settingsInnerDistortToggle");
+  if (_itEl) _itEl.addEventListener("change", (e) => {
+    innerDistortOn = !!e.target.checked;
+    localStorage.setItem(STORAGE_KEY_INNER_DISTORT, innerDistortOn ? "1" : "0");
+    applyDistortToggles();
+    showToast(innerDistortOn ? "WATCH FUZZ ON" : "WATCH FUZZ OFF");
+  });
+
+  // Migrate any stale cached ffCollabs that still say "While supplies last"
+  if (typeof ffCollabs !== "undefined" && Array.isArray(ffCollabs)) {
+    let migrated = false;
+    ffCollabs.forEach(c => {
+      if (c && typeof c.dates === "string" && /while supplies last/i.test(c.dates)) {
+        c.dates = c.dates.replace(/while supplies last/gi, "Est. end date TBD (next drop check Mondays)");
+        migrated = true;
+      }
+    });
+    if (migrated && typeof saveJSON === "function") saveJSON(STORAGE_KEY_COLLABS, ffCollabs);
+  }
+
+  // Verified 2026 Chain Showcase Registry (active toys/boxes/merch + real preview photo + previous 2026 collabs)
+
+
+  // ══ v0.0.29: Q Watch Settings + Agent 007 UI + Transmission Uplinks Computer Tapping ══
+  // Mirror toggles & sliders between new dedicated tiles and existing controls
+  function bindMirrorCheck(aId, bId) {
+    const a = document.getElementById(aId), b = document.getElementById(bId);
+    if (!a || !b) return;
+    a.checked = b.checked;
+    a.addEventListener("change", () => { b.checked = a.checked; b.dispatchEvent(new Event("change")); });
+    b.addEventListener("change", () => { a.checked = b.checked; });
+  }
+  function bindMirrorRange(aId, bId, valId, fmt) {
+    const a = document.getElementById(aId), b = document.getElementById(bId), v = document.getElementById(valId);
+    if (!a || !b) return;
+    a.value = b.value;
+    if (v) v.textContent = fmt(Number(a.value));
+    a.addEventListener("input", () => {
+      b.value = a.value;
+      if (v) v.textContent = fmt(Number(a.value));
+      b.dispatchEvent(new Event("input"));
+    });
+  }
+  bindMirrorCheck("qwSubInnerDistortToggle", "settingsInnerDistortToggle");
+  bindMirrorCheck("ui007OuterDistortToggle", "settingsOuterDistortToggle");
+  bindMirrorRange("qwSubInnerSpeed", "innerCrtSpeedSlider", "qwSubInnerSpeedVal", x => (x/100).toFixed(1) + "×");
+  bindMirrorRange("ui007OuterSpeed", "outerCrtSpeedSlider", "ui007OuterSpeedVal", x => (x/100).toFixed(1) + "×");
+  bindMirrorRange("qwSubSpinSpeed", "pp7SpeedSlider", "qwSubSpinSpeedVal", x => (x/100).toFixed(1) + "×");
+  bindMirrorRange("qwSubScale", "pp7SizeSlider", "qwSubScaleVal", x => (x/100).toFixed(1) + "×");
+
+  // Extend Up / Down / Dual / OFF mode handling for BOTH Inner Watch and Outer 007 UI
+  document.addEventListener("click", (e) => {
+    const inBtn = e.target.closest("[data-inner-crt-dir]");
+    if (inBtn) {
+      const d = inBtn.dataset.innerCrtDir;
+      document.body.classList.remove("inner-crt-down", "inner-crt-dual", "inner-crt-off");
+      if (d === "down") document.body.classList.add("inner-crt-down");
+      else if (d === "dual") document.body.classList.add("inner-crt-dual");
+      else if (d === "off") document.body.classList.add("inner-crt-off");
+      document.querySelectorAll("[data-inner-crt-dir]").forEach(b => b.classList.toggle("active", b.dataset.innerCrtDir === d));
+      return;
+    }
+    const outBtn = e.target.closest("[data-outer-crt-dir]");
+    if (outBtn) {
+      const d = outBtn.dataset.outerCrtDir;
+      document.body.classList.remove("outer-crt-up", "outer-crt-dual", "outer-crt-off");
+      if (d === "up") document.body.classList.add("outer-crt-up");
+      else if (d === "dual") document.body.classList.add("outer-crt-dual");
+      else if (d === "off") document.body.classList.add("outer-crt-off");
+      document.querySelectorAll("[data-outer-crt-dir]").forEach(b => b.classList.toggle("active", b.dataset.outerCrtDir === d));
+    }
+  });
+
+  // Items 5 & 6: Transmission Uplinks Computer Tapping (Web Audio telemetry chirp + Interval + Every 3rd Time Twice!)
+  const STORAGE_KEY_UPLINK_NOISE = "jch_uplink_noise_v29";
+  let uplinkNoiseCfg = { enabled: true, intervalSec: 5, doubleEvery3rd: true };
+  try {
+    const savedUn = localStorage.getItem(STORAGE_KEY_UPLINK_NOISE);
+    if (savedUn) uplinkNoiseCfg = Object.assign(uplinkNoiseCfg, JSON.parse(savedUn));
+  } catch (_) {}
+  window._jchUplinkTickCount = 0;
+  window._jchUplinkTimer = null;
+
+  // v0.0.46: Replaced synthesized chirp with M4VRIK's uploaded Key board tapping.m4a (trimmed 1.019s mono MP3)
+  /* v0.1.77: uplink tap clip loaded exclusively from window.JCH_AUDIO.keyboard_tapping */
+  let _uplinkTapBuf = null;
+  let _uplinkTapLoading = false;
+  function loadUplinkTapBuffer() {
+    if (_uplinkTapBuf || _uplinkTapLoading) return;
+    const ctx = (typeof ensureAudioContext === "function") ? ensureAudioContext() : null;
+    const _utSrc = (window.JCH_AUDIO && window.JCH_AUDIO.keyboard_tapping) || "";
+    if (!ctx || !_utSrc || typeof window.jchFetchAndDecodeAudio !== "function") return;
+    _uplinkTapLoading = true;
+    window.jchFetchAndDecodeAudio(_utSrc, ctx, buf => {
+      _uplinkTapBuf = buf;
+      _uplinkTapLoading = false;
+    }, () => { _uplinkTapLoading = false; });
+  }
+  window._jchUplinkTapTimeouts = [];
+  window._jchUplinkActiveNodes = [];
+  window._jchUplinkActiveAudios = [];
+
+  window._jchIsTransmissionUplinksOpen = function () {
+    const dm = document.getElementById("detailModal");
+    if (!dm || !dm.classList.contains("open")) return false;
+    const dt = document.getElementById("detailTitle");
+    const dg = document.getElementById("detailTag");
+    const txt = ((dt && dt.textContent) ? dt.textContent : "") + " " + ((dg && dg.textContent) ? dg.textContent : "");
+    return txt.toLowerCase().indexOf("uplink") !== -1;
+  };
+
+  window.stopUplinkNoiseLoop = function () {
+    if (window._jchUplinkTimer) {
+      clearInterval(window._jchUplinkTimer);
+      window._jchUplinkTimer = null;
+    }
+    if (Array.isArray(window._jchUplinkTapTimeouts)) {
+      while (window._jchUplinkTapTimeouts.length) {
+        clearTimeout(window._jchUplinkTapTimeouts.pop());
+      }
+    }
+    if (Array.isArray(window._jchUplinkActiveNodes)) {
+      while (window._jchUplinkActiveNodes.length) {
+        const n = window._jchUplinkActiveNodes.pop();
+        try { if (n && n.stop) n.stop(0); } catch (_) {}
+        try { if (n && n.disconnect) n.disconnect(); } catch (_) {}
+      }
+    }
+    if (Array.isArray(window._jchUplinkActiveAudios)) {
+      while (window._jchUplinkActiveAudios.length) {
+        const a = window._jchUplinkActiveAudios.pop();
+        try { if (a) { a.pause(); a.currentTime = 0; } } catch (_) {}
+      }
+    }
+  };
+  function stopUplinkNoiseLoop() { return window.stopUplinkNoiseLoop(); }
+
+  window.playUplinkTapSound = function (isDouble) {
+    if (!uplinkNoiseCfg.enabled) return 0;
+    if (!window._jchIsTransmissionUplinksOpen()) {
+      window.stopUplinkNoiseLoop();
+      return 0;
+    }
+    const playOne = (delayMs) => {
+      const tid = setTimeout(() => {
+        if (!window._jchIsTransmissionUplinksOpen() || !uplinkNoiseCfg.enabled) {
+          window.stopUplinkNoiseLoop();
+          return;
+        }
+        try {
+          const ctx = (typeof ensureAudioContext === "function") ? ensureAudioContext() : null;
+          if (ctx && ctx.state === "suspended" && ctx.resume) { try { ctx.resume(); } catch (_) {} }
+          if (ctx && _uplinkTapBuf) {
+            const node = ctx.createBufferSource();
+            node.buffer = _uplinkTapBuf;
+            const g = ctx.createGain();
+            g.gain.value = 0.78;
+            node.connect(g);
+            g.connect((typeof sfxBus !== "undefined" && sfxBus) ? sfxBus : ctx.destination);
+            window._jchUplinkActiveNodes.push(node);
+            node.onended = () => {
+              const idx = window._jchUplinkActiveNodes.indexOf(node);
+              if (idx !== -1) window._jchUplinkActiveNodes.splice(idx, 1);
+            };
+            node.start(0);
+            return;
+          }
+          loadUplinkTapBuffer();
+          if (typeof Audio === "function") {
+            const a = new Audio((window.JCH_AUDIO && window.JCH_AUDIO.keyboard_tapping) || "");
+            a.volume = 0.78;
+            window._jchUplinkActiveAudios.push(a);
+            a.onended = () => {
+              const idx = window._jchUplinkActiveAudios.indexOf(a);
+              if (idx !== -1) window._jchUplinkActiveAudios.splice(idx, 1);
+            };
+            const p = a.play();
+            if (p && p.catch) p.catch(() => {});
+          }
+        } catch (_) {}
+      }, delayMs);
+      window._jchUplinkTapTimeouts.push(tid);
+    };
+    playOne(0);
+    if (isDouble) {
+      playOne(1100);
+      return 2;
+    }
+    return 1;
+  };
+
+  window._jchTriggerUplinkNoiseTick = function () {
+    if (!window._jchIsTransmissionUplinksOpen() || !uplinkNoiseCfg.enabled) {
+      window.stopUplinkNoiseLoop();
+      return 0;
+    }
+    window._jchUplinkTickCount++;
+    const isThird = uplinkNoiseCfg.doubleEvery3rd && (window._jchUplinkTickCount % 3 === 0);
+    return window.playUplinkTapSound(isThird);
+  };
+
+  window.startUplinkNoiseLoop = startUplinkNoiseLoop;
+  function startUplinkNoiseLoop() {
+    window.stopUplinkNoiseLoop();
+    if (!uplinkNoiseCfg.enabled || !window._jchIsTransmissionUplinksOpen()) return;
+    const ms = Math.max(2000, (Number(uplinkNoiseCfg.intervalSec) || 5) * 1000);
+    window._jchUplinkTimer = setInterval(() => window._jchTriggerUplinkNoiseTick(), ms);
+  }
+
+  // Stop immediately on modal close, back button, backdrop tap, Escape, tab switch, or theme switch
+  document.addEventListener("click", (e) => {
+    const t = e.target;
+    if (!t) return;
+    if (t.id === "detailModal" || (t.closest && t.closest("#closeModalBtn, #backToCollabsBtn, [data-tab], [data-hub-theme-pick]"))) {
+      window.stopUplinkNoiseLoop();
+    }
+  }, true);
+
+  const _unToggle = document.getElementById("settingsUplinkNoiseToggle");
+  const _unInt = document.getElementById("uplinkNoiseIntervalSlider");
+  const _unIntVal = document.getElementById("uplinkNoiseIntervalVal");
+  const _unDbl = document.getElementById("settingsUplinkDouble3Toggle");
+  if (_unToggle) {
+    _unToggle.checked = !!uplinkNoiseCfg.enabled;
+    _unToggle.addEventListener("change", () => {
+      uplinkNoiseCfg.enabled = !!_unToggle.checked;
+      try { localStorage.setItem(STORAGE_KEY_UPLINK_NOISE, JSON.stringify(uplinkNoiseCfg)); } catch (_) {}
+      showToast(uplinkNoiseCfg.enabled ? "UPLINK PINGS ON" : "UPLINK PINGS OFF");
+    });
+  }
+  if (_unInt) {
+    _unInt.value = String(uplinkNoiseCfg.intervalSec || 5);
+    if (_unIntVal) _unIntVal.textContent = _unInt.value + "s";
+    _unInt.addEventListener("input", () => {
+      uplinkNoiseCfg.intervalSec = Number(_unInt.value) || 5;
+      if (_unIntVal) _unIntVal.textContent = uplinkNoiseCfg.intervalSec + "s";
+      try { localStorage.setItem(STORAGE_KEY_UPLINK_NOISE, JSON.stringify(uplinkNoiseCfg)); } catch (_) {}
+    });
+  }
+  if (_unDbl) {
+    _unDbl.checked = !!uplinkNoiseCfg.doubleEvery3rd;
+    _unDbl.addEventListener("change", () => {
+      uplinkNoiseCfg.doubleEvery3rd = !!_unDbl.checked;
+      try { localStorage.setItem(STORAGE_KEY_UPLINK_NOISE, JSON.stringify(uplinkNoiseCfg)); } catch (_) {}
+    });
+  }
+
+  // Start/stop computer noises automatically when Transmission Uplinks opens/closes
+
+
+
+  // v0.1.77 BETA: Expose core helpers & initialize extracted collabs.js / qwatch-ui.js modules
+  window.escapeHTML = escapeHTML;
+  window.showToast = showToast;
+  window.openDetail = (typeof openDetail === "function") ? openDetail : window.openDetail;
+  if (typeof window._jchAttachCollabsCore === "function") {
+    window._jchAttachCollabsCore({
+      ffCollabs,
+      escapeHTML,
+      saveJSON,
+      STORAGE_KEY_COLLABS,
+      openDetail: function () { return (typeof window.openDetail === "function") ? window.openDetail.apply(window, arguments) : undefined; },
+      showToast
+    });
+  }
+  if (typeof window._jchAttachQwatchCore === "function") {
+    window._jchAttachQwatchCore({
+      get: {
+        activeGunIdx: () => (typeof activeGunIdx === "number" ? activeGunIdx : 0),
+        pp7Yaw: () => (typeof pp7Yaw === "number" ? pp7Yaw : 0),
+        pp7Vel: () => (typeof pp7Vel === "number" ? pp7Vel : 0),
+        pp7Recoil: () => (typeof pp7Recoil === "number" ? pp7Recoil : 0),
+        pp7AmmoMag: () => (typeof pp7AmmoMag === "number" ? pp7AmmoMag : 0),
+        pp7AmmoRes: () => (typeof pp7AmmoRes === "number" ? pp7AmmoRes : 0),
+        pp7Dragging: () => (typeof pp7Dragging === "boolean" ? pp7Dragging : false),
+        pp7LastX: () => (typeof pp7LastX === "number" ? pp7LastX : 0),
+        pp7Cfg: () => (typeof pp7Cfg !== "undefined" ? pp7Cfg : {}),
+        audioPrefs: () => (typeof audioPrefs !== "undefined" ? audioPrefs : {}),
+        hubThemeMode: () => (typeof hubThemeMode !== "undefined" ? hubThemeMode : "jarvis"),
+        crtEnabled: () => (typeof crtEnabled !== "undefined" ? crtEnabled : false),
+      },
+      set: {
+        activeGunIdx: (v) => { try { activeGunIdx = v; } catch (_) {} window._jchActiveGunIdx = v; },
+        pp7Yaw: (v) => { try { pp7Yaw = v; } catch (_) {} },
+        pp7Vel: (v) => { try { pp7Vel = v; } catch (_) {} },
+        pp7Recoil: (v) => { try { pp7Recoil = v; } catch (_) {} },
+        pp7AmmoMag: (v) => { try { pp7AmmoMag = v; } catch (_) {} },
+        pp7AmmoRes: (v) => { try { pp7AmmoRes = v; } catch (_) {} },
+        pp7Dragging: (v) => { try { pp7Dragging = !!v; } catch (_) {} },
+        pp7LastX: (v) => { try { pp7LastX = Number(v) || 0; } catch (_) {} },
+      },
+      escapeHTML,
+      showToast,
+      openDetail: function () { return (typeof window.openDetail === "function") ? window.openDetail.apply(window, arguments) : undefined; },
+      ensureAudioContext: function () { return (typeof ensureAudioContext === "function") ? ensureAudioContext() : null; },
+      playSfx: function () { return (typeof playSfx === "function") ? playSfx.apply(null, arguments) : undefined; },
+      playGunReload: function () { return (typeof window.playGunReload === "function") ? window.playGunReload.apply(window, arguments) : undefined; },
+      playPp7Shot: function () { return (typeof window.playPp7Shot === "function") ? window.playPp7Shot.apply(window, arguments) : undefined; },
+      playAkFireShot: function () { return (typeof window.playAkFireShot === "function") ? window.playAkFireShot.apply(window, arguments) : undefined; },
+      playWatchStaticBurst: function () { return (typeof playWatchStaticBurst === "function") ? playWatchStaticBurst.apply(null, arguments) : undefined; },
+      playWatchStaticFull: function () { return (typeof playWatchStaticFull === "function") ? playWatchStaticFull.apply(null, arguments) : undefined; },
+      renderPp73D: function () { return (typeof renderPp73D === "function") ? renderPp73D() : undefined; },
+      renderOverviewDeck: function () { return (typeof renderOverviewDeck === "function") ? renderOverviewDeck() : undefined; },
+      applyHubThemeVisuals: function () { return (typeof applyHubThemeVisuals === "function") ? applyHubThemeVisuals.apply(null, arguments) : undefined; },
+      applyCrtSetting: function () { return (typeof applyCrtSetting === "function") ? applyCrtSetting.apply(null, arguments) : undefined; },
+      saveJSON,
+      STORAGE_KEY_AUDIO,
+      STORAGE_KEY_CRT,
+      openItems: (typeof openItems !== "undefined" ? openItems : (window.openItems || [])),
+      deadlines: (typeof deadlines !== "undefined" ? deadlines : (window.deadlines || [])),
+      readyApps: (typeof readyApps !== "undefined" ? readyApps : (window.readyApps || [])),
+      GUN_SPECS: (typeof GUN_SPECS !== "undefined" ? GUN_SPECS : (window.GUN_SPECS || [])),
+      AMMO_SVGS: (typeof AMMO_SVGS !== "undefined" ? AMMO_SVGS : (window.AMMO_SVGS || {}))
+    });
+  }
+})();
+
+// Module: core
+(function(){
+  const lb = document.getElementById("ffImgLightbox");
+  const lbImg = document.getElementById("ffLbImg");
+  const lbTitle = document.getElementById("ffLbTitle");
+  const lbSub = document.getElementById("ffLbSub");
+  const lbBadge = document.getElementById("ffLbBadge");
+  const lbClose = document.getElementById("ffLbCloseBtn");
+  if (!lb) return;
+
+  window._jchOpenLightbox = function(srcUrl, title, badge, sub, desc) {
+    if (!srcUrl) return;
+    lbImg.src = srcUrl;
+    lbImg.alt = title || "Preview";
+    lbTitle.textContent = title || "";
+    lbSub.textContent = sub || "";
+    const lbDesc = document.getElementById("ffLbDesc");
+    if (lbDesc) {
+      const txt = desc || title || "";
+      lbDesc.textContent = txt;
+      lbDesc.style.display = txt ? "block" : "none";
+    }
+    if (badge) {
+      lbBadge.textContent = badge;
+      lbBadge.style.display = "inline-block";
+      lbBadge.className = "ff-lb-badge" + (String(badge).toUpperCase().indexOf("HOLO") !== -1 ? " is-holo" : "");
+    } else {
+      lbBadge.style.display = "none";
+    }
+    lb.classList.add("is-open");
+  
+    const _lbW = document.getElementById("ffLbImgWrap");
+    if (_lbW) _lbW.classList.toggle("holo-confetti", String(badge || "").toUpperCase() === "HOLO");
+  };
+
+  window._jchCloseLightbox = function() {
+    const _lbFs = document.getElementById("ffImgLightbox");
+    if (_lbFs) _lbFs.classList.remove("is-fullscreen");
+    lb.classList.remove("is-open");
+    lbImg.src = "";
+  };
+
+  if (lbClose) lbClose.addEventListener("click", (e) => {
+    e.stopPropagation();
+    window._jchCloseLightbox();
+  });
+
+  lb.addEventListener("click", (e) => {
+    if (e.target === lb) window._jchCloseLightbox();
+  });
+// Capture phase so tapping any expandable thumbnail or banner zooms instead of toggling NEED/OWNED/SKIP
+  document.addEventListener("click", (e) => {
+    const img = e.target && e.target.closest ? e.target.closest("img.ff-zoomable") : null;
+    if (!img) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const s = img.getAttribute("src") || img.src || "";
+    window._jchOpenLightbox(
+      s,
+      img.getAttribute("data-lb-title") || img.getAttribute("alt") || "",
+      img.getAttribute("data-lb-badge") || "",
+      img.getAttribute("data-lb-sub") || "",
+      img.getAttribute("data-lb-desc") || img.getAttribute("data-lb-title") || ""
+    );
+  }, true);
+})();
+
+// Module: core
+(function(){
+  // === v0.0.46: Persistent Q-Watch & Outer CRT Scan Settings (Fixes Dual CRT not saving!) ===
+  const KEY_IN_DIR  = "jch_inner_crt_dir_v32";
+  const KEY_OUT_DIR = "jch_outer_crt_dir_v32";
+  const KEY_IN_SPD  = "jch_inner_crt_spd_v32";
+  const KEY_OUT_SPD = "jch_outer_crt_spd_v32";
+
+  function applyInnerDir(d, persist) {
+    const val = (d === "down" || d === "dual" || d === "off") ? d : "up";
+    document.body.classList.remove("inner-crt-down", "inner-crt-dual", "inner-crt-off");
+    if (val === "down") document.body.classList.add("inner-crt-down");
+    else if (val === "dual") document.body.classList.add("inner-crt-dual");
+    else if (val === "off") document.body.classList.add("inner-crt-off");
+    document.querySelectorAll("[data-inner-crt-dir]").forEach(b => {
+      b.classList.toggle("active", b.dataset.innerCrtDir === val);
+    });
+    if (persist) {
+      try { localStorage.setItem(KEY_IN_DIR, val); } catch (_) {}
+    }
+  }
+  function applyOuterDir(d, persist) {
+    const val = (d === "up" || d === "dual" || d === "off") ? d : "down";
+    document.body.classList.remove("outer-crt-up", "outer-crt-dual", "outer-crt-off");
+    if (val === "up") document.body.classList.add("outer-crt-up");
+    else if (val === "dual") document.body.classList.add("outer-crt-dual");
+    else if (val === "off") document.body.classList.add("outer-crt-off");
+    document.querySelectorAll("[data-outer-crt-dir]").forEach(b => {
+      b.classList.toggle("active", b.dataset.outerCrtDir === val);
+    });
+    if (persist) {
+      try { localStorage.setItem(KEY_OUT_DIR, val); } catch (_) {}
+    }
+  }
+  function applyInnerSpd(pct, persist) {
+    const v = Math.max(20, Math.min(300, Number(pct) || 100));
+    const dur = (5.6 / (v / 100)).toFixed(2) + "s";
+    document.documentElement.style.setProperty("--inner-crt-dur", dur);
+    ["qwSubInnerSpeed", "innerCrtSpeedSlider", "qwP4CrtSpdRange"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = String(v);
+    });
+    ["qwSubInnerSpeedVal", "innerCrtSpeedVal"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = (v / 100).toFixed(1) + "×";
+    });
+    if (persist) {
+      try { localStorage.setItem(KEY_IN_SPD, String(v)); } catch (_) {}
+    }
+  }
+  function applyOuterSpd(pct, persist) {
+    const v = Math.max(20, Math.min(300, Number(pct) || 100));
+    const dur = (6.5 / (v / 100)).toFixed(2) + "s";
+    document.documentElement.style.setProperty("--outer-crt-dur", dur);
+    ["ui007OuterSpeed", "outerCrtSpeedSlider"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = String(v);
+    });
+    ["ui007OuterSpeedVal", "outerCrtSpeedVal"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = (v / 100).toFixed(1) + "×";
+    });
+    if (persist) {
+      try { localStorage.setItem(KEY_OUT_SPD, String(v)); } catch (_) {}
+    }
+  }
+
+  window._jchApplyCrtPersisted = function() {
+    try {
+      const idir = localStorage.getItem(KEY_IN_DIR);
+      const odir = localStorage.getItem(KEY_OUT_DIR);
+      const ispd = localStorage.getItem(KEY_IN_SPD);
+      const ospd = localStorage.getItem(KEY_OUT_SPD);
+      if (idir) applyInnerDir(idir, false);
+      if (odir) applyOuterDir(odir, false);
+      if (ispd) applyInnerSpd(ispd, false);
+      if (ospd) applyOuterSpd(ospd, false);
+    } catch (_) {}
+  };
+
+  // Restore immediately on load
+  window._jchApplyCrtPersisted();
+
+  // Save on every CRT mode click (both outer Settings & Page 4 Q Watch Settings)
+  document.addEventListener("click", (e) => {
+    const ib = e.target && e.target.closest ? e.target.closest("[data-inner-crt-dir]") : null;
+    if (ib) { applyInnerDir(ib.dataset.innerCrtDir, true); return; }
+    const ob = e.target && e.target.closest ? e.target.closest("[data-outer-crt-dir]") : null;
+    if (ob) { applyOuterDir(ob.dataset.outerCrtDir, true); return; }
+  });
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === "qwSubInnerSpeed" || t.id === "innerCrtSpeedSlider" || t.id === "qwP4CrtSpdRange") applyInnerSpd(t.value, true);
+    if (t.id === "ui007OuterSpeed" || t.id === "outerCrtSpeedSlider") applyOuterSpd(t.value, true);
+  });
+
+  // v0.1.77 BETA Section 2: Dead legacy screen-1 silhouette renderer removed
+
+  // Initial sync after main script finishes
+  setTimeout(() => {
+    window._jchApplyCrtPersisted();
+  }, 120);
+})();
+
+// Module: core
+(function(){
+  // === v0.0.46: 2-Stage Lightbox Zoom Toggle (Stage 1: large + desc -> Stage 2: 98vw x 94dvh true fullscreen!) ===
+  const lb = document.getElementById("ffImgLightbox");
+  const lbImg = document.getElementById("ffLbImg");
+  if (lb && lbImg) {
+    lbImg.addEventListener("click", (e) => {
+      e.stopPropagation();
+      lb.classList.toggle("is-fullscreen");
+    });
+
+  }
+
+})();
+
+// Module: core
+(function(){
+  // v0.0.57: Legacy [data-toggle-cat] listener removed (owned solely by Pattern A folderPath)
+})();
+
+// Module: core
+(function(){
+})();
+
+// Module: core
+(function(){
+  // === v0.0.46: Unify the 6 hub tiles into a single strictly symmetrical grid (2x3 mobile / 3x2 desktop) ===
+  function unifySixHubTiles() {
+    const layout = document.getElementById("qwatchHubLayout");
+    if (!layout) return;
+    if (layout.querySelector(".qw-6tile-grid")) return;
+    const tiles = Array.from(layout.querySelectorAll(".qw-side-col .qw-side-tile"));
+    if (tiles.length === 0) return;
+    const grid = document.createElement("div");
+    grid.className = "qw-6tile-grid";
+    grid.setAttribute("aria-label", "Command Hub Quick Tiles");
+    tiles.forEach(t => grid.appendChild(t));
+    layout.appendChild(grid);
+  }
+  unifySixHubTiles();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", unifySixHubTiles);
+  }
+
+  // Replaced in v0.0.53 by single-source-of-truth Pattern A folderPath navigator
+})();
+
+
+// Module: jch-nav-layout-v46
+(function () {
+  "use strict";
+  function _playBackChime() {
+    try {
+      if (document.body && document.body.classList && document.body.classList.contains("theme-007")) {
+        if (typeof playSfx === "function") { playSfx("back"); return; }
+      }
+      if (typeof playSfx === "function") playSfx("tick");
+    } catch (_) {}
+  }
+
+  function _syncNavBars() {
+    const db = document.getElementById("detailBody");
+    if (!db) return;
+
+    // Sticky top folder navigation bar is owned solely by Pattern A folderPath renderer
+
+    // v0.0.57: Removed duplicate .jch-nav-bottom-bar / .jch-back-to-hub injection
+    const staleBottom = db.querySelector(":scope > .jch-nav-bottom-bar");
+    if (staleBottom && staleBottom.parentNode) staleBottom.parentNode.removeChild(staleBottom);
+  }
+
+  const db = document.getElementById("detailBody");
+  if (db) {
+    let _navSyncQueued = false;
+    const mo = new MutationObserver(function () {
+      if (_navSyncQueued) return;
+      _navSyncQueued = true;
+      requestAnimationFrame(function () {
+        _navSyncQueued = false;
+        _syncNavBars();
+      });
+    });
+    mo.observe(db, { childList: true, subtree: false });
+  }
+  window._jchSyncNavBarsV46 = _syncNavBars;
+})();
+
+// Module: jch-v47-core
+(function () {
+  "use strict";
+  const APP_VERSION = (typeof window.JCH_APP_VERSION === "string" && window.JCH_APP_VERSION) ? window.JCH_APP_VERSION : "v0.1.77 BETA";
+  window.APP_VERSION = APP_VERSION;
+
+  function _applyAppVersion() {
+    document.querySelectorAll("[data-app-version]").forEach(function (el) {
+      el.textContent = APP_VERSION;
+    });
+  }
+  _applyAppVersion();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", _applyAppVersion);
+  }
+  window._applyAppVersion = _applyAppVersion;
+
+  // Top-right ← Back owned solely by Pattern A folderPath controller
+})();
+
+// Module: jch-v49-core
+(function () {
+  "use strict";
+
+  // ITEM 4: Long-press (~350ms) drag & swap on the 6 top hub tiles (persisted in localStorage)
+    // v0.1.77 BETA: Duplicate _initLongPressSwap removed (canonical controller below)
+
+  function _bootV49() {
+    // v0.1.77: Removed #jchIncubatorInTasks from #view-open
+  }
+  _bootV49();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", _bootV49);
+  }
+})();
+
+
+/* === v0.1.77 BETA: Clickable 201+ Total Inbox Safeguard Card inside Gmail & Inbox === */
+(function () {
+  "use strict";
+  const resetFolders = function () { if (typeof window.resetFolders === "function") return window.resetFolders(); };
+  // ══ v0.1.77 BETA: Single Canonical openDetail(kind, id) — All 26 Detail Modal Kinds ══
+  const detailTag = document.getElementById("detailTag");
+  const detailTitle = document.getElementById("detailTitle");
+  const detailBody = document.getElementById("detailBody");
+  const detailModal = document.getElementById("detailModal");
+  const detailFoot = document.getElementById("detailFoot");
+  const escapeHTML = window.escapeHTML || (s => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"));
+    function _odStep0(kind, id, _next) {
+
+    if (kind === "contact-detail") {
+      const c = contactsList.find(x => x.id === id);
+      if (!c) return;
+      const bio = getContactBioSummary(c);
+      const hasEmail = c.email && c.email.includes("@");
+      const isPink = c.style === "pink", isSpidey = c.style === "spidey", isPurple = c.style === "purple";
+      const ecgColor = isPink ? "#f472b6" : (isSpidey ? "#ef4444" : (isPurple ? "#c084fc" : "#00e5ff"));
+      if (detailTag) detailTag.textContent = c.badge || "Contact";
+      if (detailTitle) detailTitle.textContent = c.name;
+      if (detailBody) detailBody.innerHTML =
+        '<div class="uplink-bio-row" style="margin-bottom:14px;">' +
+          '<div class="uplink-bio-meta">' +
+            '<span class="uplink-bio-state" style="font-size:0.86rem;">' + escapeHTML(bio.state) + ' &bull; ' + escapeHTML(bio.activity) + '</span>' +
+            '<span class="uplink-bio-bpm">' + escapeHTML(bio.bpm) + '</span>' +
+          '</div>' +
+          ecgSvg(ecgColor, bio.sleeping) +
+        '</div>' +
+        '<div class="custom-color-box" style="margin-bottom:12px;">' +
+          '<div style="font-family:var(--font-mono); font-size:0.65rem; color:var(--muted);">EMAIL ADDRESS</div>' +
+          '<div style="font-size:0.95rem; color:var(--text);">' + escapeHTML(hasEmail ? c.email : "No email saved yet — tap Edit to add.") + '</div>' +
+        '</div>' +
+        '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+          (hasEmail ? '<button type="button" class="btn primary sm" data-copy-email="' + escapeHTML(c.email) + '" data-copy-name="' + escapeHTML(c.name) + '">Copy Email</button><a class="btn sm" href="mailto:' + escapeHTML(c.email) + '">Open Mail &#8599;</a>' : '') +
+          '<button type="button" class="btn ghost sm" data-edit-contact="' + escapeHTML(c.id) + '">Edit</button>' +
+        '</div>';
+      // v0.0.29: Move Back button to top-right replacing "Back to Hub" (keeps 007 phosphor green styling!)
+      if (typeof detailFoot !== "undefined" && detailFoot) {
+        detailFoot.innerHTML = "";
+        detailFoot.style.justifyContent = "";
+      }
+      /* v0.1.77: contact-detail back button override removed — stepBackOneLevel() handles contact-detail -> uplinks */
+      detailModal.classList.add("open");
+      return;
+    }
+    if (typeof detailFoot !== "undefined" && detailFoot) detailFoot.style.justifyContent = "";
+    const _cmRest = document.getElementById("closeModalBtn");
+    if (_cmRest) {
+      _cmRest.innerHTML = "&larr; Back";
+      _cmRest.setAttribute("aria-label", "Back");
+      /* v0.1.77: single #closeModalBtn handler */
+    }
+    return _next(kind, id);
+  
+  }
+  function _odStep1(kind, id, _next) {
+
+    /* v0.1.77: removed gmail-unified & kpi-open setTab() hijacks so both open full interactive #detailModal */
+    return _next(kind, id);
+    // v0.0.47: Edit Top Tile / Pin Top Tile / Hide Top Tile removed from menus per M4VRIK spec
+  
+  }
+  function _odStep2(kind, id, _next) {
+
+    if (kind === "deadlines") {
+      if (!_deadlineToastShown) _deadlineToastShown = true;
+    } else {
+      _deadlineToastShown = false;
+    }
+    return _next(kind, id);
+  
+  }
+  function _odStep3(kind, id, _next) {
+
+    if (kind === "total-inbox-safeguard") {
+      if (detailTag) detailTag.textContent = "201+ INBOX";
+      if (detailTitle) detailTitle.textContent = "Safeguarded Categories";
+      const sg = document.getElementById("overviewSafeguardGrid");
+      const sgCatsFallback = (typeof SAFEGUARDED_CATEGORIES !== "undefined" && Array.isArray(SAFEGUARDED_CATEGORIES)) ? SAFEGUARDED_CATEGORIES : [];
+      const sgHtml = (sg && sg.innerHTML.trim()) ? sg.innerHTML : sgCatsFallback.map(function (c) {
+        return '<button type="button" class="sg-tile ' + (c.variant || "green") + '" data-open-kind="safeguard" data-open-id="' + c.id + '">' +
+          '<div class="sg-top"><div class="sg-title">' + (c.title || c.id) + '</div></div>' +
+          '<div class="sg-sub">' + (c.sub || "") + '</div>' +
+        '</button>';
+      }).join("");
+      if (detailBody) detailBody.innerHTML =
+        '<p style="margin:0 0 12px; font-size:0.86rem; color:var(--muted);">Essential threads remain safeguarded from automated sweeps.</p>' +
+        '<div class="safeguard-grid" style="display:grid;">' + sgHtml + '</div>';
+      if (typeof detailFoot !== "undefined" && detailFoot) {
+        detailFoot.innerHTML = '';
+        detailFoot.style.display = 'none';
+      }
+      if (detailModal) detailModal.classList.add("open");
+      if (typeof pushPageHistory === "function") pushPageHistory("detail");
+      return;
+    } else if (kind === "gmail-unified") {
+      if (detailTag) detailTag.textContent = "GMAIL & INBOX";
+      if (detailTitle) detailTitle.textContent = "Gmail Inbox";
+      const savedVal = (function () { try { return localStorage.getItem("jch_email_sweep_interval_v1") || "24"; } catch (_) { return "24"; } })();
+      const savedUnit = (function () { try { return localStorage.getItem("jch_email_sweep_unit_v1") || "hours"; } catch (_) { return "hours"; } })();
+      if (detailBody) {
+        detailBody.innerHTML =
+          '<div class="gmail-top-metrics">' +
+            '<div class="gmail-metric-box green" data-open-kind="total-inbox-safeguard" data-open-id="total-inbox-safeguard" role="button" tabindex="0" style="cursor:pointer;"><strong>201+</strong><span>Total Inbox</span></div>' +
+            '<div class="gmail-metric-box cyan"><strong>31</strong><span>Senders Unsubscribed</span></div>' +
+            '<div class="gmail-metric-box amber"><strong>7,529+</strong><span>Total Threads Deleted</span></div>' +
+          '</div>' +
+          '<div class="section-block" style="margin-top:12px;">' +
+            '<div class="section-head"><h3 class="section-title">Command Activity (Verified Totals)</h3></div>' +
+            '<div id="gmailModalCmdStatsSlot"></div>' +
+          '</div>' +
+          '<div class="section-block" style="margin-top:12px;">' +
+            '<div class="section-head"><h3 class="section-title">Email Sweep Check Interval</h3></div>' +
+            '<div class="custom-color-box" style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">' +
+              '<div style="display:flex; align-items:center; gap:8px;">' +
+                '<input type="number" id="emailSweepIntervalInput" min="1" max="365" value="' + savedVal + '" style="width:76px; padding:6px 8px; border-radius:8px; border:1px solid rgba(var(--accent-rgb),0.4); background:rgba(4,10,20,0.85); color:var(--text); font-family:var(--font-mono); font-size:0.85rem;">' +
+                '<select id="emailSweepUnitSelect" style="padding:6px 8px; border-radius:8px; border:1px solid rgba(var(--accent-rgb),0.4); background:rgba(4,10,20,0.85); color:var(--text); font-family:var(--font-mono); font-size:0.8rem;">' +
+                  '<option value="minutes"' + (savedUnit === "minutes" ? " selected" : "") + '>Minutes</option>' +
+                  '<option value="hours"' + (savedUnit === "hours" ? " selected" : "") + '>Hours</option>' +
+                  '<option value="days"' + (savedUnit === "days" ? " selected" : "") + '>Days</option>' +
+                '</select>' +
+                '<button type="button" class="btn primary sm" id="saveSweepIntervalBtn">Save</button>' +
+              '</div>' +
+              '<button type="button" class="btn sm" data-jump-tab="schedules">Open Gmail &amp; Inbox Tab</button>' +
+            '</div>' +
+          '</div>';
+        if (typeof renderCommandStatsCard === "function") {
+          try {
+            renderCommandStatsCard();
+            const srcSlot = document.getElementById("overviewCmdStatsSlot");
+            const dstSlot = document.getElementById("gmailModalCmdStatsSlot");
+            if (srcSlot && dstSlot) dstSlot.innerHTML = srcSlot.innerHTML;
+          } catch (_) {}
+        }
+      }
+      if (typeof detailFoot !== "undefined" && detailFoot) {
+        detailFoot.innerHTML = '<button type="button" class="btn sm" data-jump-tab="schedules">Gmail &amp; Inbox Tab</button>';
+      }
+      if (detailModal) {
+        detailModal.setAttribute("data-active-kind", "gmail-unified");
+        detailModal.classList.add("open");
+      }
+      window._jchActiveDetailKind = "gmail-unified";
+      const _svBtn = document.getElementById("saveSweepIntervalBtn");
+      if (_svBtn) {
+        _svBtn.onclick = function () {
+          const inp = document.getElementById("emailSweepIntervalInput");
+          const sel = document.getElementById("emailSweepUnitSelect");
+          const v = inp ? Math.max(1, Math.min(365, parseInt(inp.value, 10) || 24)) : 24;
+          const u = sel ? sel.value : "hours";
+          try {
+            localStorage.setItem("jch_email_sweep_interval_v1", String(v));
+            localStorage.setItem("jch_email_sweep_unit_v1", u);
+          } catch (_) {}
+          if (typeof showToast === "function") showToast("Sweep interval saved: every " + v + " " + u);
+        };
+      }
+      if (detailModal) {
+        detailModal.querySelectorAll('[data-jump-tab="schedules"]').forEach(function (jb) {
+          jb.onclick = function () {
+            if (typeof closeDetail === "function") closeDetail();
+            if (typeof setTab === "function") setTab("schedules", true);
+          };
+        });
+      }
+      return;
+    }
+    if (kind === "accomplishments") {
+      if (detailTag) detailTag.textContent = "MILESTONES";
+      if (detailTitle) detailTitle.textContent = "Accomplishments";
+      const swHtml = (typeof sweepCardHTML === "function") ? sweepCardHTML() : '<div class="tile"><h3 class="tile-title">Gmail Deep Clean &mdash; 7,529+ Threads Cleared</h3></div>';
+      if (detailBody) detailBody.innerHTML =
+        '<p style="margin:0 0 12px; font-size:0.84rem; color:var(--muted);">Major completed wins live here permanently. Items older than 7 days auto-leave the bottom feed.</p>' +
+        swHtml;
+      if (typeof detailFoot !== "undefined" && detailFoot) {
+        detailFoot.innerHTML = '<span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--dim);">' + ((typeof hubThemeMode !== "undefined" && hubThemeMode === "007") ? "Saved in Q-WATCH" : "Saved in J.A.R.V.I.S. Hub") + '</span>';
+      }
+      if (detailModal) detailModal.classList.add("open");
+      return;
+    }
+    return _next(kind, id);
+  
+  }
+  function _odStep4(kind, id, _next) {
+
+    if (kind === "collab-chain") {
+      const p = window.FF_CHAIN_PROFILES.find(x => x.id === id);
+      if (!p) return;
+      if (detailTag) detailTag.textContent = p.badge + " COLLAB";
+      if (detailTitle) detailTitle.textContent = p.chain;
+      const _cats = [
+        ["toys", "Toys"],
+        ["cards", "Trading / Collectible Cards & Promo Packs"],
+        ["boxes", "Collab Boxes / Packaging"],
+        ["cups", "Cups / Drinkware"],
+        ["merch", "Merch / Wearables"],
+        ["menu", "Limited-Time Menu / Food Items"]
+      ];
+      const _col = p.collections || {};
+      const _ownedMap = window._jchGetCollabOwned();
+      let _totalItems = 0, _ownedCount = 0, _skipCount = 0;
+      const _activeCats = _cats.filter(([k]) => _col[k] && _col[k].length > 0).length;
+      const _catsHtml = _cats.map(([k, label]) => {
+        const items = _col[k] || [];
+        if (!items.length) return ''; // v0.0.46: auto-omit empty category sub-folders (0 items)
+        let _cOwned = 0, _cSkip = 0;
+        const _rowsHtml = items.length
+          ? '<div class="ff-owned-list">' + items.map((it, idx) => {
+              _totalItems++;
+              const oKey = p.id + "::" + k + "::" + idx;
+              const rawSt = _ownedMap[oKey];
+              const st = rawSt === true ? "owned" : (rawSt === "owned" || rawSt === "skip" ? rawSt : "need");
+              if (st === "owned") { _ownedCount++; _cOwned++; }
+              else if (st === "skip") { _skipCount++; _cSkip++; }
+              const cls = st === "owned" ? " is-owned" : (st === "skip" ? " is-skip" : "");
+              const badge = st === "owned" ? "&#10003; OWNED" : (st === "skip" ? "SKIP" : "NEED");
+              const ariaVal = st === "owned" ? "true" : (st === "skip" ? "mixed" : "false");
+              const _thumbSrc = (p.itemThumbs && p.itemThumbs[k] && p.itemThumbs[k][idx]) ? p.itemThumbs[k][idx] : '';
+              const _thumbHtml = _thumbSrc
+                ? '<img loading="lazy" decoding="async" class="ff-item-thumb ff-zoomable" src="' + _thumbSrc + '" alt="' + escapeHTML(it) + '" data-lb-title="' + escapeHTML(it) + '" data-lb-badge="' + escapeHTML(label) + '" data-lb-sub="' + escapeHTML(p.chain + ' · ' + badge.replace('&#10003; ', '')) + '" data-lb-desc="' + escapeHTML(it + ' — ' + p.chain + ' (' + label + '). Tap outside or × to close.') + '" title="Tap to expand photo">'
+                : '';
+              return '<div class="ff-owned-item' + cls + '" data-owned-key="' + escapeHTML(oKey) + '" data-owned-chain="' + escapeHTML(p.id) + '">' +
+                _thumbHtml +
+                '<span class="ff-item-text">' + escapeHTML(it) + '</span>' +
+                '<button type="button" class="ff-owned-badge" aria-label="Toggle item status">' + badge + '</button>' +
+              '</div>';
+            }).join("") + '</div>'
+          : '';
+        const _cTot = items.length;
+        const _cMiss = Math.max(0, _cTot - _cOwned - _cSkip);
+        const _cPct = _cTot ? Math.round((_cOwned / _cTot) * 100) : 0;
+        const _cDone = (_cMiss === 0 && _cOwned > 0);
+        const _cThumb = (p.itemThumbs && p.itemThumbs[k] && p.itemThumbs[k][0]) ? p.itemThumbs[k][0] : '';
+        return '<div class="ff-cat-card ff-subtile is-collapsed" data-folder-id="' + (typeof p !== "undefined" && p && p.id ? p.id : "cat") + "-" + (typeof k !== "undefined" ? k : group.cat) + '">' +
+          '<button type="button" class="ff-cat-head-btn" data-toggle-cat="1">' +
+            '<div class="ff-subtile-left">' +
+              (_cThumb ? '<img loading="lazy" decoding="async" class="ff-subtile-banner" style="width:34px;height:34px;border-radius:6px;" src="' + _cThumb + '" alt="' + escapeHTML(label) + '">' : '') +
+              '<div class="ff-subtile-meta">' +
+                '<span class="ff-subtile-title" style="font-size:0.78rem;">' + escapeHTML(label) + (_cTot ? ' (' + _cTot + ')' : '') + (_cDone ? '<span class="ff-subtile-complete">COLLECTION COMPLETE</span>' : '') + '</span>' +
+                (_cTot ? '<span class="ff-subtile-counts">Owned: ' + _cOwned + '/' + _cTot + ' &middot; Missing: ' + _cMiss + ' &middot; Skipped: ' + _cSkip + ' (' + _cPct + '%)</span><div class="ff-subtile-mini-prog"><i style="width:' + _cPct + '%;"></i></div>' : '') +
+              '</div>' +
+            '</div>' +
+            '<span class="ff-subtile-chev">&#8250;</span>' +
+          '</button>' +
+          _rowsHtml +
+        '</div>';
+      }).join("");
+      const _missingCount = Math.max(0, _totalItems - _ownedCount - _skipCount);
+      const _ownedPct = _totalItems ? Math.round((_ownedCount / _totalItems) * 100) : 0;
+      if (detailBody) detailBody.innerHTML =
+        '<div class="ff-showcase-hero">' +
+          '<img class="ff-zoomable ff-hero-img" src="' + escapeHTML(p.imageUrl) + '" alt="' + escapeHTML(p.imageAlt) + '" data-lb-title="' + escapeHTML(p.currentTitle) + '" data-lb-badge="LINEUP PHOTO" data-lb-sub="' + escapeHTML(p.chain + ' · ' + p.deadline) + '" title="Tap to expand photo" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';">' +
+          '<div class="ff-img-fallback">' + escapeHTML(p.chain) + ' &mdash; preview photo unavailable offline</div>' +
+          ((p.crops && p.crops.length) ? '<div class="ff-crop-strip">' + p.crops.map((cu, ci) => '<img loading="lazy" decoding="async" class="ff-zoomable" src="' + cu + '" alt="' + escapeHTML(p.chain) + ' item crop ' + (ci + 1) + '" data-lb-title="' + escapeHTML(p.chain + ' Preview ' + (ci + 1)) + '" data-lb-badge="PREVIEW" data-lb-sub="' + escapeHTML(p.currentTitle) + '" title="Tap to expand photo">').join("") + '</div>' : '') +
+          '<div class="ff-showcase-meta">' +
+            '<span class="ff-coll-count">FULL COLLECTION &middot; ' + _activeCats + '/6 CATEGORIES &middot; ' + _totalItems + ' ENTRIES</span>' +
+            ((_missingCount === 0 && _ownedCount > 0) ? '<span class="ff-complete-pill">&#9733; COLLECTION COMPLETE</span>' : '') +
+            '<strong style="font-size:0.95rem; color:var(--text);">' + escapeHTML(p.currentTitle) + '</strong>' +
+            '<span style="font-family:var(--font-mono); font-size:0.70rem; color:var(--cyan-soft);">' + escapeHTML(p.deadline) + '</span>' +
+            '<div class="ff-owned-prog-wrap">' +
+              '<div class="ff-owned-prog-head"><span id="ffOwnedCounter">' + _ownedCount + ' / ' + _totalItems + ' Owned &middot; ' + _missingCount + ' / ' + _totalItems + ' Missing &middot; ' + _skipCount + ' / ' + _totalItems + ' Skipped</span><span id="ffOwnedPct">' + _ownedPct + '%</span></div>' +
+              '<div class="ff-owned-prog-track"><div class="ff-owned-prog-fill" id="ffOwnedBarFill" style="width:' + _ownedPct + '%;"></div></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ff-subtile-list">' +
+          '<div class="ff-subtile" data-subtile="chain-' + escapeHTML(p.id) + '">' +
+            '<button type="button" class="ff-subtile-head" data-toggle-subtile="chain-' + escapeHTML(p.id) + '">' +
+              '<div class="ff-subtile-left">' +
+                '<img loading="lazy" decoding="async" class="ff-subtile-banner" src="' + escapeHTML(p.imageUrl) + '" alt="' + escapeHTML(p.currentTitle) + '">' +
+                '<div class="ff-subtile-meta">' +
+                  '<div class="ff-subtile-title">' + escapeHTML(p.currentTitle) + ((_missingCount === 0 && _ownedCount > 0) ? '<span class="ff-subtile-complete">COLLECTION COMPLETE</span>' : '') + '</div>' +
+                  '<div class="ff-subtile-counts">Owned: ' + _ownedCount + ' / ' + _totalItems + ' &middot; Missing: ' + _missingCount + ' &middot; Skipped: ' + _skipCount + ' (' + _ownedPct + '%)</div>' +
+                  '<div class="ff-subtile-mini-prog"><i style="width:' + _ownedPct + '%;"></i></div>' +
+                '</div>' +
+              '</div>' +
+              '<span class="ff-subtile-chev">&#8250;</span>' +
+            '</button>' +
+            '<div class="ff-subtile-body">' +
+              '<div class="ff-subtile-list">' + _catsHtml + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ff-subtile-list" style="margin-top:10px;">' +
+          '<div class="ff-subtile" data-subtile="prev-' + escapeHTML(p.id) + '">' +
+            '<button type="button" class="ff-subtile-head" data-toggle-subtile="prev-' + escapeHTML(p.id) + '">' +
+              '<div class="ff-subtile-left">' +
+                '' +
+                '<div class="ff-subtile-meta">' +
+                  '<div class="ff-subtile-title">Previous 2026 Collabs (' + p.previous.length + ')</div>' +
+                  '<div class="ff-subtile-counts">Historical runs &middot; verified start/end dates</div>' +
+                '</div>' +
+              '</div>' +
+              '<span class="ff-subtile-chev">&#8250;</span>' +
+            '</button>' +
+            '<div class="ff-subtile-body">' +
+              ((p.id === "mcdonalds" && typeof window._jchRenderM26Html === "function") ? window._jchRenderM26Html() : "") +
+              '<div class="ff-prev-list">' +
+                p.previous.map(pr =>
+                  '<div class="ff-prev-row"><span>' + escapeHTML(pr.name) + '</span><span class="pdate">' + escapeHTML(pr.dates) + '</span></div>'
+                ).join("") +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      if (typeof detailFoot !== "undefined" && detailFoot) {
+        detailFoot.innerHTML = '';
+      }
+      if (detailModal) detailModal.classList.add("open");
+      return;
+    }
+    return _next(kind, id);
+  
+  }
+  function _odStep5(kind, id, _next) {
+
+    if (kind === "uplinks" || kind === "contact-detail") {
+      window._jchUplinkTickCount = 0;
+      window._jchTriggerUplinkNoiseTick();
+      if (typeof window.startUplinkNoiseLoop === "function") window.startUplinkNoiseLoop();
+    } else {
+      if (typeof window.stopUplinkNoiseLoop === "function") window.stopUplinkNoiseLoop();
+    }
+    return _next(kind, id);
+  
+  }
+
+  function openDetail(kind, id) {
+    if (typeof resetFolders === "function") resetFolders();
+    window._jchCurrentDetailKind = kind || "";
+    window._jchCurrentDetailId = id || "";
+    window._jchActiveDetailKind = kind || "";
+    if (typeof window._jchRestoreChecklistPanel === "function") window._jchRestoreChecklistPanel();
+    const _dmPre = document.getElementById("detailModal");
+    if (_dmPre) _dmPre.setAttribute("data-active-kind", kind || "");
+    window._deadlineToastShown = (kind === "deadlines");
+
+    if (kind === "uplinks" || kind === "contact-detail") {
+      window._jchUplinkTickCount = 0;
+      if (typeof window._jchTriggerUplinkNoiseTick === "function") {
+        try { window._jchTriggerUplinkNoiseTick(); } catch (_) {}
+      }
+      if (typeof startUplinkNoiseLoop === "function") {
+        try { startUplinkNoiseLoop(); } catch (_) {}
+      }
+    } else if (typeof stopUplinkNoiseLoop === "function") {
+      try { stopUplinkNoiseLoop(); } catch (_) {}
+    }
+
+    const _res = _odStep5(kind, id, function (k5, i5) {
+      return _odStep4(k5, i5, function (k4, i4) {
+        return _odStep3(k4, i4, function (k3, i3) {
+          return _odStep2(k3, i3, function (k2, i2) {
+            return _odStep1(k2, i2, function (k1, i1) {
+              return _odStep0(k1, i1, window._odBaseRender);
+            });
+          });
+        });
+      });
+    });
+
+    if (kind === "kpi-open" && typeof window._jchMountChecklistPanel === "function") {
+      window._jchMountChecklistPanel();
+    }
+    if (kind === "collab-chain") {
+      const _cid = String(id || "").toLowerCase();
+      if (_cid === "mcdonalds") {
+        if (typeof window._ensureHomeAloneSeparateTile === "function") {
+          try { window._ensureHomeAloneSeparateTile(); } catch (_) {}
+        }
+        if (typeof window._organizeMcdonaldsCollabsV43 === "function") {
+          try { window._organizeMcdonaldsCollabsV43(); } catch (_) {}
+        }
+      } else if (_cid === "wendys") {
+        if (typeof window._ensureWendysHolidayTile === "function") {
+          try { window._ensureWendysHolidayTile(); } catch (_) {}
+        }
+      }
+    }
+    if (kind === "deadlines") {
+      const dm = document.getElementById("detailModal");
+      if (dm) {
+        dm.classList.add("open");
+        dm.style.display = "";
+        dm.style.pointerEvents = "";
+        dm.removeAttribute("aria-hidden");
+      }
+    }
+    return _res;
+  }
+  window.openDetail = openDetail;
+})();
+
+
+
+
+
+
+
+
+/* === v0.1.77 BETA: Interactive Unfinished Tasks Modal Controller === */
+(function () {
+  "use strict";
+  let _mFilter = "all";
+
+  function _refreshModalTodoUI() {
+    const listEl = document.getElementById("modalTodoList");
+    if (!listEl) return;
+    const raw = (typeof window._jchGetOpenItems === "function") ? window._jchGetOpenItems() : [];
+    const doneCnt = raw.filter(function (i) { return !!i.done; }).length;
+    const rem = raw.length - doneCnt;
+    const pct = raw.length ? Math.round((doneCnt / raw.length) * 100) : 0;
+    const pt = document.getElementById("modalTodoProgressText");
+    if (pt) pt.innerHTML = "<span>" + doneCnt + " / " + raw.length + " completed (" + pct + "%)</span><span>" + rem + " remaining</span>";
+    const pb = document.getElementById("modalTodoProgressBar");
+    if (pb) pb.style.width = pct + "%";
+    const badge = document.getElementById("qwTaskBadge");
+    if (badge) badge.textContent = rem + " Open";
+    listEl.querySelectorAll(".todo-item").forEach(function (row) {
+      const isDone = row.classList.contains("done");
+      if (_mFilter === "remaining") row.style.display = isDone ? "none" : "";
+      else if (_mFilter === "completed") row.style.display = isDone ? "" : "none";
+      else row.style.display = "";
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    const fBtn = e.target && e.target.closest ? e.target.closest("[data-mtodo-filter]") : null;
+    if (fBtn) {
+      _mFilter = fBtn.getAttribute("data-mtodo-filter") || "all";
+      document.querySelectorAll("[data-mtodo-filter]").forEach(function (b) {
+        b.classList.toggle("active", b === fBtn);
+      });
+      _refreshModalTodoUI();
+      return;
+    }
+    const addBtn = e.target && e.target.closest ? e.target.closest("#modalTodoAddBtn") : null;
+    if (addBtn) {
+      const tEl = document.getElementById("modalTodoTitle");
+      const nEl = document.getElementById("modalTodoNote");
+      const pEl = document.getElementById("modalTodoPrio");
+      const title = tEl ? tEl.value.trim() : "";
+      if (!title) return;
+      const items = (typeof window._jchGetOpenItems === "function") ? window._jchGetOpenItems() : [];
+      items.unshift({ id: "oi-custom-" + Date.now(), title: title, note: nEl ? nEl.value.trim() : "", priority: pEl ? pEl.value : "normal", done: false, url: "", urlLabel: "" });
+      if (typeof window._jchSetOpenItems === "function") window._jchSetOpenItems(items);
+      if (tEl) tEl.value = "";
+      if (nEl) nEl.value = "";
+      _refreshModalTodoUI();
+      return;
+    }
+    if (e.target && e.target.closest && e.target.closest("#modalTodoList")) {
+      setTimeout(_refreshModalTodoUI, 0);
+    }
+  });
+  window._jchRefreshModalTodoUI = _refreshModalTodoUI;
+})();
+
+
+
+/* === v0.1.77 BETA: 3D Barrel-Aligned Perspective Cylindrical Casings & Projectiles === */
+/* === v0.1.77 BETA: Sync Dedicated Background Music Slider (#musicVolume) with Q-Watch Page 4 === */
+(function () {
+  "use strict";
+  function _wireMusicSlider() {
+    const ms = document.getElementById("musicVolume");
+    const mp = document.getElementById("musicVolPct");
+    if (!ms || ms.getAttribute("data-v59-wired")) return;
+    ms.setAttribute("data-v59-wired", "1");
+    const prefs = window.audioPrefs || { musicVolume: 100 };
+    const startVal = Number.isFinite(Number(prefs.musicVolume)) ? Number(prefs.musicVolume) : 100;
+    ms.value = String(startVal);
+    if (mp) mp.textContent = startVal + "%";
+    ms.addEventListener("input", function () {
+      const v = Math.max(0, Math.min(100, Number(ms.value) || 0));
+      if (mp) mp.textContent = v + "%";
+      if (window.audioPrefs) window.audioPrefs.musicVolume = v;
+      try { localStorage.setItem("jarvis_command_hub_audio_v1", JSON.stringify(window.audioPrefs || { musicVolume: v })); } catch (_) {}
+      const p4 = document.getElementById("qwP4MusicRange");
+      if (p4) p4.value = String(v);
+      if (typeof window.setQwAudioGain === "function") window.setQwAudioGain("music", v);
+    });
+  }
+  _wireMusicSlider();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", _wireMusicSlider);
+})();
+
+
+
+(function () {
+  "use strict";
+  /* v0.1.77: consolidated into canonical #closeModalBtn.onclick below */
+
+  // Fix 13b: Direct ambientBus.gain connection for #musicVolume & #qwP4MusicRange
+  window.applyMusicVolumeDirectV60 = function (pct) {
+    const v = Math.max(0, Math.min(100, Number(pct) || 0));
+    if (window.audioPrefs) window.audioPrefs.musicVolume = v;
+    const bus = window.ambientBus || null;
+    const ctx = (typeof window.ensureAudioContext === "function") ? window.ensureAudioContext() : (window.audioCtx || null);
+    if (bus && ctx) {
+      try { bus.gain.setValueAtTime((v / 100) * 0.6, ctx.currentTime); } catch (_) {}
+    }
+  };
+})();
+
+
+/* === v0.1.77 BETA: Lifecycle Pause/Resume, Eager Audio Pre-Decode & Backup/Restore === */
+(function () {
+  "use strict";
+  function _suspendAll() {
+    window._jchPageHidden = true;
+    const ctx = window.audioCtx || (typeof window.ensureAudioContext === "function" ? window.ensureAudioContext() : null);
+    if (ctx && ctx.state === "running" && typeof ctx.suspend === "function") {
+      try { ctx.suspend(); } catch (_) {}
+    }
+  }
+  function _resumeAll() {
+    window._jchPageHidden = false;
+    const ctx = window.audioCtx || null;
+    if (ctx && ctx.state === "suspended" && window.userManuallyMuted !== true && typeof ctx.resume === "function") {
+      try { ctx.resume(); } catch (_) {}
+    }
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) _suspendAll();
+    else _resumeAll();
+  });
+  window.addEventListener("pagehide", _suspendAll);
+  window.addEventListener("pageshow", _resumeAll);
+
+  // Part F.20: One-Tap JSON Backup Export & Import
+  window.exportHubBackup = function () {
+    const payload = { version: "v0.1.77 BETA", exportedAt: new Date().toISOString(), keys: {} };
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && (k.indexOf("jch_") === 0 || k.indexOf("jarvis_command_hub_") === 0)) {
+          payload.keys[k] = localStorage.getItem(k);
+        }
+      }
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const _verSlug = String((typeof window.JCH_APP_VERSION === "string" ? window.JCH_APP_VERSION : "v0.1.77 BETA")).replace(/[^v0-9.]/gi, "");
+      a.download = "jch-backup-" + _verSlug + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      if (typeof showToast === "function") showToast("BACKUP EXPORTED");
+    } catch (_) {}
+    return payload;
+  };
+
+  window.importHubBackup = function (jsonTextOrObj) {
+    try {
+      const obj = typeof jsonTextOrObj === "string" ? JSON.parse(jsonTextOrObj) : jsonTextOrObj;
+      if (!obj || !obj.keys || typeof obj.keys !== "object") return false;
+      Object.keys(obj.keys).forEach(function (k) {
+        if (k.indexOf("jch_") === 0 || k.indexOf("jarvis_command_hub_") === 0) {
+          localStorage.setItem(k, obj.keys[k]);
+        }
+      });
+      if (typeof showToast === "function") showToast("BACKUP RESTORED");
+      return true;
+    } catch (_) { return false; }
+  };
+
+  // Mount 3 Placeholder Slabs directly underneath .qw-6tile-grid
+  /* v0.1.77: Placeholder Slabs removed per Master Clean-Slate spec */
+
+  // Part C.14: Idempotent startup migration for 3 new Default Open Items
+  function _migrateOpenItemsV61() {
+    const KEY = "jarvis_command_hub_open_items_v1";
+    try {
+      const items = JSON.parse(localStorage.getItem(KEY) || "[]");
+      if (!Array.isArray(items)) return;
+      const seen = new Set(items.map(function (i) { return i && i.id; }));
+      const additions = [
+        { id: "open-camry-diag", title: "2002 Toyota Camry — Roadside Diagnostic Checklist", note: "Interactive checks: battery/alternator, belts, fluids, codes, fuses.", priority: "high", done: false },
+        { id: "open-camry-brief", title: "2002 Camry Maintenance Comparison Brief", note: "5 low-cost Tucson shops, fluids after 5 mo highway driving, dome console & BT mic.", priority: "normal", done: false },
+        { id: "open-name-change", title: "Adult Name Change Guide (Pima County Superior Court)", note: "Procedural reference & filing checklist.", priority: "normal", done: false }
+      ];
+      let changed = false;
+      additions.forEach(function (a) {
+        if (!seen.has(a.id)) { items.push(a); changed = true; }
+      });
+      if (changed) localStorage.setItem(KEY, JSON.stringify(items));
+    } catch (_) {}
+  }
+  _migrateOpenItemsV61();
+})();
+
+
+
+/* ============================================================================
+ * J.A.R.V.I.S. Command Hub v0.1.77 BETA — Canonical Single-Path Runtime Module
+ * ============================================================================ */
+(function () {
+  "use strict";
+
+
+  // 2. Ensure ejectX / ejectY / ejectZ on all cartridge-fed weapons in GUN_SPECS
+  if (typeof GUN_SPECS !== "undefined" && Array.isArray(GUN_SPECS)) {
+    const ejectDefaults = {
+      "PP7": [0.05, -0.302, 0.045],
+      "KF7": [-0.05, -0.44, 0.14],
+      "DD44": [-0.53, -0.224, 0.120],
+      "MAGNUM": [-0.06, 0.04, 0.12],
+      "KLOBB": [0.05, 0.02, 0.14],
+      "PHNTM": [0.02, 0.04, 0.16],
+      "P90": [0.0, -0.22, 0.14],
+      "SHTGN": [0.04, 0.0, 0.14],
+      "SNPR": [-0.04, 0.08, 0.13]
+    };
+    GUN_SPECS.forEach(function (g) {
+      const d = ejectDefaults[g.short];
+      if (d) {
+        if (typeof g.ejectX !== "number") g.ejectX = d[0];
+        if (typeof g.ejectY !== "number") g.ejectY = d[1];
+        if (typeof g.ejectZ !== "number") g.ejectZ = d[2];
+      }
+    });
+  }
+
+  // 3. Canonical stepBackOneLevel() Router (v0.1.77 — Capture-Phase Override)
+  window.stepBackOneLevel = function () {
+    const _playSbSfx = function () {
+      try {
+        const is007 = (typeof hubThemeMode !== "undefined" && hubThemeMode === "007") || document.body.classList.contains("theme-007");
+        if (is007 && typeof window.playWatchChimeBack === "function") window.playWatchChimeBack();
+        else if (typeof window.playSfx === "function") window.playSfx("close");
+      } catch (_) {}
+    };
+    // Tier 0: #confirmModal.open -> close confirm popup
+    const _cm = document.getElementById("confirmModal");
+    if (_cm && _cm.classList.contains("open")) { _playSbSfx(); _cm.classList.remove("open"); return true; }
+    // Tier 1: #ffImgLightbox.is-open -> close photo lightbox
+    const _lb = document.getElementById("ffImgLightbox");
+    if (_lb && _lb.classList.contains("is-open")) { if (typeof window._jchCloseLightbox === "function") window._jchCloseLightbox(); else _lb.classList.remove("is-open"); return true; }
+    // Tier 2: #subpageWeaponDetail.open -> #subpageWeaponList
+    const _wd = document.getElementById("subpageWeaponDetail");
+    if (_wd && _wd.classList.contains("open")) { _playSbSfx(); if (typeof window.openWeaponList === "function") window.openWeaponList(); else { _wd.classList.remove("open"); _wd.setAttribute("aria-hidden", "true"); } return true; }
+    // Tier 3: #subpageWeaponList.open -> #subpageQWatch
+    const _wl = document.getElementById("subpageWeaponList");
+    if (_wl && _wl.classList.contains("open")) { _playSbSfx(); _wl.classList.remove("open"); _wl.setAttribute("aria-hidden", "true"); return true; }
+    // Tier 4: Any open .settings-subpage -> #settingsModal
+    const _openSps = document.querySelectorAll(".settings-subpage.open");
+    if (_openSps && _openSps.length > 0) { _playSbSfx(); const _top = _openSps[_openSps.length - 1]; _top.classList.remove("open"); _top.setAttribute("aria-hidden", "true"); return true; }
+    // Tier 5: #settingsModal.open -> closeSettings()
+    const _sm = document.getElementById("settingsModal");
+    if (_sm && _sm.classList.contains("open")) { if (typeof window.closeSettings === "function") window.closeSettings(); else _sm.classList.remove("open"); return true; }
+    // Tiers 6-8: Folder depth -> nested detail views -> closeDetail()
+    const nav = window._jchFolderNav;
+    if (nav && typeof nav.depth === "function" && nav.depth() > 0 && typeof nav.back === "function") {
+      nav.back();
+      return true;
+    }
+    const modal = document.getElementById("detailModal");
+    const titleTxt = ((document.getElementById("detailTitle") || {}).textContent || "").toLowerCase();
+    const isChainTitle = ["mcdonald", "wendy", "jack in the box", "burger king"].some(function (c) {
+      return titleTxt.indexOf(c) !== -1;
+    });
+    const curKind = window._jchActiveDetailKind || (modal && modal.getAttribute("data-active-kind")) || "";
+
+    if (curKind === "collab-chain" || isChainTitle) {
+      window._jchActiveDetailKind = "deadlines";
+      if (modal) modal.setAttribute("data-active-kind", "deadlines");
+      if (typeof window.setDeadlineTab === "function") window.setDeadlineTab("collabs");
+      if (typeof window.openDetail === "function") window.openDetail("deadlines", "deadlines");
+      if (typeof window.playWatchChimeBack === "function") window.playWatchChimeBack();
+      return true;
+    }
+    if (curKind === "safeguard") {
+      if (typeof window.openDetail === "function") window.openDetail("total-inbox-safeguard", "total-inbox-safeguard");
+      return true;
+    }
+    if (curKind === "total-inbox-safeguard") {
+      if (typeof window.openDetail === "function") window.openDetail("gmail-unified", "gmail-unified");
+      return true;
+    }
+    if (curKind === "contact-detail") {
+      if (typeof window.openDetail === "function") window.openDetail("uplinks", "uplinks");
+      return true;
+    }
+    if (typeof window.closeDetail === "function") window.closeDetail();
+    return false;
+  };
+
+  // Capture-phase intercept on #closeModalBtn so NO older listener can close the modal
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("#closeModalBtn") : null;
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+    window.stepBackOneLevel();
+  }, true);
+
+  window.addEventListener("popstate", function () {
+    const modal = document.getElementById("detailModal");
+    if (modal && modal.classList.contains("open")) {
+      const stepped = window.stepBackOneLevel();
+      if (stepped) {
+        try { history.pushState({ jchPage: "detail" }, ""); } catch (_) {}
+      }
+    }
+  });
+
+  // Dismiss #qwWeaponMenuMini when tapping outside without firing a shot
+  document.addEventListener("pointerdown", function (e) {
+    const wm = document.getElementById("qwWeaponMenuMini");
+    if (!wm || !wm.classList.contains("is-open")) return;
+    if (e.target && e.target.closest && e.target.closest("#qwWeaponMenuMini")) return;
+    wm.classList.remove("is-open");
+    wm.setAttribute("aria-hidden", "true");
+  }, true);
+
+
+  // 5. Special Weapon VFX (Military Laser blue pulse, Rocket 6-puff smoke, Grenade 3-puff smoke)
+
+  // 6. Wire #importHubBackupFile -> FileReader -> window.importHubBackup()
+  const impInput = document.getElementById("importHubBackupFile");
+  const impBtn = document.getElementById("importHubBackupBtn");
+  if (impBtn && impInput) {
+    impBtn.onclick = function () { impInput.click(); };
+    impInput.addEventListener("change", function () {
+      const file = impInput.files && impInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        if (typeof window.importHubBackup === "function") {
+          window.importHubBackup(String(reader.result || ""));
+        }
+        impInput.value = "";
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  const staticSlider = document.getElementById("staticVolumeRange");
+  if (staticSlider) {
+    staticSlider.addEventListener("input", function () {
+      const v = Math.max(0, Math.min(1, Number(staticSlider.value) / 100));
+      if (window._jchActiveStaticGain && window._jchActiveStaticGain.gain) {
+        window._jchActiveStaticGain.gain.value = v;
+      }
+    });
+  }
+
+  // 8. Interactive #jarvisArcCenterpiece tap-to-ping telemetry chime
+  const arc = document.getElementById("jarvisArcCenterpiece");
+  if (arc) {
+    arc.addEventListener("click", function () {
+      arc.classList.add("is-pinging");
+      setTimeout(function () { arc.classList.remove("is-pinging"); }, 220);
+      if (typeof window.playSfx === "function") window.playSfx("check");
+    });
+  }
+
+
+  // 10. Explicit data-jarvis-text / data-007-text attribute switcher
+  window.applyThemeTextAttrs = function (mode) {
+    const isJ = (mode === "jarvis");
+    document.querySelectorAll("[data-jarvis-text][data-007-text]").forEach(function (el) {
+      el.textContent = isJ ? el.getAttribute("data-jarvis-text") : el.getAttribute("data-007-text");
+    });
+  };
+})();
+
+
+  // v0.1.77 BETA: Single-DOM-node mount/restore for #view-open .checklist-panel
+  function _restoreChecklistPanelToView() {
+    const viewOpen = document.getElementById("view-open");
+    const sec = document.querySelector("#detailBody > section.section-block");
+    if (!viewOpen || !sec) return;
+    if (!viewOpen.contains(sec)) viewOpen.appendChild(sec);
+  }
+  window._jchRestoreChecklistPanel = _restoreChecklistPanelToView;
+
+  function _mountChecklistPanelIntoModal() {
+    const db = document.getElementById("detailBody");
+    const viewOpen = document.getElementById("view-open");
+    if (!db || !viewOpen) return false;
+    const sec = viewOpen.querySelector("section.section-block") || db.querySelector("section.section-block");
+    if (!sec) return false;
+    db.innerHTML = "";
+    db.appendChild(sec);
+    return true;
+  }
+  window._jchMountChecklistPanel = _mountChecklistPanelIntoModal;
+
+/* === v0.1.77 BETA: 3D Gun Auto-Rotation Toggle & 2-Level Full-Screen Weapon Settings === */
+
+
+
+
+/* === v0.1.77 BETA: normalizeAllMenuHeaders() & Strict 9-Tier stepBackOneLevel() === */
+(function () {
+  function _playBackSfxV116() {
+    try {
+      const is007 = (typeof hubThemeMode !== "undefined" && hubThemeMode === "007") || document.body.classList.contains("theme-007");
+      if (is007 && typeof window.playWatchChimeBack === "function") window.playWatchChimeBack();
+      else if (typeof window.playSfx === "function") window.playSfx("close");
+    } catch (_) {}
+  }
+
+  window.normalizeAllMenuHeaders = function () {
+    const selectors = [
+      "#detailModal .detail-head",
+      "#settingsModal .detail-head",
+      "#confirmModal .detail-head",
+      ".settings-subpage .settings-subpage-head"
+    ];
+    const heads = document.querySelectorAll(selectors.join(", "));
+    heads.forEach(function (head) {
+      let btn = head.querySelector(".back-hub-btn");
+      if (!btn) {
+        btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "back-hub-btn";
+        btn.innerHTML = "&larr; Back";
+        head.appendChild(btn);
+      }
+      if (!btn.dataset.v116Norm) {
+        btn.dataset.v116Norm = "1";
+        btn.addEventListener("click", function (ev) {
+          ev.stopImmediatePropagation();
+          if (typeof window.stepBackOneLevel === "function") window.stepBackOneLevel();
+        }, true);
+      }
+    });
+  };
+
+  
+
+  // Unified Global Hub Click Dispatcher (v0.1.77 BETA)
+  window.handleGlobalHubClick = function (e) {
+    const t = e && e.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#exportHubBackupBtn")) {
+      if (typeof window.exportHubBackup === "function") window.exportHubBackup();
+      return;
+    }
+    if (t.closest("#importHubBackupBtn")) {
+      const inp = document.getElementById("importHubBackupFile");
+      if (inp) inp.click();
+      return;
+    }
+    const copyEm = t.closest("[data-copy-email]");
+    if (copyEm && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(copyEm.getAttribute("data-copy-email") || "").catch(function () {});
+      return;
+    }
+    const copyTx = t.closest("[data-copy-text]");
+    if (copyTx && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(copyTx.getAttribute("data-copy-text") || "").catch(function () {});
+      return;
+    }
+    const dirIn = t.closest("[data-inner-crt-dir]");
+    if (dirIn && typeof window._jchStepInnerCrt === "function") {
+      window._jchStepInnerCrt(dirIn.getAttribute("data-inner-crt-dir"));
+      return;
+    }
+    const dirOut = t.closest("[data-outer-crt-dir]");
+    if (dirOut && typeof window._jchStepOuterCrt === "function") {
+      window._jchStepOuterCrt(dirOut.getAttribute("data-outer-crt-dir"));
+      return;
+    }
+  };
+  document.addEventListener("click", window.handleGlobalHubClick);
+
+  // Hook Escape keydown listener cleanly to stepBackOneLevel()
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      e.stopImmediatePropagation();
+      window.stepBackOneLevel();
+    }
+  }, true);
+
+  function _initV116() {
+    window.normalizeAllMenuHeaders();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", _initV116);
+  } else {
+    _initV116();
+  }
+})();
