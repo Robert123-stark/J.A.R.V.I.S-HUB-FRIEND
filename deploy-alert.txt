@@ -1,1 +1,21 @@
-🟡 Friend Hub Live (Bugs Patched): v0.2.11 BETA 🟡
+🟢 Friend Hub Live (Clean Pass): v0.2.13 BETA 🟢
+
+# BUILD_REPORT.md — J.A.R.V.I.S. Command Hub `v0.2.13 BETA`
+
+## Status Badge
+- **Release State:** 🟢 Clean Pass (`18/18 SMOKE_TEST_PASS`, Rule #12 Zip-Ban Verified)
+
+## Scope Check
+- **Status:** OPTIMAL (2/2 surgical tasks completed cleanly)
+
+## Task-by-Task Scorecard
+1. `[DONE]` **Strip `.github/` From Staging & Both `update.zip` Archives (Rule #12):** Excluded `.github/` from both `v0.2.13` and `public_v0.2.13` staging directories (fixing `GITHUB_TOKEN` `git push` rejection), updated `smoke-test.js` Test 18 to ban `.github/`, `.git/`, and `JARVIS_CODE_BUNDLE.txt`, and documented the strict `12` flat root files + `128` `assets/` rule in `ARCHITECTURE.md`.
+2. `[DONE]` **Verify `v0.2.12` Features, Bump to `v0.2.13 BETA` & Deploy:** Confirmed `JCH_THEME_PROFILES`, `playUiEvent`, `deploy_alert_007.mp3`, `deploy_alert_jarvis.mp3`, `playDeployUpdateAlert`, and `BUILD_REPORT` intact; bumped all `0.2.12` → `0.2.13` strings & `?v=0.2.13` cache-busters; passed `node --check` (`7/7`) and `smoke-test.js` (`18/18`); built and verified `140`-entry `update.zip` archives (`testzip() is None`, `0` banned entries); synced `JARVIS_CODE_BUNDLE_LIVE`; and deployed to both Rule #14 drop folders.
+
+## Bugs & Dead Code Caught
+- **Auto-Deploy Fix:** Removed `.github/` from `update.zip` so GitHub Actions `git push origin main` succeeds with standard `GITHUB_TOKEN` permissions.
+- **Dead-Code Gate:** `38/38` CSS `#id` selectors live (`0` dead).
+- **Asset Manifest:** `128/128` assets verified (`73` collabs + `33` pokemon + `18` audio + `1` root + `3` badges).
+
+## Open Follow-Ups
+- None. Both auto-deploy pipelines ready for clean `v0.2.13 BETA` push.
