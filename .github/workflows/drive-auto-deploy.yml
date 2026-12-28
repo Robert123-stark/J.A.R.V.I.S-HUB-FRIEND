@@ -62,10 +62,39 @@ jobs:
           unzip -o "$ZIP_PATH" -d .
           rm -f update.zip
           echo "$NEW_SHA" > .last-deploy-sha
+          LIVE_VER="$(grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+ BETA' data.js | head -n 1)"
+          echo "LIVE_VER=$LIVE_VER" >> "$GITHUB_ENV"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Auto-deploy update from Drive"
+            git commit -m "Auto-deploy update from Drive ($LIVE_VER)"
             git push origin main
           else
             echo "No file changes to commit."
           fi
+
+      - name: Wait until Vercel is live
+        if: env.DEPLOY == 'true'
+        run: |
+          SITE="jarvis-hub-friend.vercel.app"
+          for i in $(seq 1 24); do
+            if curl -fsSL "https://${SITE}/data.js?t=$(date +%s)" | grep -q "$LIVE_VER"; then
+              echo "Vercel is live with $LIVE_VER!"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Timed out waiting for Vercel, sending alert anyway."
+
+      - name: Email Gmail when live
+        if: env.DEPLOY == 'true'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: gmail.com
+          server_port: 465
+          secure: true
+          username: YOUR_GMAIL@gmail.com
+          password: ${{ secrets.GMAIL_APP_PASSWORD }}
+          subject: "Friend Hub Live: ${{ env.LIVE_VER }}"
+          to: YOUR_GMAIL@gmail.com
+          from: "J.A.R.V.I.S. Auto-Deploy <YOUR_GMAIL@gmail.com>"
+          body: "Your Public / Friend Hub (${{ env.LIVE_VER }}) is now live and active on Vercel!"
