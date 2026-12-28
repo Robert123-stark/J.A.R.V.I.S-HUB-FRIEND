@@ -1,4 +1,4 @@
-/* === v0.1.91 BETA: 3D Q-Watch Geometry Helpers & Mesh Builders (moved from app.js) === */
+/* === v0.1.92 BETA: 3D Q-Watch Geometry Helpers & Mesh Builders (moved from app.js) === */
 
 /* Load order: data.js -> audio.js -> watch3d.js -> app.js */
 
@@ -29,7 +29,7 @@ function makeCylX(x0, x1, cy, cz, r, sides, color) {
 window.makeCylX = makeCylX;
 
 function makeBoreHoleX(x, cy, cz, r, sides, dirSign, boreCol, rimCol) {
-    // v0.1.91 BETA: Multi-ring beveled muzzle crown + chamfered shadow step + deep recessed rifled bore
+    // v0.1.92 BETA: Multi-ring beveled muzzle crown + chamfered shadow step + deep recessed rifled bore
     const out = [];
     const n = sides || 10;
     const ds = dirSign === 1 ? 1 : -1;
@@ -123,7 +123,7 @@ function makeRocketAmmoMesh3D(tipX, length, cy, cz) {
   }
 window.makeRocketAmmoMesh3D = makeRocketAmmoMesh3D;
 
-// v0.1.91 BETA: Single-source-of-truth dimensions, proportions & colors for seated rounds, reload rounds & ejected casings
+// v0.1.92 BETA: Single-source-of-truth dimensions, proportions & colors for seated rounds, reload rounds & ejected casings
 const MAGNUM_ROUND_SPEC = window.MAGNUM_ROUND_SPEC = { r: 0.034, rimR: 0.037, primerR: 0.015, noseR: 0.029, casingLen: 0.23, totalLen: 0.36, rimFrac: 0.16, rimCol: [202, 138, 4], brassCol: [234, 179, 8], primerCol: [212, 220, 228], copperCol: [218, 138, 72], tipCol: [36, 28, 24] };
 const GRENADE_SHELL_SPEC = window.GRENADE_SHELL_SPEC = { r: 0.052, rimR: 0.056, primerR: 0.022, noseR: 0.044, casingLen: 0.15, totalLen: 0.24, rimFrac: 0.16, bandStartFrac: 0.68, bandWidthFrac: 0.18, rimCol: [180, 83, 9], brassCol: [234, 179, 8], bandCol: [55, 65, 81], noseCol: [203, 213, 225], tipCol: [226, 232, 240] };
 
@@ -175,7 +175,7 @@ function makeShotgunShellMesh3D(tipX, length, cy, cz) {
   }
 window.makeShotgunShellMesh3D = makeShotgunShellMesh3D;
 
-/* J.A.R.V.I.S. Command Hub v0.1.91 BETA — 3D Q-Watch Renderer Module */
+/* J.A.R.V.I.S. Command Hub v0.1.92 BETA — 3D Q-Watch Renderer Module */
 
 // Exposes readiness hook; 3D weapon specs & smart rAF gating bound in app.js
 
@@ -184,7 +184,7 @@ window.JCH_WATCH3D_READY = true;
 
 
 
-/* === v0.1.91 BETA: Extracted All 12 Weapon Mesh Arrays & GUN_SPECS (from app.js) === */
+/* === v0.1.92 BETA: Extracted All 12 Weapon Mesh Arrays & GUN_SPECS (from app.js) === */
 
 function _makeDrumRecesses(x, cy, cz, rRing, rHole, dirSign) {
     const out = [];
@@ -196,7 +196,7 @@ function _makeDrumRecesses(x, cy, cz, rRing, rHole, dirSign) {
   }
 window._makeDrumRecesses = _makeDrumRecesses;
 
-// v0.1.91 BETA: Layered 3D ejection port cutaway (rim, dark recess, breech hood, feed ramp, live chamber round)
+// v0.1.92 BETA: Layered 3D ejection port cutaway (rim, dark recess, breech hood, feed ramp, live chamber round)
 function makeEjectionPortCutaway(x0, x1, y0, y1, zWall, opts) {
   const o = opts || {};
   const isShotgun = !!o.isShotgun;
@@ -223,7 +223,7 @@ function makeEjectionPortCutaway(x0, x1, y0, y1, zWall, opts) {
   const hoodX1 = x0 + (x1 - x0) * 0.30;
   out.push(...makeCylX(x0, hoodX1, cy, zWall + 0.0012, h * 0.30, 8, [207, 216, 224]).map(f => ({ ...f, isInnerBarrel: true, isEjectionPort: true, detailOverlay: true, isRightSideDetail: rightOnly, portLayer: "hood", depthBias: -0.012 })));
   // (d) Visible chambered round (mag > 0; empty dark bore when mag === 0)
-  // v0.1.91 BETA: Gun-specific chambered ammunition by caliber (9mm, 7.62x25, 7.62x39, 5.56, 5.7x28, 12g, 7.62x51)
+  // v0.1.92 BETA: Gun-specific chambered ammunition by caliber (9mm, 7.62x25, 7.62x39, 5.56, 5.7x28, 12g, 7.62x51)
   const cal = o.caliber || (isShotgun ? "12g" : "9mm");
   const rTag = { isChamberRound: true, isEjectionPort: true, isRightSideDetail: rightOnly, caliber: cal, depthBias: -0.008 };
   const rX0 = x0 + (x1 - x0) * 0.14;
@@ -244,7 +244,7 @@ function makeEjectionPortCutaway(x0, x1, y0, y1, zWall, opts) {
     out.push(...makeCylX(xTipEnd, xNeckEnd, cy, zR, neckR, 8, [222, 168, 20]).map(f => ({ ...f, ...rTag })));
     out.push(...makeCylX(xNeckEnd, rX1, cy, zR, caseR, 8, [234, 179, 8]).map(f => ({ ...f, ...rTag })));
   } else {
-    // v0.1.91 BETA: True compact pistol/SMG cartridge (9mm, 7.62x25) — ~58% length, 65% straight brass (#d8b44c), 35% blunt rounded-ogive copper nose (#c96a38)
+    // v0.1.92 BETA: True compact pistol/SMG cartridge (9mm, 7.62x25) — ~58% length, 65% straight brass (#d8b44c), 35% blunt rounded-ogive copper nose (#c96a38)
     const pLen = rL * (cal === "7.62x25" ? 0.62 : 0.56);
     const pX1 = rX1 - rL * 0.08;
     const pX0 = pX1 - pLen;
@@ -270,7 +270,7 @@ const PP7_FACES = window.PP7_FACES = []
     // b) Original inner barrel + under-frame
     .concat(makeCylX(-0.60, -0.18, -0.11, 0, 0.028, 10, [136, 148, 158]).map(f => ({ ...f, isInnerBarrel: true, barrelTipX: -0.60, slideRestX: -0.58 })))
     .concat(makeBox(-0.14, 0.68, -0.008, 0.04, -0.072, 0.072, [22, 27, 36]))
-    // c) v0.1.91 BETA: Split PP7 outer slide cleanly around curved oval port opening (+Z right side; -Z left solid)
+    // c) v0.1.92 BETA: Split PP7 outer slide cleanly around curved oval port opening (+Z right side; -Z left solid)
     .concat(makeBox(-0.58, 0.80, -0.25, -0.01, -0.106, 0.00, [22, 27, 36]).map(f => ({ ...f, isSlidePart: true })))
     .concat(makeBox(-0.58, -0.182, -0.25, -0.01, 0.00, 0.106, [22, 27, 36]).map(f => ({ ...f, isSlidePart: true })))
     .concat(makeBox(0.282, 0.80, -0.25, -0.01, 0.00, 0.106, [22, 27, 36]).map(f => ({ ...f, isSlidePart: true })))
@@ -296,7 +296,7 @@ const PP7_FACES = window.PP7_FACES = []
       out.push(...makeCylX(pX0, pX0 + pLen * 0.14, cy, 0.108, cR * 0.68, 8, [164, 76, 34]).map(f => ({ ...f, ...rTag })));
       out.push(...makeCylX(pX0 + pLen * 0.14, pX0 + pLen * 0.35, cy, 0.108, cR * 0.95, 8, [201, 106, 56]).map(f => ({ ...f, ...rTag })));
       out.push(...makeCylX(pX0 + pLen * 0.35, pX1, cy, 0.108, cR, 8, [216, 180, 76]).map(f => ({ ...f, ...rTag })));
-      // v0.1.91 BETA: Machined brushed-stainless dust cover seated cleanly underneath curved port rim (zero clipping, >=0.002 clearance)
+      // v0.1.92 BETA: Machined brushed-stainless dust cover seated cleanly underneath curved port rim (zero clipping, >=0.002 clearance)
       out.push({ pts: oval(0.112, rx * 0.92, ry * 0.88), base: [215, 224, 235], col: [215, 224, 235], isCurvedPort: true, isDustCover: true, isWeaponBolt: true, isBarrelHood: true, isEjectionPort: true, isRightSideDetail: true, doubleSided: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.010 });
       out.push({ pts: oval(0.1126, rx * 0.84, ry * 0.46), base: [182, 192, 204], col: [182, 192, 204], isCurvedPort: true, isDustCover: true, isWeaponBolt: true, isBarrelHood: true, isEjectionPort: true, isRightSideDetail: true, doubleSided: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.010 });
       // Subtle dark extractor notch at rear edge
@@ -316,11 +316,11 @@ const PP7_FACES = window.PP7_FACES = []
 const KF7_FACES = window.KF7_FACES = [{"pts":[[1.521,-0.679,0.007],[1.627,-0.57,-0.112],[1.52,-0.679,-0.054]],"col":[54,54,54]},{"pts":[[1.63,-0.57,0.062],[1.627,-0.57,-0.112],[1.521,-0.679,0.007]],"col":[54,54,54]},{"pts":[[0.335,-0.642,-0.034],[1.521,-0.679,0.007],[1.52,-0.679,-0.054]],"col":[54,54,54]},{"pts":[[0.336,-0.642,0.027],[1.521,-0.679,0.007],[0.335,-0.642,-0.034]],"col":[54,54,54]},{"pts":[[1.63,-0.57,0.062],[0.336,-0.642,0.027],[0.337,-0.576,0.083]],"col":[54,54,54]},{"pts":[[1.521,-0.679,0.007],[0.336,-0.642,0.027],[1.63,-0.57,0.062]],"col":[54,54,54]},{"pts":[[0.334,-0.576,-0.091],[1.52,-0.679,-0.054],[1.627,-0.57,-0.112]],"col":[54,54,54]},{"pts":[[0.335,-0.642,-0.034],[1.52,-0.679,-0.054],[0.334,-0.576,-0.091]],"col":[54,54,54]},{"pts":[[-1.722,-0.411,0.113],[-1.724,-0.374,-0.005],[-1.723,-0.374,0.061]],"col":[54,54,54]},{"pts":[[-1.722,-0.468,0.113],[-1.724,-0.374,-0.005],[-1.722,-0.411,0.113]],"col":[54,54,54]},{"pts":[[-1.723,-0.511,0.061],[-1.724,-0.374,-0.005],[-1.722,-0.468,0.113]],"col":[54,54,54]},{"pts":[[-1.724,-0.511,-0.005],[-1.724,-0.374,-0.005],[-1.723,-0.511,0.061]],"col":[54,54,54]},{"pts":[[-1.725,-0.468,-0.053],[-1.724,-0.374,-0.005],[-1.724,-0.511,-0.005]],"col":[54,54,54]},{"pts":[[-1.725,-0.412,-0.053],[-1.724,-0.374,-0.005],[-1.725,-0.468,-0.053]],"col":[54,54,54]},{"pts":[[-0.77,-0.478,-0.007],[-0.378,-0.476,0.029],[-0.378,-0.476,-0.013]],"col":[54,54,54]},{"pts":[[-0.769,-0.478,0.036],[-0.378,-0.476,0.029],[-0.77,-0.478,-0.007]],"col":[54,54,54]},{"pts":[[-1.374,-0.481,0.045],[-1.03,-0.479,-0.003],[-1.374,-0.481,0.003]],"col":[54,54,54]},{"pts":[[-1.029,-0.479,0.04],[-1.03,-0.479,-0.003],[-1.374,-0.481,0.045]],"col":[54,54,54]},{"pts":[[-1.029,-0.436,0.078],[-1.374,-0.481,0.045],[-1.373,-0.438,0.083]],"col":[54,54,54]},{"pts":[[-1.029,-0.479,0.04],[-1.374,-0.481,0.045],[-1.029,-0.436,0.078]],"col":[54,54,54]},{"pts":[[-0.378,-0.476,0.029],[-0.769,-0.435,0.073],[-0.377,-0.433,0.067]],"col":[54,54,54]},{"pts":[[-0.769,-0.478,0.036],[-0.769,-0.435,0.073],[-0.378,-0.476,0.029]],"col":[54,54,54]},{"pts":[[-1.029,-0.436,0.078],[-1.373,-0.4,0.083],[-1.029,-0.399,0.078]],"col":[54,54,54]},{"pts":[[-1.373,-0.438,0.083],[-1.373,-0.4,0.083],[-1.029,-0.436,0.078]],"col":[54,54,54]},{"pts":[[-0.377,-0.433,0.067],[-0.769,-0.397,0.073],[-0.377,-0.395,0.067]],"col":[54,54,54]},{"pts":[[-0.769,-0.435,0.073],[-0.769,-0.397,0.073],[-0.377,-0.433,0.067]],"col":[54,54,54]},{"pts":[[-0.771,-0.435,-0.045],[-0.378,-0.476,-0.013],[-0.379,-0.433,-0.051]],"col":[54,54,54]},{"pts":[[-0.77,-0.478,-0.007],[-0.378,-0.476,-0.013],[-0.771,-0.435,-0.045]],"col":[54,54,54]},{"pts":[[-1.374,-0.481,0.003],[-1.031,-0.436,-0.04],[-1.375,-0.438,-0.035]],"col":[54,54,54]},{"pts":[[-1.03,-0.479,-0.003],[-1.031,-0.436,-0.04],[-1.374,-0.481,0.003]],"col":[54,54,54]},{"pts":[[-0.771,-0.435,-0.045],[-0.379,-0.395,-0.051],[-0.771,-0.397,-0.045]],"col":[54,54,54]},{"pts":[[-0.379,-0.433,-0.051],[-0.379,-0.395,-0.051],[-0.771,-0.435,-0.045]],"col":[54,54,54]},{"pts":[[-1.375,-0.438,-0.035],[-1.031,-0.399,-0.04],[-1.375,-0.4,-0.035]],"col":[54,54,54]},{"pts":[[-1.031,-0.436,-0.04],[-1.031,-0.399,-0.04],[-1.375,-0.438,-0.035]],"col":[54,54,54]},{"pts":[[-0.808,-0.591,-0.035],[-0.378,-0.551,-0.042],[-0.808,-0.554,-0.035]],"col":[54,54,54]},{"pts":[[-0.378,-0.589,-0.042],[-0.378,-0.551,-0.042],[-0.808,-0.591,-0.035]],"col":[54,54,54]},{"pts":[[-0.808,-0.591,-0.035],[-0.378,-0.622,-0.018],[-0.378,-0.589,-0.042]],"col":[54,54,54]},{"pts":[[-0.807,-0.624,-0.006],[-0.378,-0.622,-0.018],[-0.808,-0.591,-0.035]],"col":[54,54,54]},{"pts":[[-0.377,-0.589,0.057],[-0.806,-0.554,0.064],[-0.377,-0.551,0.057]],"col":[54,54,54]},{"pts":[[-0.806,-0.591,0.064],[-0.806,-0.554,0.064],[-0.377,-0.589,0.057]],"col":[54,54,54]},{"pts":[[-0.377,-0.589,0.057],[-0.806,-0.624,0.036],[-0.806,-0.591,0.064]],"col":[54,54,54]},{"pts":[[-0.377,-0.622,0.034],[-0.806,-0.624,0.036],[-0.377,-0.589,0.057]],"col":[54,54,54]},{"pts":[[-0.807,-0.624,-0.006],[-0.377,-0.622,0.034],[-0.378,-0.622,-0.018]],"col":[54,54,54]},{"pts":[[-0.806,-0.624,0.036],[-0.377,-0.622,0.034],[-0.807,-0.624,-0.006]],"col":[54,54,54]},{"pts":[[-0.769,-0.397,0.073],[-0.379,-0.395,-0.051],[-0.377,-0.395,0.067]],"col":[54,54,54]},{"pts":[[-0.771,-0.397,-0.045],[-0.379,-0.395,-0.051],[-0.769,-0.397,0.073]],"col":[54,54,54]},{"pts":[[-1.373,-0.4,0.083],[-1.031,-0.399,-0.04],[-1.029,-0.399,0.078]],"col":[54,54,54]},{"pts":[[-1.375,-0.4,-0.035],[-1.031,-0.399,-0.04],[-1.373,-0.4,0.083]],"col":[54,54,54]},{"pts":[[-0.806,-0.554,0.064],[-0.378,-0.551,-0.042],[-0.377,-0.551,0.057]],"col":[54,54,54]},{"pts":[[-0.808,-0.554,-0.035],[-0.378,-0.551,-0.042],[-0.806,-0.554,0.064]],"col":[54,54,54]},{"pts":[[1.63,-0.57,0.062],[0.336,-0.378,0.083],[1.629,-0.371,0.062]],"col":[39,39,39]},{"pts":[[0.337,-0.576,0.083],[0.336,-0.378,0.083],[1.63,-0.57,0.062]],"col":[39,39,39]},{"pts":[[-0.378,-0.622,-0.018],[-0.376,-0.579,0.095],[-0.377,-0.622,0.034]],"col":[39,39,39]},{"pts":[[-0.379,-0.58,-0.079],[-0.376,-0.579,0.095],[-0.378,-0.622,-0.018]],"col":[39,39,39]},{"pts":[[-0.376,-0.579,0.095],[-0.38,-0.381,-0.08],[-0.377,-0.381,0.095]],"col":[39,39,39]},{"pts":[[-0.379,-0.58,-0.079],[-0.38,-0.381,-0.08],[-0.376,-0.579,0.095]],"col":[39,39,39]},{"pts":[[0.334,-0.576,-0.091],[1.626,-0.371,-0.113],[0.333,-0.378,-0.091]],"col":[39,39,39]},{"pts":[[1.627,-0.57,-0.112],[1.626,-0.371,-0.113],[0.334,-0.576,-0.091]],"col":[39,39,39]},{"pts":[[0.336,-0.378,0.083],[1.626,-0.371,-0.113],[1.629,-0.371,0.062]],"col":[39,39,39]},{"pts":[[0.333,-0.378,-0.091],[1.626,-0.371,-0.113],[0.336,-0.378,0.083]],"col":[39,39,39]},{"pts":[[-1.724,-0.374,-0.005],[-1.374,-0.372,0.055],[-1.723,-0.374,0.061]],"col":[30,30,30]},{"pts":[[-1.375,-0.372,-0.011],[-1.374,-0.372,0.055],[-1.724,-0.374,-0.005]],"col":[30,30,30]},{"pts":[[-1.723,-0.374,0.061],[-1.373,-0.41,0.107],[-1.722,-0.411,0.113]],"col":[30,30,30]},{"pts":[[-1.374,-0.372,0.055],[-1.373,-0.41,0.107],[-1.723,-0.374,0.061]],"col":[30,30,30]},{"pts":[[-1.722,-0.411,0.113],[-1.373,-0.466,0.107],[-1.722,-0.468,0.113]],"col":[30,30,30]},{"pts":[[-1.373,-0.41,0.107],[-1.373,-0.466,0.107],[-1.722,-0.411,0.113]],"col":[30,30,30]},{"pts":[[-1.722,-0.468,0.113],[-1.373,-0.509,0.055],[-1.723,-0.511,0.061]],"col":[30,30,30]},{"pts":[[-1.373,-0.466,0.107],[-1.373,-0.509,0.055],[-1.722,-0.468,0.113]],"col":[30,30,30]},{"pts":[[-1.723,-0.511,0.061],[-1.374,-0.509,-0.011],[-1.724,-0.511,-0.005]],"col":[30,30,30]},{"pts":[[-1.373,-0.509,0.055],[-1.374,-0.509,-0.011],[-1.723,-0.511,0.061]],"col":[30,30,30]},{"pts":[[-1.724,-0.511,-0.005],[-1.375,-0.466,-0.058],[-1.725,-0.468,-0.053]],"col":[30,30,30]},{"pts":[[-1.374,-0.509,-0.011],[-1.375,-0.466,-0.058],[-1.724,-0.511,-0.005]],"col":[30,30,30]},{"pts":[[-1.725,-0.468,-0.053],[-1.376,-0.41,-0.058],[-1.725,-0.412,-0.053]],"col":[30,30,30]},{"pts":[[-1.375,-0.466,-0.058],[-1.376,-0.41,-0.058],[-1.725,-0.468,-0.053]],"col":[30,30,30]},{"pts":[[-1.725,-0.412,-0.053],[-1.375,-0.372,-0.011],[-1.724,-0.374,-0.005]],"col":[30,30,30]},{"pts":[[-1.376,-0.41,-0.058],[-1.375,-0.372,-0.011],[-1.725,-0.412,-0.053]],"col":[30,30,30]},{"pts":[[-1.029,-0.479,0.04],[-0.77,-0.478,-0.007],[-1.03,-0.479,-0.003]],"col":[30,30,30]},{"pts":[[-0.769,-0.478,0.036],[-0.77,-0.478,-0.007],[-1.029,-0.479,0.04]],"col":[30,30,30]},{"pts":[[-0.769,-0.478,0.036],[-1.029,-0.436,0.078],[-0.769,-0.435,0.073]],"col":[30,30,30]},{"pts":[[-1.029,-0.479,0.04],[-1.029,-0.436,0.078],[-0.769,-0.478,0.036]],"col":[30,30,30]},{"pts":[[-0.769,-0.435,0.073],[-1.029,-0.399,0.078],[-0.769,-0.397,0.073]],"col":[30,30,30]},{"pts":[[-1.029,-0.436,0.078],[-1.029,-0.399,0.078],[-0.769,-0.435,0.073]],"col":[30,30,30]},{"pts":[[-1.03,-0.479,-0.003],[-0.771,-0.435,-0.045],[-1.031,-0.436,-0.04]],"col":[30,30,30]},{"pts":[[-0.77,-0.478,-0.007],[-0.771,-0.435,-0.045],[-1.03,-0.479,-0.003]],"col":[30,30,30]},{"pts":[[-1.031,-0.436,-0.04],[-0.771,-0.397,-0.045],[-1.031,-0.399,-0.04]],"col":[30,30,30]},{"pts":[[-0.771,-0.435,-0.045],[-0.771,-0.397,-0.045],[-1.031,-0.436,-0.04]],"col":[30,30,30]},{"pts":[[-1.029,-0.399,0.078],[-0.771,-0.397,-0.045],[-0.769,-0.397,0.073]],"col":[30,30,30]},{"pts":[[-1.031,-0.399,-0.04],[-0.771,-0.397,-0.045],[-1.029,-0.399,0.078]],"col":[30,30,30]},{"pts":[[0.114,0.381,0.058],[0.309,0.698,-0.063],[0.311,0.699,0.055]],"col":[21,31,22]},{"pts":[[0.112,0.381,-0.06],[0.309,0.698,-0.063],[0.114,0.381,0.058]],"col":[21,31,22]},{"pts":[[0.309,0.698,-0.063],[0.638,0.374,0.049],[0.311,0.699,0.055]],"col":[21,31,22]},{"pts":[[0.636,0.374,-0.069],[0.638,0.374,0.049],[0.309,0.698,-0.063]],"col":[21,31,22]},{"pts":[[0.636,0.374,-0.069],[0.815,0.002,0.047],[0.638,0.374,0.049]],"col":[21,31,22]},{"pts":[[0.813,0.002,-0.071],[0.815,0.002,0.047],[0.636,0.374,-0.069]],"col":[21,31,22]},{"pts":[[0.813,0.002,-0.071],[0.854,-0.375,0.046],[0.815,0.002,0.047]],"col":[21,31,22]},{"pts":[[0.852,-0.375,-0.072],[0.854,-0.375,0.046],[0.813,0.002,-0.071]],"col":[21,31,22]},{"pts":[[0.112,0.381,-0.06],[0.636,0.374,-0.069],[0.309,0.698,-0.063]],"col":[21,31,22]},{"pts":[[0.35,0.137,-0.064],[0.636,0.374,-0.069],[0.112,0.381,-0.06]],"col":[21,31,22]},{"pts":[[0.35,0.137,-0.064],[0.813,0.002,-0.071],[0.636,0.374,-0.069]],"col":[21,31,22]},{"pts":[[0.459,-0.118,-0.065],[0.813,0.002,-0.071],[0.35,0.137,-0.064]],"col":[21,31,22]},{"pts":[[0.459,-0.118,-0.065],[0.852,-0.375,-0.072],[0.813,0.002,-0.071]],"col":[21,31,22]},{"pts":[[0.48,-0.377,-0.065],[0.852,-0.375,-0.072],[0.459,-0.118,-0.065]],"col":[21,31,22]},{"pts":[[0.461,-0.117,0.053],[0.48,-0.377,-0.065],[0.459,-0.118,-0.065]],"col":[21,31,22]},{"pts":[[0.482,-0.377,0.053],[0.48,-0.377,-0.065],[0.461,-0.117,0.053]],"col":[21,31,22]},{"pts":[[0.459,-0.118,-0.065],[0.352,0.137,0.054],[0.461,-0.117,0.053]],"col":[21,31,22]},{"pts":[[0.35,0.137,-0.064],[0.352,0.137,0.054],[0.459,-0.118,-0.065]],"col":[21,31,22]},{"pts":[[0.35,0.137,-0.064],[0.114,0.381,0.058],[0.352,0.137,0.054]],"col":[21,31,22]},{"pts":[[0.112,0.381,-0.06],[0.114,0.381,0.058],[0.35,0.137,-0.064]],"col":[21,31,22]},{"pts":[[0.352,0.137,0.054],[0.311,0.699,0.055],[0.638,0.374,0.049]],"col":[21,31,22]},{"pts":[[0.114,0.381,0.058],[0.311,0.699,0.055],[0.352,0.137,0.054]],"col":[21,31,22]},{"pts":[[0.461,-0.117,0.053],[0.638,0.374,0.049],[0.815,0.002,0.047]],"col":[21,31,22]},{"pts":[[0.352,0.137,0.054],[0.638,0.374,0.049],[0.461,-0.117,0.053]],"col":[21,31,22]},{"pts":[[0.482,-0.377,0.053],[0.815,0.002,0.047],[0.854,-0.375,0.046]],"col":[21,31,22]},{"pts":[[0.461,-0.117,0.053],[0.815,0.002,0.047],[0.482,-0.377,0.053]],"col":[21,31,22]},{"pts":[[1.305,-0.222,-0.079],[1.608,-0.372,-0.084],[1.565,-0.263,-0.083]],"col":[105,73,47]},{"pts":[[1.306,-0.373,-0.079],[1.608,-0.372,-0.084],[1.305,-0.222,-0.079]],"col":[105,73,47]},{"pts":[[1.305,-0.222,-0.079],[1.723,0.172,-0.086],[1.487,0.237,-0.082]],"col":[105,73,47]},{"pts":[[1.565,-0.263,-0.083],[1.723,0.172,-0.086],[1.305,-0.222,-0.079]],"col":[105,73,47]},{"pts":[[1.567,-0.263,0.035],[1.308,-0.373,0.039],[1.307,-0.222,0.039]],"col":[105,73,47]},{"pts":[[1.61,-0.371,0.034],[1.308,-0.373,0.039],[1.567,-0.263,0.035]],"col":[105,73,47]},{"pts":[[1.489,0.237,0.036],[1.567,-0.263,0.035],[1.307,-0.222,0.039]],"col":[105,73,47]},{"pts":[[1.725,0.172,0.032],[1.567,-0.263,0.035],[1.489,0.237,0.036]],"col":[105,73,47]},{"pts":[[1.608,-0.372,-0.084],[1.567,-0.263,0.035],[1.565,-0.263,-0.083]],"col":[105,73,47]},{"pts":[[1.61,-0.371,0.034],[1.567,-0.263,0.035],[1.608,-0.372,-0.084]],"col":[105,73,47]},{"pts":[[1.565,-0.263,-0.083],[1.725,0.172,0.032],[1.723,0.172,-0.086]],"col":[105,73,47]},{"pts":[[1.567,-0.263,0.035],[1.725,0.172,0.032],[1.565,-0.263,-0.083]],"col":[105,73,47]},{"pts":[[1.489,0.237,0.036],[1.723,0.172,-0.086],[1.725,0.172,0.032]],"col":[105,73,47]},{"pts":[[1.487,0.237,-0.082],[1.723,0.172,-0.086],[1.489,0.237,0.036]],"col":[105,73,47]},{"pts":[[1.305,-0.222,-0.079],[1.489,0.237,0.036],[1.307,-0.222,0.039]],"col":[105,73,47]},{"pts":[[1.487,0.237,-0.082],[1.489,0.237,0.036],[1.305,-0.222,-0.079]],"col":[105,73,47]},{"pts":[[1.306,-0.373,-0.079],[1.307,-0.222,0.039],[1.308,-0.373,0.039]],"col":[105,73,47]},{"pts":[[1.305,-0.222,-0.079],[1.307,-0.222,0.039],[1.306,-0.373,-0.079]],"col":[105,73,47]},{"pts":[[-0.378,-0.622,-0.018],[0.336,-0.642,0.027],[0.335,-0.642,-0.034]],"col":[105,73,47]},{"pts":[[-0.377,-0.622,0.034],[0.336,-0.642,0.027],[-0.378,-0.622,-0.018]],"col":[105,73,47]},{"pts":[[0.337,-0.576,0.083],[-0.377,-0.622,0.034],[-0.376,-0.579,0.095]],"col":[105,73,47]},{"pts":[[0.336,-0.642,0.027],[-0.377,-0.622,0.034],[0.337,-0.576,0.083]],"col":[105,73,47]},{"pts":[[0.337,-0.576,0.083],[-0.377,-0.381,0.095],[0.336,-0.378,0.083]],"col":[105,73,47]},{"pts":[[-0.376,-0.579,0.095],[-0.377,-0.381,0.095],[0.337,-0.576,0.083]],"col":[105,73,47]},{"pts":[[-0.379,-0.58,-0.079],[0.335,-0.642,-0.034],[0.334,-0.576,-0.091]],"col":[105,73,47]},{"pts":[[-0.378,-0.622,-0.018],[0.335,-0.642,-0.034],[-0.379,-0.58,-0.079]],"col":[105,73,47]},{"pts":[[-0.379,-0.58,-0.079],[0.333,-0.378,-0.091],[-0.38,-0.381,-0.08]],"col":[105,73,47]},{"pts":[[0.334,-0.576,-0.091],[0.333,-0.378,-0.091],[-0.379,-0.58,-0.079]],"col":[105,73,47]},{"pts":[[-0.377,-0.381,0.095],[0.333,-0.378,-0.091],[0.336,-0.378,0.083]],"col":[105,73,47]},{"pts":[[-0.38,-0.381,-0.08],[0.333,-0.378,-0.091],[-0.377,-0.381,0.095]],"col":[105,73,47]},{"pts":[[-1.538,-0.642,0.062],[-1.539,-0.699,-0.008],[-1.538,-0.698,0.063]],"col":[38,38,38]},{"pts":[[-1.539,-0.642,-0.008],[-1.539,-0.699,-0.008],[-1.538,-0.642,0.062]],"col":[38,38,38]},{"pts":[[-1.538,-0.642,0.062],[-1.538,-0.698,0.063],[-1.539,-0.699,-0.008]],"col":[38,38,38]},{"pts":[[-1.539,-0.642,-0.008],[-1.538,-0.642,0.062],[-1.539,-0.699,-0.008]],"col":[38,38,38]},{"pts":[[-1.477,-0.656,0.024],[-1.539,-0.5,0.058],[-1.411,-0.5,0.056]],"col":[38,38,38]},{"pts":[[-1.538,-0.656,0.025],[-1.539,-0.5,0.058],[-1.477,-0.656,0.024]],"col":[38,38,38]},{"pts":[[-1.412,-0.5,-0.006],[-1.538,-0.656,0.025],[-1.477,-0.656,0.024]],"col":[38,38,38]},{"pts":[[-1.54,-0.5,-0.004],[-1.538,-0.656,0.025],[-1.412,-0.5,-0.006]],"col":[38,38,38]},{"pts":[[-0.873,-0.623,0.014],[-0.808,-0.464,0.013],[-0.982,-0.464,0.015]],"col":[38,38,38]},{"pts":[[-0.807,-0.623,0.013],[-0.808,-0.464,0.013],[-0.873,-0.623,0.014]],"col":[38,38,38]},{"pts":[[-0.873,-0.623,0.014],[-0.982,-0.464,0.015],[-0.808,-0.464,0.013]],"col":[38,38,38]},{"pts":[[-0.807,-0.623,0.013],[-0.873,-0.623,0.014],[-0.808,-0.464,0.013]],"col":[38,38,38]},{"pts":[[0.981,-0.375,-0.017],[1.306,-0.222,-0.022],[0.98,-0.224,-0.017]],"col":[36,36,36]},{"pts":[[1.307,-0.373,-0.022],[1.306,-0.222,-0.022],[0.981,-0.375,-0.017]],"col":[36,36,36]},{"pts":[[0.981,-0.375,-0.017],[0.98,-0.224,-0.017],[1.306,-0.222,-0.022]],"col":[36,36,36]},{"pts":[[1.307,-0.373,-0.022],[0.981,-0.375,-0.017],[1.306,-0.222,-0.022]],"col":[36,36,36]},{"pts":[[1.626,-0.371,-0.113],[1.63,-0.57,0.062],[1.629,-0.371,0.062]],"col":[0,0,0]},{"pts":[[1.627,-0.57,-0.112],[1.63,-0.57,0.062],[1.626,-0.371,-0.113]],"col":[0,0,0]},{"pts":[[-1.374,-0.509,-0.011],[-1.376,-0.41,-0.058],[-1.375,-0.466,-0.058]],"col":[0,0,0]},{"pts":[[-1.373,-0.509,0.055],[-1.376,-0.41,-0.058],[-1.374,-0.509,-0.011]],"col":[0,0,0]},{"pts":[[-1.373,-0.466,0.107],[-1.376,-0.41,-0.058],[-1.373,-0.509,0.055]],"col":[0,0,0]},{"pts":[[-1.373,-0.41,0.107],[-1.376,-0.41,-0.058],[-1.373,-0.466,0.107]],"col":[0,0,0]},{"pts":[[-1.374,-0.372,0.055],[-1.376,-0.41,-0.058],[-1.373,-0.41,0.107]],"col":[0,0,0]},{"pts":[[-1.375,-0.372,-0.011],[-1.376,-0.41,-0.058],[-1.374,-0.372,0.055]],"col":[0,0,0]},{"pts":[[-0.806,-0.591,0.064],[-0.808,-0.554,-0.035],[-0.806,-0.554,0.064]],"col":[0,0,0]},{"pts":[[-0.808,-0.591,-0.035],[-0.808,-0.554,-0.035],[-0.806,-0.591,0.064]],"col":[0,0,0]},{"pts":[[-0.806,-0.624,0.036],[-0.808,-0.591,-0.035],[-0.806,-0.591,0.064]],"col":[0,0,0]},{"pts":[[-0.807,-0.624,-0.006],[-0.808,-0.591,-0.035],[-0.806,-0.624,0.036]],"col":[0,0,0]}];
 
 const DD44_FACES = window.DD44_FACES = []
-    // v0.1.91 BETA: Restored exact original v0.1.58 classic DD44 Dostovei colors + 7.62x25mm port & stainless dust cover
+    // v0.1.92 BETA: Restored exact original v0.1.58 classic DD44 Dostovei colors + 7.62x25mm port & stainless dust cover
     .concat(makeCylX(-1.30, -1.202, -0.18, 0, 0.068, 6, [72, 80, 86]).map(f => ({ ...f, isSlidePart: true })))
     .concat(makeCylX(-1.10, -0.28, -0.18, 0, 0.034, 10, [148, 160, 170]).map(f => ({ ...f, isInnerBarrel: true, barrelTipX: -1.10, slideRestX: -1.10 })))
     .concat(makeBoreHoleX(-1.302, -0.18, 0, 0.048, 10, -1).map(f => ({ ...f, isSlidePart: true })))
-    // v0.1.91 BETA: Split DD44 outer slide cleanly around contoured rounded-top port opening (x:-0.78..-0.28)
+    // v0.1.92 BETA: Split DD44 outer slide cleanly around contoured rounded-top port opening (x:-0.78..-0.28)
     .concat(makeBox(-1.20, 0.82, -0.32, -0.024, -0.115, 0.00, [202, 212, 218]).map(f => ({ ...f, isSlidePart: true })))
     .concat(makeBox(-1.20, -0.782, -0.32, -0.024, 0.00, 0.115, [202, 212, 218]).map(f => ({ ...f, isSlidePart: true })))
     .concat(makeBox(-0.278, 0.82, -0.32, -0.024, 0.00, 0.115, [202, 212, 218]).map(f => ({ ...f, isSlidePart: true })))
@@ -355,7 +355,7 @@ const DD44_FACES = window.DD44_FACES = []
     .concat(makeBox(0.22, 0.62, 0.85, 0.90, -0.070, 0.070, [24, 28, 36]).map(f => ({ ...f, isPistolMagazine: true, isPistolMagShaft: true, pts: f.pts.map(([x,y,z]) => [x + (y - 0.14)*0.27, y, z]) })));
 
 const COUGAR_FACES = window.COUGAR_FACES = []
-    // v0.1.91 BETA: Authentic brushed gunmetal / satin steel Cougar Magnum (.357)
+    // v0.1.92 BETA: Authentic brushed gunmetal / satin steel Cougar Magnum (.357)
     .concat(makeBox(-1.90, -0.25, -0.26, -0.04, -0.07, 0.07, [107, 117, 128])) // main barrel (#6b7580)
     .concat(makeBoreHoleX(-1.902, -0.15, 0, 0.050, 10, -1, [10, 12, 16], [151, 162, 175]))
     // Tubular under-barrel ejector rod housing (~65% forward, >= 0.002 clearance below barrel) + beveled cap + side ejector button
@@ -405,7 +405,7 @@ const COUGAR_FACES = window.COUGAR_FACES = []
     // Recoil shield & top strap bridge
     .concat(makeBox(0.28, 0.66, -0.18, 0.22, -0.088, 0.088, [107, 117, 128]))
     .concat(makeBox(0.30, 0.70, 0.222, 0.258, -0.088, 0.088, [85, 94, 104]))
-    // v0.1.91 BETA: Restored exact v0.1.54 Cougar Magnum contoured wood grip handle (>= 0.002 clearance below tang)
+    // v0.1.92 BETA: Restored exact v0.1.54 Cougar Magnum contoured wood grip handle (>= 0.002 clearance below tang)
     .concat(makeBox(0.34, 0.37, 0.26, 0.90, -0.062, 0.062, [172, 182, 190]).map(f => ({ ...f, pts: f.pts.map(([x,y,z]) => [x + (y - 0.18)*0.42, y, z]) })))
     .concat(makeBox(0.71, 0.74, 0.26, 0.90, -0.062, 0.062, [172, 182, 190]).map(f => ({ ...f, pts: f.pts.map(([x,y,z]) => [x + (y - 0.18)*0.42, y, z]) })))
     .concat(makeBox(0.372, 0.708, 0.27, 0.90, -0.072, 0.072, [120, 78, 36]).map(f => ({ ...f, pts: f.pts.map(([x,y,z]) => [x + (y - 0.18)*0.42, y, z]) })))
@@ -426,7 +426,7 @@ const PHANTOM_FACES = window.PHANTOM_FACES = []
     .concat(makeBoreHoleX(-1.122, -0.15, 0, 0.036, 10, -1))
     .concat(makeCylX(-0.92, -0.32, -0.15, 0, 0.088, 8, [52, 58, 66]))
     .concat([-0.82, -0.66, -0.50].flatMap(vx => makeCylX(vx, vx + 0.04, -0.15, 0, 0.093, 8, [26, 30, 36])))
-    // v0.1.91 BETA: Split Phantom upper receiver around open port window (x:-0.14..0.28, y:-0.225..-0.095, z>0)
+    // v0.1.92 BETA: Split Phantom upper receiver around open port window (x:-0.14..0.28, y:-0.225..-0.095, z>0)
     .concat(makeBox(-0.34, 0.88, -0.25, -0.05, -0.115, 0.00, [66, 72, 80]))
     .concat(makeBox(-0.34, -0.142, -0.25, -0.05, 0.00, 0.115, [66, 72, 80]))
     .concat(makeBox(0.282, 0.88, -0.25, -0.05, 0.00, 0.115, [66, 72, 80]).map(f => ({ ...f, depthBias: -0.024 })))
@@ -475,7 +475,7 @@ const SNIPER_FACES = window.SNIPER_FACES = []
     .concat(makeBox(0.04, 0.46, -0.095, 0.14, 0.00, 0.092, [58, 66, 74]))
     .concat(makeBox(0.04, 0.46, -0.20, -0.095, 0.00, 0.062, [100, 112, 124]).map(f => ({ ...f, isSniperRaceway: true, noStroke: true, depthBias: -0.002 })))
     .concat(makeBox(0.46, 0.58, -0.20, 0.14, 0.00, 0.092, [58, 66, 74]).map(f => ({ ...f, isSniperRearBridge: true, depthBias: -0.024 })))
-    // v0.1.91 BETA Item 11: Continuous single-hull lofted Sniper Rifle stock (collar -> wrist -> Monte Carlo cheekpiece -> buttpad)
+    // v0.1.92 BETA Item 11: Continuous single-hull lofted Sniper Rifle stock (collar -> wrist -> Monte Carlo cheekpiece -> buttpad)
     .concat(makeBox(0.52, 0.60, -0.18, 0.14, -0.086, 0.086, [62, 70, 78]))
     .concat(makeBox(0.58, 0.82, -0.14, 0.20, -0.078, 0.078, [96, 62, 36]).map(f => ({ ...f, pts: f.pts.map(([x,y,z]) => [x, y + (x - 0.58) * 0.14, z]) })))
     .concat(makeBox(0.80, 1.42, -0.18, 0.24, -0.084, 0.084, [106, 66, 38]).map(f => ({ ...f, pts: f.pts.map(([x,y,z]) => [x, y + (x - 0.80) * 0.08, z]) })))
@@ -582,7 +582,7 @@ const GUN_SPECS = window.GUN_SPECS = [
     { nameHtml: "MILITARY<br>LASER", short: "LASER", title: "MILITARY LASER", magMax: 999, resMax: 999, mag: 999, res: 999, faces: LASER_FACES, tipX: -1.822, tipY: -0.05, ammoType: "laser", isAuto: true, infinite: true, sfx: "laser", scale: 50 }
   ];
 
-// v0.1.91 BETA: Geometry sanitizer (removes internal coplanar opposite-normal caps <= 0.002, subdivides large quads > 0.16)
+// v0.1.92 BETA: Geometry sanitizer (removes internal coplanar opposite-normal caps <= 0.002, subdivides large quads > 0.16)
 function sanitizeWeaponMesh(faces) {
   if (!Array.isArray(faces)) return faces;
   const MAX_EDGE = 0.16;
@@ -625,7 +625,7 @@ if (Array.isArray(window.GUN_SPECS)) {
 
 
 
-/* === v0.1.91 BETA: Extracted 3D Engine Modules (moved from app.js) === */
+/* === v0.1.92 BETA: Extracted 3D Engine Modules (moved from app.js) === */
 
 const AMMO_SVGS = window.AMMO_SVGS = {
     pistol: '<svg viewBox="0 0 12 22" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pTipG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8b1e1e"/><stop offset="40%" stop-color="#ff6b6b"/><stop offset="100%" stop-color="#6e1414"/></linearGradient><linearGradient id="pCaseG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8a6016"/><stop offset="38%" stop-color="#fae090"/><stop offset="100%" stop-color="#6e4b10"/></linearGradient></defs><path d="M6 1.5 C3.4 1.5 2.4 4.2 2.4 8.2 L9.6 8.2 C9.6 4.2 8.6 1.5 6 1.5 Z" fill="url(#pTipG)"/><rect x="2.1" y="8.2" width="7.8" height="10.4" rx="0.4" fill="url(#pCaseG)"/><rect x="2.6" y="18.6" width="6.8" height="1.1" fill="#5e400c"/><rect x="1.8" y="19.7" width="8.4" height="1.4" rx="0.3" fill="url(#pCaseG)"/></svg>',
@@ -671,7 +671,7 @@ window._jchLastMuzzleTipFn = function (gSpec) {
   "use strict";
   const _casings = [];
   const MAX_CASINGS = 10;
-  // v0.1.91 BETA: Clear all active smoke puffs, casings, projectiles & tracers on weapon switch
+  // v0.1.92 BETA: Clear all active smoke puffs, casings, projectiles & tracers on weapon switch
   window.clearWeaponVfx = function () { _casings.length = 0; };
 
   const _SHELL_DIMS = {
@@ -768,7 +768,7 @@ window._jchLastMuzzleTipFn = function (gSpec) {
     }
 
     if (isGrenade && !forceReload) {
-      // v0.1.91 BETA Item 3: Barrel-aligned 40mm grenade trajectory w/ z3d & extended arc
+      // v0.1.92 BETA Item 3: Barrel-aligned 40mm grenade trajectory w/ z3d & extended arc
       const _grTipX = (gSpec && typeof gSpec.tipX === "number") ? gSpec.tipX : -2.062;
       const _grTipY = (gSpec && typeof gSpec.tipY === "number") ? gSpec.tipY : -0.09;
       const pGF = proj3d(_grTipX, _grTipY, 0);
@@ -794,7 +794,7 @@ window._jchLastMuzzleTipFn = function (gSpec) {
     }
 
     if (isGrenade && forceReload) {
-      // v0.1.91 BETA: Chamber-aligned 40mm shell ejection from each swung-out drum bore along rear +X axis
+      // v0.1.92 BETA: Chamber-aligned 40mm shell ejection from each swung-out drum bore along rear +X axis
       const dim = _SHELL_DIMS.grenade;
       const gCnt = Math.max(1, Math.min(6, (opts && opts.count) || 1));
       const baseGrA = window._jchGrenadeDrumAngle || 0;
@@ -832,7 +832,7 @@ window._jchLastMuzzleTipFn = function (gSpec) {
       return gCnt;
     }
 
-    // v0.1.91 BETA Section 7: True 3D right-side outward normal + exact open ejection ports
+    // v0.1.92 BETA Section 7: True 3D right-side outward normal + exact open ejection ports
     const r0 = proj3d(0, 0, 0);
     const r1 = proj3d(0, 0, 1);
     const rdx = r1.x - r0.x, rdy = r1.y - r0.y, rdz = r1.z - r0.z;
@@ -849,7 +849,7 @@ window._jchLastMuzzleTipFn = function (gSpec) {
     let shellType = "pistol";
     let isBottomChute = false;
     if (isCougar && forceReload) {
-      // v0.1.91 BETA: Chamber-aligned .357 brass ejection from each swung-out cylinder bore along rear +X axis
+      // v0.1.92 BETA: Chamber-aligned .357 brass ejection from each swung-out cylinder bore along rear +X axis
       const dim = _SHELL_DIMS.magnum;
       const count = Math.max(1, Math.min(6, (opts && opts.count) || 1));
       const baseMgA = window._jchMagnumCylAngle || 0;
@@ -1140,7 +1140,7 @@ window._jchLastMuzzleTipFn = function (gSpec) {
         c.life -= (Number.isFinite(c.decay) ? c.decay : 0.025) * step;
         if (!Number.isFinite(c.x) || !Number.isFinite(c.y) || c.life <= 0 || c.y > H + 32 || c.x < -80 || c.x > W + 80) {
           if (c.kind === "projectile" && c.projType === "grenade" && Number.isFinite(c.x) && Number.isFinite(c.y)) {
-            // v0.1.91 BETA: Grenade detonation fireball + smoke burst + explosion sound
+            // v0.1.92 BETA: Grenade detonation fireball + smoke burst + explosion sound
             const ex = Math.max(24, Math.min(W - 24, c.x));
             const ey = Math.max(24, Math.min(H - 18, c.y));
             const ez = Number.isFinite(c.z3d) ? c.z3d : 0;
@@ -1229,7 +1229,7 @@ window._jchLastMuzzleTipFn = function (gSpec) {
     try { localStorage.setItem(k, JSON.stringify(obj || {})); } catch (_) {}
   }
 
-  // v0.1.91 BETA: Single source of truth for per-weapon scale persistence (jch_gun_scale_map_v1)
+  // v0.1.92 BETA: Single source of truth for per-weapon scale persistence (jch_gun_scale_map_v1)
   window.getGunScaleMap = function () {
     return loadJson(SCALE_KEY);
   };
