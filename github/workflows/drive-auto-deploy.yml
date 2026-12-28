@@ -1,0 +1,71 @@
+name: Drive Auto-Deploy (Public)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/drive-auto-deploy.yml'
+  schedule:
+    - cron: '*/1 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: drive-auto-deploy-public
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Install gdown
+        run: pip install --quiet gdown
+
+      - name: Download update.zip from Drive
+        run: |
+          mkdir -p /tmp/jch_drop
+          FOLDER_ID="1EAH1ZPbiViy2osW-aU642tnXVtT16x8r"
+          HOST="drive.google"
+          FOLDER_URL="https://${HOST}.com/drive/folders/${FOLDER_ID}"
+          gdown --folder "$FOLDER_URL" -O /tmp/jch_drop
+          ZIP_PATH="$(find /tmp/jch_drop -maxdepth 3 -name 'update.zip' | head -n 1)"
+          if [ -z "$ZIP_PATH" ]; then
+            echo "No update.zip found in Drive folder."
+            exit 0
+          fi
+          NEW_SHA="$(sha256sum "$ZIP_PATH" | awk '{print $1}')"
+          OLD_SHA="$(cat .last-deploy-sha 2>/dev/null || echo '')"
+          if [ "$NEW_SHA" = "$OLD_SHA" ]; then
+            echo "update.zip unchanged ($NEW_SHA). Skipping deploy."
+            echo "DEPLOY=false" >> "$GITHUB_ENV"
+          else
+            echo "New update.zip detected ($NEW_SHA)."
+            echo "DEPLOY=true" >> "$GITHUB_ENV"
+            echo "NEW_SHA=$NEW_SHA" >> "$GITHUB_ENV"
+            echo "ZIP_PATH=$ZIP_PATH" >> "$GITHUB_ENV"
+          fi
+
+      - name: Extract and commit if changed
+        if: env.DEPLOY == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@github.com"
+          git pull --rebase origin main
+          unzip -o "$ZIP_PATH" -d .
+          rm -f update.zip
+          echo "$NEW_SHA" > .last-deploy-sha
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Auto-deploy update from Drive"
+            git push origin main
+          else
+            echo "No file changes to commit."
+          fi
