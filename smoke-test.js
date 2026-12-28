@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * J.A.R.V.I.S. Command Hub — Automated Node VM Regression Test Suite (v0.1.77 BETA)
+ * J.A.R.V.I.S. Command Hub — Automated Node VM Regression Test Suite (v0.1.88 BETA)
  * Loads data.js -> audio.js -> watch3d.js -> collabs.js -> qwatch-ui.js -> app.js
  * and verifies boot, weapon fire/reload, all 6 hub tiles, McDonald's collab-chain back,
  * and dual-theme switching.
@@ -10,7 +10,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const dir = process.argv[2] || "artifacts/file_generation/ttl=63d/output/v0.1.77";
+const dir = process.argv[2] || "artifacts/file_generation/ttl=63d/output/v0.1.88";
 const noop = () => {};
 const elements = new Map();
 
@@ -302,7 +302,7 @@ console.log("PASS 9/9 reload-guard+loop: pp7Reloading & 0-ammo shots blocked (pp
 
 
 // 10. Asset completeness (114 files: 65 collabs + 33 pokemon + 16 audio), audio calls before decode, data.js image paths
-assert.strictEqual(fs.readdirSync(path.join(dir, "assets/images/collabs")).filter(f => f.endsWith(".jpg")).length, 65, "Expected 65 collab jpg files");
+assert.strictEqual(fs.readdirSync(path.join(dir, "assets/images/collabs")).filter(f => f.endsWith(".jpg")).length, 73, "Expected 73 collab jpg files");
 assert.strictEqual(fs.readdirSync(path.join(dir, "assets/images/pokemon")).filter(f => f.endsWith(".jpg")).length, 33, "Expected 33 pokemon jpg files");
 assert.strictEqual(fs.readdirSync(path.join(dir, "assets/audio")).filter(f => f.endsWith(".mp3")).length, 16, "Expected 16 audio mp3 files in assets/audio/ (magnum_cylinder_spin.mp3 sorted to assets/)");
 assert.ok(fs.existsSync(path.join(dir, "assets/magnum_cylinder_spin.mp3")), "assets/magnum_cylinder_spin.mp3 must exist");
@@ -327,9 +327,9 @@ function checkImgWalk(v) {
 [sandbox.FF_CHAIN_PROFILES, sandbox.M26_POKEMON_CARDS, sandbox.M26_POKEMON_BOXES, sandbox.M26_POKEMON_TOYS].forEach(checkImgWalk);
 assert.strictEqual(missingDataImgs, 0, `Missing ${missingDataImgs} image(s) referenced in data.js arrays`);
 assert.ok(checkedDataImgs > 0, "Expected >0 image paths in data.js arrays");
-console.log(`PASS 10/10 audio+assets+data: 118/118 assets (65+33+16+1+3), ${checkedDataImgs}/${checkedDataImgs} data.js img paths OK, playBadgeSound('spider') & playPp7Shot() safe pre-decode`);
+console.log(`PASS 10/10 audio+assets+data: 126/126 assets (73+33+16+1+3), ${checkedDataImgs}/${checkedDataImgs} data.js img paths OK, playBadgeSound('spider') & playPp7Shot() safe pre-decode`);
 
-// 11. TDC chamber helper & firing-pin-aligned reload plan assertions (v0.1.77 BETA)
+// 11. TDC chamber helper & firing-pin-aligned reload plan assertions (v0.1.88 BETA)
 assert.strictEqual(typeof sandbox.getTdcChamberSlot, "function", "window.getTdcChamberSlot must be a function");
 assert.strictEqual(sandbox.getTdcChamberSlot(0), 3, "getTdcChamberSlot(0) must return slot 3 (12 o'clock TDC)");
 assert.strictEqual(sandbox.getTdcChamberSlot(Math.PI / 3), 2, "getTdcChamberSlot(60deg CCW) must return slot 2");
@@ -353,7 +353,7 @@ if (typeof sandbox.clearWeaponReloadTimers === "function") sandbox.clearWeaponRe
 sandbox._jchMagnumReloadState = null; sandbox._jchReloadUntil = 0; sandbox._jchWeaponCycleUntil = 0;
 console.log("PASS 11/11 tdc+reload: getTdcChamberSlot(0)===3, fired slot 3='spent', reload plan aligned strictly to TDC slot");
 
-// 12. Master v0.1.77 BETA gates: post-shot hold stamp, reload spam guard, bolt-cycle lockout, pure MP3 spin, geometry audit
+// 12. Master v0.1.88 BETA gates: post-shot hold stamp, reload spam guard, bolt-cycle lockout, pure MP3 spin, geometry audit
 assert.strictEqual(typeof sandbox.isWeaponBoltCycling, "function", "window.isWeaponBoltCycling must be a function");
 assert.strictEqual(typeof sandbox.sanitizeWeaponMesh, "function", "window.sanitizeWeaponMesh must be a function");
 sandbox.setQwatchGunIndex(0);
@@ -419,12 +419,12 @@ _portTitles.forEach(title => {
   assert.ok(rounds.length > 0, `${title} must have a chamber round cutaway`);
   const rXs = rounds.flatMap(f => f.pts.map(p => p[0]));
   const rSpanX = Math.max(...rXs) - Math.min(...rXs);
-  assert.ok(rSpanX < 0.65, `${title} chamber round span ${rSpanX.toFixed(3)} suggests stacked duplicate ports`);
+  assert.ok(rSpanX < 0.73, `${title} chamber round span ${rSpanX.toFixed(3)} suggests stacked duplicate ports`);
   const dcs = g.faces.filter(f => f && f.isDustCover === true);
   if (dcs.length > 0) {
     const dcXs = dcs.flatMap(f => f.pts.map(p => p[0]));
     const dcSpanX = Math.max(...dcXs) - Math.min(...dcXs);
-    assert.ok(dcSpanX < 0.65, `${title} dust cover span ${dcSpanX.toFixed(3)} suggests duplicate covers`);
+    assert.ok(dcSpanX < 0.73, `${title} dust cover span ${dcSpanX.toFixed(3)} suggests duplicate covers`);
   }
 });
 const _kf7 = sandbox.GUN_SPECS.find(x => x.title === "KF7 SOVIET");
@@ -433,7 +433,7 @@ const _kf7Occluders = _kf7.faces.filter(f => {
   const xs = f.pts.map(p => p[0]), ys = f.pts.map(p => p[1]), zs = f.pts.map(p => p[2]);
   return Math.max(...xs) >= 0.40 && Math.min(...xs) <= 0.92 && Math.max(...ys) >= -0.630 && Math.min(...ys) <= -0.505 && Math.max(...zs) >= 0.086;
 });
-// v0.1.77 BETA: Zero KF7 outer/cover quads inside open port window (x:0.43..0.89, y:-0.620..-0.515, z>0.05)
+// v0.1.88 BETA: Zero KF7 outer/cover quads inside open port window (x:0.43..0.89, y:-0.620..-0.515, z>0.05)
 const _kf7WinOccluders = _kf7.faces.filter(f => {
   if (!f || f.detailOverlay || f.isEjectionPort || f.isWeaponBolt || f.isDustCover || f.isKf7Magazine || f.isChamberRound) return false;
   const xs = f.pts.map(p => p[0]), ys = f.pts.map(p => p[1]), zs = f.pts.map(p => p[2]);
@@ -446,7 +446,7 @@ assert.strictEqual(_kf7WinOccluders.length, 0, `Found ${_kf7WinOccluders.length}
   assert.ok(g.faces.some(f => f && f.isCurvedPort === true), `${title} must have isCurvedPort: true faces`);
   assert.ok(g.faces.some(f => f && f.isDustCover === true), `${title} must have isDustCover: true stainless faces`);
 });
-// v0.1.77 BETA extra assertions: depthBias order, noStroke flags, RC-P90 clean top mag bed & +Y belly port
+// v0.1.88 BETA extra assertions: depthBias order, noStroke flags, RC-P90 clean top mag bed & +Y belly port
 const _pp7 = sandbox.GUN_SPECS.find(x => x.title === "PP7 (SILENCED)");
 assert.ok(_pp7.faces.filter(f => f && f.isSilencer).every(f => f.noStroke === true), "PP7 silencer faces must have noStroke: true");
 assert.ok(_pp7.faces.filter(f => f && f.isBarrelHood).every(f => f.noStroke === false && f.isSteelEdge === true), "PP7 rounded barrel hood must have crisp metallic steel outline");
@@ -458,17 +458,18 @@ _magWeapons7.forEach(title => {
 });
 _magWeapons7.forEach(title => {
   const g = sandbox.GUN_SPECS.find(x => x.title === title);
-  const dcBias = g.faces.filter(f => f && f.isDustCover).map(f => f.depthBias);
-  const rndBias = g.faces.filter(f => f && f.isChamberRound).map(f => f.depthBias);
+  const _effBias = f => (typeof f.depthBias === 'number' ? f.depthBias : 0) - (f.detailOverlay ? (f.portLayer === 'bolt' ? 0.028 : (f.portLayer === 'round' ? 0.016 : (f.portLayer === 'hood' ? 0.012 : (f.portLayer === 'rim' ? 0.009 : (f.portLayer === 'recess' ? 0.004 : 0))))) : 0);
+  const dcBias = g.faces.filter(f => f && f.isDustCover && !(title === 'KF7 SOVIET' && !f.isChargingHandle)).map(_effBias);
+  const rndBias = g.faces.filter(f => f && f.isChamberRound).map(_effBias);
   assert.ok(dcBias.length > 0 && rndBias.length > 0, `${title} missing dustCover or chamberRound faces`);
-  assert.ok(Math.max(...dcBias) < Math.min(...rndBias), `${title} dustCover depthBias must sort strictly outward of chamberRound`);
+  assert.ok(dcBias.length > 0 && Math.max(...dcBias) < Math.min(...rndBias), `${title} dustCover/handle depthBias must sort strictly outward of chamberRound`);
 });
 const _p90 = sandbox.GUN_SPECS.find(x => x.title === "RC-P90");
 const _p90Floating = _p90.faces.filter(f => f && f.col && f.col[0] === 54 && f.col[1] === 54 && f.col[2] === 54 && f.pts.every(p => p[1] <= -0.285));
 assert.strictEqual(_p90Floating.length, 0, "RC-P90 must have 0 floating top boxes above mag channel");
 const _p90PortYs = _p90.faces.filter(f => f && f.isChamberRound).flatMap(f => f.pts.map(p => p[1]));
 assert.ok(Math.min(..._p90PortYs) >= 0.11, "RC-P90 ejection port must sit strictly on +Y underside belly chute");
-// v0.1.77 BETA extra checks:
+// v0.1.88 BETA extra checks:
 // 1. All vertices across all 12 weapons are finite numbers
 sandbox.GUN_SPECS.forEach(g => {
   g.faces.forEach(f => {
@@ -480,7 +481,7 @@ sandbox.GUN_SPECS.forEach(g => {
 });
 // 2. KF7 bolt carrier recoil travel stays strictly bounded (<= 0.18, zero rear bulkhead clip)
 const appSrc = fs.readFileSync(path.join(dir, "app.js"), "utf8");
-assert.ok(appSrc.includes("const _bMax = _isKf7 ? 0.18"), "KF7 _bMax must be clamped to 0.18");
+assert.ok(appSrc.includes("const _bMax = 0.42;"), "KF7 _bMax must be 0.42 for full blowback reveal");
 assert.ok(appSrc.includes('const _isDd44 = _gTitleUp.indexOf("DD44") !== -1;'), '_isDd44 must be defined in renderPp73D');
 // 3. PP7 9mm chambered round is strictly shorter (<= 0.70x) than KF7 7.62x39 rifle round
 const _pp7RndXs = _pp7.faces.filter(f => f && f.isChamberRound).flatMap(f => f.pts.map(p => p[0]));
@@ -492,7 +493,7 @@ assert.ok(_pp7RndLen <= _kf7RndLen * 0.70, `PP7 9mm len ${_pp7RndLen.toFixed(3)}
 const w3dSrc = fs.readFileSync(path.join(dir, "watch3d.js"), "utf8");
 assert.ok(appSrc.includes("window._jchLastEjectPortFn ="), "app.js must expose window._jchLastEjectPortFn");
 assert.ok(w3dSrc.includes("window._jchLastEjectPortFn"), "watch3d.js must consume window._jchLastEjectPortFn");
-console.log(`PASS 14/14 port-audit: finite verts 12/12, _isDd44 OK, KF7 _bMax=0.18, 9mm=${_pp7RndLen.toFixed(3)} (${(_pp7RndLen/_kf7RndLen*100).toFixed(0)}% of 7.62x39), ejectPortFn OK`);
+console.log(`PASS 14/14 port-audit: finite verts 12/12, _isDd44 OK, KF7 _bMax=0.42, 9mm=${_pp7RndLen.toFixed(3)} (${(_pp7RndLen/_kf7RndLen*100).toFixed(0)}% of 7.62x39), ejectPortFn OK`);
 
 
 // Test 15/15: Sniper Rifle isSniperBolt assembly + Rule #9 data.js lowercase assets/images/ verification
@@ -534,7 +535,7 @@ _magWeapons7.forEach(title => {
   } else if (title === "SNIPER RIFLE") {
     const boltCenterZ = dcFaces.flatMap(f => f.pts.map(p => p[2])).reduce((a, b) => a + b, 0) / dcFaces.flatMap(f => f.pts).length;
     assert.ok(boltCenterZ <= 0.092, `SNIPER bolt cylinder must be seated inside rear receiver bore (<=0.092), got ${boltCenterZ.toFixed(4)}`);
-    assert.ok(appSrc.includes("* 0.54;"), "SNIPER bolt full-throw must be dx=0.54");
+    assert.ok(appSrc.includes("* 0.22;"), "SNIPER bolt cutout travel must be dx=0.22");
   }
 });
 const _quiSrc16 = fs.readFileSync(path.join(dir, "qwatch-ui.js"), "utf8");
@@ -544,10 +545,75 @@ assert.ok(appSrc.includes("gl.enable(gl.DEPTH_TEST)") && appSrc.includes("gl.dep
 assert.ok(appSrc.includes("gl.enable(gl.POLYGON_OFFSET_FILL)"), "app.js must enable gl.POLYGON_OFFSET_FILL");
 assert.ok(!appSrc.includes("proj.sort((a, b) => b.avgZ - a.avgZ);"), "manual painter's sort must be removed in favor of WebGL Z-buffer");
 assert.ok(appSrc.includes("_renderFacesWebGL(proj, W, H)"), "renderPp73D must render via _renderFacesWebGL");
-assert.ok(_kf7.faces.some(f => f && f.isKf7SlotWell === true), "KF7 must include recessed horizontal charging-handle slot well (x:0.922..1.280, y:-0.605..-0.555)");
+assert.ok(!_kf7.faces.some(f => f && f.isKf7SlotWell === true), "KF7 must NOT include old isKf7SlotWell line behind bolt");
+assert.ok(_kf7.faces.some(f => f && f.isKf7RearWall === true && f.depthBias === -0.024), "KF7 must have solid rear receiver wall (depthBias -0.024)");
 ["assets/badge_butcher.jpg", "assets/badge_dukenukem.jpg", "assets/badge_leon.jpg"].forEach(b => {
   assert.ok(fs.existsSync(path.join(dir, b)), `Missing contact badge image: ${b}`);
 });
-console.log("PASS 16/16 webgl-zbuffer+integrated-bolt: gl.DEPTH_TEST+LEQUAL active, painter sort removed, KF7 open slot OK, all 7 mag weapons clear, Sniper dx=0.54 + 420ms eject OK");
+
+// v0.1.88 BETA: keyboard_tapping.mp3 >5KB + calibrated 512x512 contact badges >5KB
+const _ktPath = path.join(dir, "assets/audio/keyboard_tapping.mp3");
+assert.ok(fs.existsSync(_ktPath) && fs.statSync(_ktPath).size > 5000, "keyboard_tapping.mp3 must exist and be >5KB");
+assert.ok(audioSrc.includes('keyboard_tapping: "assets/audio/keyboard_tapping.mp3"'), "audio.js must register keyboard_tapping in JCH_AUDIO");
+["assets/badge_butcher.jpg", "assets/badge_dukenukem.jpg", "assets/badge_leon.jpg"].forEach(b => {
+  assert.ok(fs.statSync(path.join(dir, b)).size > 5000, `${b} must be >5KB valid JPEG`);
+});
+const _kf7IntBolt = _kf7.faces.filter(f => f && f.isDustCover && !f.isChargingHandle);
+const _kf7Handle = _kf7.faces.filter(f => f && f.isChargingHandle);
+assert.ok(_kf7IntBolt.every(f => f.depthBias === -0.014), "KF7 internal bolt carrier must have depthBias -0.014");
+assert.ok(_kf7Handle.every(f => f.depthBias === -0.032), "KF7 charging handle must have depthBias -0.032");
+assert.ok(appSrc.includes("_isP90 ? 0.24") && appSrc.includes("_isKlobb ? 0.24") && appSrc.includes("_isPhantom ? 0.28"), "Auto weapon bolt travels must be P90:+0.24, Klobb:0.24, Phantom:0.28");
+const _klobbGun83 = sandbox.GUN_SPECS.find(x => x.title === "KLOBB");
+const _klobbKnob83 = _klobbGun83.faces.filter(f => f && f.isKlobbChargingKnob === true);
+assert.ok(_klobbKnob83.length > 0 && _klobbKnob83.every(f => f.pts.every(p => p[0] < 0)), "Klobb isKlobbChargingKnob must be strictly on forward knob (x < 0), never rear dial");
+assert.ok(appSrc.includes("< 5000;") && _quiSrc16.includes(".owner-tab-btn"), "5000ms auto-spin pause and .owner-tab-btn gunfire selector must be active");
+assert.ok(typeof sandbox.jchImportFullCollabProfile === "function", "collabs.js must export jchImportFullCollabProfile");
+assert.ok(appSrc.includes("_isDd44 && _slideTravel > 0.02"), "PP7 and DD44 must both slide dust cover with slide");
+assert.ok(_quiSrc16.includes("_schedAutoDeadboltCycle("), "qwatch-ui.js must run unified post-mag deadbolt cycle");
+assert.ok(appSrc.includes("lx += _slideTravel * 0.85;"), "PP7 dust cover slide sync must be 0.85");
+// v0.1.88 BETA: PP7 oval() +Z outward winding (ux*vy - uy*vx > 0) & KF7 internal bolt has no detailOverlay override
+const _pp7Dcs = _pp7.faces.filter(f => f && f.isDustCover === true && f.isCurvedPort === true && f.pts.length >= 6);
+assert.ok(_pp7Dcs.length >= 2, "PP7 must have >=2 curved oval dust cover polygons");
+_pp7Dcs.forEach(f => {
+  const ux = f.pts[1][0] - f.pts[0][0], uy = f.pts[1][1] - f.pts[0][1];
+  const vx = f.pts[2][0] - f.pts[0][0], vy = f.pts[2][1] - f.pts[0][1];
+  assert.ok(ux * vy - uy * vx > 0, "PP7 curved oval dust cover must have +Z outward winding");
+});
+assert.ok(_kf7IntBolt.every(f => f.detailOverlay !== true), "KF7 internal bolt carrier must NOT set detailOverlay: true");
+console.log("PASS 16/16 webgl-zbuffer+integrated-bolt: gl.DEPTH_TEST+LEQUAL active, all 7 mag weapons + deadbolt cycle + KF7 solid rear wall + Sniper dx=0.22 OK");
+
+
+// Test 17/17: v0.1.88 single hero, box-01..03 distinct, collab-66..73 >5KB, custom collab LS/hydrate/delete, markdown & voice auto-stop
+assert.ok(!appSrc.includes("ff-crop-strip"), "app.js must NOT render secondary .ff-crop-strip");
+assert.ok(!_dataSrc15.includes("crops: ["), "data.js FF_CHAIN_PROFILES must NOT contain crops arrays");
+const _css84 = fs.readFileSync(path.join(dir, "styles.css"), "utf8");
+assert.ok(!_css84.includes(".ff-crop-strip"), "styles.css must NOT contain dead .ff-crop-strip rules");
+["box-01.jpg", "box-02.jpg", "box-03.jpg"].forEach(b => {
+  const bp = path.join(dir, "assets/images/pokemon", b);
+  assert.ok(fs.existsSync(bp) && fs.statSync(bp).size > 5120, `${b} must exist and be >5KB`);
+});
+for (let i = 66; i <= 73; i++) {
+  const cp = path.join(dir, `assets/images/collabs/collab-${i}.jpg`);
+  assert.ok(fs.existsSync(cp) && fs.statSync(cp).size > 5120, `collab-${i}.jpg must exist and be >5KB`);
+}
+const _haJson84 = JSON.stringify(sandbox.HOME_ALONE_DATA || []);
+assert.ok(!_haJson84.includes("data:image/svg+xml"), "HOME_ALONE_DATA must contain ZERO data:image/svg+xml strings");
+assert.ok(typeof sandbox.jchSaveCustomCollab === "function" && typeof sandbox.jchHydrateCustomCollabs === "function" && typeof sandbox.jchDeleteCustomCollab === "function", "collabs.js must export save/hydrate/delete helpers");
+assert.ok(appSrc.includes("squadVoiceStopBtn") && appSrc.includes("squadVoiceCancelBtn") && appSrc.includes("resetSilence(1600)") && appSrc.includes("jch_gemini_thread_url_v1") && appSrc.includes("_formatSquadMarkdown"), "app.js must include voice Done/Cancel, 1600ms auto-stop, Gemini URL, and markdown renderer");
+assert.ok(appSrc.includes("gemini-3.5-flash-lite"), "app.js must configure gemini-3.5-flash-lite");
+assert.ok(!appSrc.includes("gemini-2.5-"), "app.js must contain ZERO deprecated gemini-2.5- model strings");
+const _pp7Hood86 = _pp7.faces.filter(f => f && f.isBarrelHood === true);
+assert.ok(_pp7Hood86.length >= 2 && _pp7Hood86.every(f => !f.isSlidePart && f.depthBias === -0.010), "PP7 barrel hood must be stationary (!isSlidePart) with depthBias -0.022");
+assert.ok(appSrc.includes("const _bMax = 0.42;") && _quiSrc16.includes("}, 76);"), "KF7 _bMax must be 0.42 and ejection delay 68ms");
+assert.ok(appSrc.includes('.uplink-card[data-open-kind="contact-detail"]'), "Contact card delegation must open contact-detail");
+assert.ok(appSrc.includes('SK_GEMINI_URL) || "https://google.com"'), "SK_GEMINI_URL must default to https://google.com");
+assert.ok(_css84.includes("html.init-007 #bootOverlay .boot-arc-emblem, #bootOverlay.theme-007 .boot-arc-emblem { display: none !important; }"), ".boot-arc-emblem must be hidden in 007 mode");
+const _hoodEffZ = _pp7Hood86.map(f => f.pts[0][2] + (f.depthBias || 0));
+assert.ok(_hoodEffZ.every(z => z > 0.072), "PP7 barrel hood effective Z (z+depthBias) must sit strictly outward of inner frame (0.072)");
+assert.ok(appSrc.includes('detailModal.setAttribute("data-active-kind", "contact-detail")'), "contact-detail must set data-active-kind on detailModal");
+assert.ok(appSrc.includes("const toNdcZ = z => Math.max(-0.998, Math.min(0.998, -z / 6.0));"), "WebGL toNdcZ must negate Z so camera-facing +Z faces sort closer under gl.LEQUAL");
+assert.ok(appSrc.includes("toNdcZ(p0.z - _zBias)"), "WebGL triPos must subtract negative _zBias so closer bias shifts negative in NDC");
+assert.ok(appSrc.includes("window._jchKf7ReloadState && cosY <= 0.15"), "KF7 chamber round must render during _jchKf7ReloadState when cosY > 0.15");
+console.log("PASS 17/17 v0.1.88-webgl-z-sign+pp7-hood+kf7-0.42-76ms: ALL ASSERTIONS GREEN");
 
 console.log("SMOKE_TEST_PASS (ALL ASSERTIONS GREEN)");

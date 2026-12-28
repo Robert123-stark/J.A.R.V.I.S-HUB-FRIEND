@@ -1,6 +1,6 @@
-/* J.A.R.V.I.S. Command Hub v0.1.77 BETA — Data & Version Module */
+/* J.A.R.V.I.S. Command Hub v0.1.88 BETA — Data & Version Module */
 
-window.JCH_APP_VERSION = "v0.1.77 BETA";
+window.JCH_APP_VERSION = "v0.1.88 BETA";
 
 window.JCH_STORAGE_KEY_COLLABS = "jch_ff_collabs_v55";
 
@@ -113,7 +113,7 @@ window.JCH_STORAGE_KEY_OWNED = "jch_collab_owned_v28";
 
   const db = document.getElementById("detailBody");
   if (db) {
-    /* v0.1.77: MutationObserver removed — invoked deterministically inside openDetail("collab-chain", "wendys") */
+    /* v0.1.88: MutationObserver removed — invoked deterministically inside openDetail("collab-chain", "wendys") */
   }
   window._ensureWendysHolidayTile = _ensureWendysHolidayTile;
   window._WENDYS_HOLIDAY_BOX_DATA_V44C = WENDYS_HOLIDAY_BOX_DATA;
@@ -122,7 +122,7 @@ window.JCH_STORAGE_KEY_OWNED = "jch_collab_owned_v28";
 
 
 
-/* === v0.1.77 BETA: Extracted Static Data Constants (moved from app.js) === */
+/* === v0.1.88 BETA: Extracted Static Data Constants (moved from app.js) === */
 
 window.SCHEDULES = [
     {
@@ -444,7 +444,7 @@ window.LINKS = [
       tag: "Google Tasks",
       icon: "book",
       short: "Direct task link for your saved Reading Reminder.",
-      url: "https://tasks.google.com/task/09yimlxXF782jzvk?sa=DLSA_GEMINI&authuser=guest%40example.com",
+      url: "https://tasks.google.com/task/09yimlxXF782jzvk?sa=DLSA_GEMINI&authuser=guest@example.com",
       buttonText: "Open Task",
       details: [
         "Opens your Reading Reminder directly in Google Tasks.",
@@ -457,7 +457,7 @@ window.LINKS = [
       tag: "Google Tasks",
       icon: "clock",
       short: "Direct task link for your Wake up Sammi reminder.",
-      url: "https://tasks.google.com/task/lm1cnhX_JrCyGFlf?sa=DLSA_GEMINI&authuser=guest%40example.com",
+      url: "https://tasks.google.com/task/lm1cnhX_JrCyGFlf?sa=DLSA_GEMINI&authuser=guest@example.com",
       buttonText: "Open Task",
       details: [
         "Opens the Wake up Sammi reminder directly in Google Tasks.",
@@ -610,8 +610,8 @@ window.GAME_DEADLINES = [
   ];
 
 window.DEFAULT_CONTACTS = [
-    { id: "ct-demo-1", group: "Family", name: "Agent One", email: "", phone: "", badge: "GREEN HUD · DEMO BADGE", style: "green", icon: "butcher", badgeImg: "assets/badge_butcher.jpg", ringColor: "#22c55e", soundKey: "butcher" },
-    { id: "ct-demo-2", group: "Family", name: "Agent Two", email: "", phone: "", badge: "RED HUD · DEMO BADGE", style: "red", icon: "dukenukem", badgeImg: "assets/badge_dukenukem.jpg", ringColor: "#ef4444", soundKey: "dukenukem" },
+    { id: "ct-demo-1", group: "Family", name: "Agent One", email: "", phone: "", badge: "GREEN HUD · DEMO BADGE", style: "green", icon: "butcher", badgeImg: "assets/badge_butcher.jpg", ringColor: "#22ff88", soundKey: "butcher" },
+    { id: "ct-demo-2", group: "Family", name: "Agent Two", email: "", phone: "", badge: "RED HUD · DEMO BADGE", style: "red", icon: "dukenukem", badgeImg: "assets/badge_dukenukem.jpg", ringColor: "#ff3b5c", soundKey: "dukenukem" },
     { id: "ct-demo-3", group: "Friends", name: "Guest Alpha", email: "", phone: "", badge: "PURPLE HUD · DEMO BADGE", style: "purple", icon: "kuromi", ringColor: "#a855f7", soundKey: "kuromi" },
     { id: "ct-demo-4", group: "Friends", name: "Guest Beta", email: "", phone: "", badge: "BLUE HUD · DEMO BADGE", style: "blue", icon: "leon", badgeImg: "assets/badge_leon.jpg", ringColor: "#38bdf8", soundKey: "leon" }
   ];
@@ -738,7 +738,7 @@ window.DEFAULT_COLLABS = [
 
 
 
-/* === v0.1.77 BETA: Extracted Heavy Data & Base64 Image Payloads (from app.js) === */
+/* === v0.1.88 BETA: Extracted Heavy Data & Base64 Image Payloads (from app.js) === */
 
 window.FF_CHAIN_PROFILES = [
     {
@@ -749,7 +749,6 @@ window.FF_CHAIN_PROFILES = [
       currentTitle: "UNO x Anime Happy Meal + Home Alone Adult Meal",
       deadline: "UNO x Anime: Est. end ~Jan 19, 2027 · Home Alone: Est. end ~Dec 31, 2026",
       imageUrl: "assets/images/collabs/collab-12.jpg",
-      crops: ["assets/images/collabs/collab-13.jpg", "assets/images/collabs/collab-14.jpg"],
       imageAlt: "McDonald's UNO x Anime Happy Meal 2026 sealed decks",
       collections: {
         toys: [],
@@ -786,7 +785,6 @@ window.FF_CHAIN_PROFILES = [
       currentTitle: "Peanuts / Snoopy Holiday Meal & King Jr. Meal",
       deadline: "Est. end ~Jan 4, 2027 (next collab TBD)",
       imageUrl: "assets/images/collabs/collab-30.jpg",
-      crops: ["assets/images/collabs/collab-31.jpg", "assets/images/collabs/collab-32.jpg"],
       imageAlt: "Burger King Snoopy Peanuts Holiday Meal 2026 box, beanies, and toys",
       collections: {
         toys: [
@@ -828,7 +826,6 @@ window.FF_CHAIN_PROFILES = [
       currentTitle: "Boo! Books Redemption & Next 2027 Drop",
       deadline: "Boo! Books expire Dec 31, 2026 · Next toy drop Est. Jan 2027",
       imageUrl: "assets/images/collabs/collab-49.jpg",
-      crops: ["assets/images/collabs/collab-50.jpg", "assets/images/collabs/collab-51.jpg"],
       imageAlt: "Wendy's Frosty Frights 2026 collectible toys preview",
       collections: {
         toys: [
@@ -872,7 +869,6 @@ window.FF_CHAIN_PROFILES = [
       currentTitle: "Marvel Studios' Avengers: Doomsday Dipping Box",
       deadline: "Theater release Dec 18, 2026 · Est. end ~Jan 5, 2027",
       imageUrl: "assets/images/collabs/collab-63.jpg",
-      crops: ["assets/images/collabs/collab-64.jpg", "assets/images/collabs/collab-65.jpg"],
       imageAlt: "Jack in the Box Avengers Doomsday Dipping Box 2026 with sauces and magnets",
       collections: {
         toys: [
@@ -935,7 +931,7 @@ window.HOME_ALONE_DATA = [
         "category": "Boxes",
         "sub": "Specialty Meal Packaging",
         "desc": "Home Alone Adult specialty meal packaging styled after the McCallister house + McShaker fries bag.",
-        "img": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpolygon%20points%3D%2260%2C18%2018%2C52%20102%2C52%22%20fill%3D%22%23b91c1c%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2252%22%20width%3D%2268%22%20height%3D%2250%22%20rx%3D%224%22%20fill%3D%22%23e5e7eb%22%20stroke%3D%22%239ca3af%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2272%22%20width%3D%2220%22%20height%3D%2230%22%20rx%3D%222%22%20fill%3D%22%237f1d1d%22%2F%3E%3Crect%20x%3D%2234%22%20y%3D%2262%22%20width%3D%2212%22%20height%3D%2212%22%20rx%3D%221%22%20fill%3D%22%23fbbf24%22%20stroke%3D%22%23b45309%22%20stroke-width%3D%221%22%2F%3E%3Crect%20x%3D%2274%22%20y%3D%2262%22%20width%3D%2212%22%20height%3D%2212%22%20rx%3D%221%22%20fill%3D%22%23fbbf24%22%20stroke%3D%22%23b45309%22%20stroke-width%3D%221%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%22114%22%20text-anchor%3D%22middle%22%20font-family%3D%22monospace%22%20font-weight%3D%22700%22%20font-size%3D%229%22%20fill%3D%22%23374151%22%3EHOUSE%20BOX%3C%2Ftext%3E%3C%2Fsvg%3E"
+        "img": "assets/images/collabs/collab-66.jpg"
       }
     ]
   },
@@ -948,7 +944,7 @@ window.HOME_ALONE_DATA = [
         "category": "Merch",
         "sub": "1 of 4 Collectible Socks",
         "desc": "Red & green holiday crew socks inspired by Kevin McCallister from the McDonald's Home Alone Adult Meal.",
-        "img": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M48%2020%20h28%20v46%20c0%2012%20-6%2022%20-18%2028%20l-18%208%20c-10%204%20-20%20-4%20-16%20-14%20c3%20-8%2010%20-12%2020%20-16%20l4%20-2%20z%22%20fill%3D%22%23dc2626%22%20stroke%3D%22%237f1d1d%22%20stroke-width%3D%222.5%22%2F%3E%3Crect%20x%3D%2246%22%20y%3D%2216%22%20width%3D%2232%22%20height%3D%2212%22%20rx%3D%224%22%20fill%3D%22%2316a34a%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%2244%22%20r%3D%225%22%20fill%3D%22%23fde047%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%22114%22%20text-anchor%3D%22middle%22%20font-family%3D%22monospace%22%20font-weight%3D%22700%22%20font-size%3D%229%22%20fill%3D%22%231e3a5f%22%3EKEVIN%3C%2Ftext%3E%3C%2Fsvg%3E"
+        "img": "assets/images/collabs/collab-67.jpg"
       },
       {
         "title": "Grimace Holiday Crew Socks",
@@ -956,7 +952,7 @@ window.HOME_ALONE_DATA = [
         "category": "Merch",
         "sub": "1 of 4 Collectible Socks",
         "desc": "Purple & gold Grimace holiday crew socks from the McDonald's Home Alone Adult Meal.",
-        "img": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M48%2020%20h28%20v46%20c0%2012%20-6%2022%20-18%2028%20l-18%208%20c-10%204%20-20%20-4%20-16%20-14%20c3%20-8%2010%20-12%2020%20-16%20l4%20-2%20z%22%20fill%3D%22%237e22ce%22%20stroke%3D%22%234c1d95%22%20stroke-width%3D%222.5%22%2F%3E%3Crect%20x%3D%2246%22%20y%3D%2216%22%20width%3D%2232%22%20height%3D%2212%22%20rx%3D%224%22%20fill%3D%22%23facc15%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%2244%22%20r%3D%225%22%20fill%3D%22%23e9d5ff%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%22114%22%20text-anchor%3D%22middle%22%20font-family%3D%22monospace%22%20font-weight%3D%22700%22%20font-size%3D%229%22%20fill%3D%22%234c1d95%22%3EGRIMACE%3C%2Ftext%3E%3C%2Fsvg%3E"
+        "img": "assets/images/collabs/collab-68.jpg"
       },
       {
         "title": "Hamburglar Holiday Crew Socks",
@@ -964,7 +960,7 @@ window.HOME_ALONE_DATA = [
         "category": "Merch",
         "sub": "1 of 4 Collectible Socks",
         "desc": "Black & white striped Hamburglar holiday crew socks from the McDonald's Home Alone Adult Meal.",
-        "img": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M48%2020%20h28%20v46%20c0%2012%20-6%2022%20-18%2028%20l-18%208%20c-10%204%20-20%20-4%20-16%20-14%20c3%20-8%2010%20-12%2020%20-16%20l4%20-2%20z%22%20fill%3D%22%23f3f4f6%22%20stroke%3D%22%23111827%22%20stroke-width%3D%222.5%22%2F%3E%3Crect%20x%3D%2246%22%20y%3D%2216%22%20width%3D%2232%22%20height%3D%2212%22%20rx%3D%224%22%20fill%3D%22%23111827%22%2F%3E%3Crect%20x%3D%2248%22%20y%3D%2234%22%20width%3D%2228%22%20height%3D%227%22%20fill%3D%22%23111827%22%2F%3E%3Crect%20x%3D%2248%22%20y%3D%2248%22%20width%3D%2228%22%20height%3D%227%22%20fill%3D%22%23111827%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%22114%22%20text-anchor%3D%22middle%22%20font-family%3D%22monospace%22%20font-weight%3D%22700%22%20font-size%3D%229%22%20fill%3D%22%23111827%22%3EHAMBURGLAR%3C%2Ftext%3E%3C%2Fsvg%3E"
+        "img": "assets/images/collabs/collab-69.jpg"
       },
       {
         "title": "Birdie Holiday Crew Socks",
@@ -972,7 +968,7 @@ window.HOME_ALONE_DATA = [
         "category": "Merch",
         "sub": "1 of 4 Collectible Socks",
         "desc": "Yellow & pink Birdie holiday crew socks from the McDonald's Home Alone Adult Meal.",
-        "img": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M48%2020%20h28%20v46%20c0%2012%20-6%2022%20-18%2028%20l-18%208%20c-10%204%20-20%20-4%20-16%20-14%20c3%20-8%2010%20-12%2020%20-16%20l4%20-2%20z%22%20fill%3D%22%23facc15%22%20stroke%3D%22%23b45309%22%20stroke-width%3D%222.5%22%2F%3E%3Crect%20x%3D%2246%22%20y%3D%2216%22%20width%3D%2232%22%20height%3D%2212%22%20rx%3D%224%22%20fill%3D%22%23ec4899%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%2244%22%20r%3D%225%22%20fill%3D%22%23fef08a%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%22114%22%20text-anchor%3D%22middle%22%20font-family%3D%22monospace%22%20font-weight%3D%22700%22%20font-size%3D%229%22%20fill%3D%22%239d174d%22%3EBIRDIE%3C%2Ftext%3E%3C%2Fsvg%3E"
+        "img": "assets/images/collabs/collab-70.jpg"
       }
     ]
   },
@@ -985,7 +981,7 @@ window.HOME_ALONE_DATA = [
         "category": "Menu Items",
         "sub": "Limited Holiday Side",
         "desc": "Medium World Famous Fries served with Little Nero's tomato, garlic & herb cheese seasoning packet.",
-        "img": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%2234%22%20y%3D%2222%22%20width%3D%228%22%20height%3D%2244%22%20rx%3D%223%22%20fill%3D%22%23facc15%22%20stroke%3D%22%23ca8a04%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%2246%22%20y%3D%2216%22%20width%3D%228%22%20height%3D%2250%22%20rx%3D%223%22%20fill%3D%22%23fbbf24%22%20stroke%3D%22%23ca8a04%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%2258%22%20y%3D%2220%22%20width%3D%228%22%20height%3D%2246%22%20rx%3D%223%22%20fill%3D%22%23facc15%22%20stroke%3D%22%23ca8a04%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%2270%22%20y%3D%2218%22%20width%3D%228%22%20height%3D%2248%22%20rx%3D%223%22%20fill%3D%22%23fbbf24%22%20stroke%3D%22%23ca8a04%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M26%2052%20h68%20l-10%2048%20h-48%20z%22%20fill%3D%22%23dc2626%22%20stroke%3D%22%23991b1b%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%2282%22%20text-anchor%3D%22middle%22%20font-family%3D%22monospace%22%20font-weight%3D%22700%22%20font-size%3D%229%22%20fill%3D%22%23fde047%22%3EPIZZA%3C%2Ftext%3E%3Ctext%20x%3D%2260%22%20y%3D%22114%22%20text-anchor%3D%22middle%22%20font-family%3D%22monospace%22%20font-weight%3D%22700%22%20font-size%3D%228.5%22%20fill%3D%22%23374151%22%3EMCSHAKER%20FRIES%3C%2Ftext%3E%3C%2Fsvg%3E"
+        "img": "assets/images/collabs/collab-71.jpg"
       },
       {
         "title": "Lovely Cheese Pizza Dipping Sauce",
@@ -993,7 +989,7 @@ window.HOME_ALONE_DATA = [
         "category": "Menu Items",
         "sub": "Limited Holiday Sauce",
         "desc": "Creamy tomato, aged Parmesan, herb & garlic dipping sauce inspired by Kevin's plain cheese pizza.",
-        "img": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2234%22%20width%3D%2268%22%20height%3D%2254%22%20rx%3D%2210%22%20fill%3D%22%23ea580c%22%20stroke%3D%22%239a3412%22%20stroke-width%3D%222.5%22%2F%3E%3Crect%20x%3D%2234%22%20y%3D%2242%22%20width%3D%2252%22%20height%3D%2238%22%20rx%3D%226%22%20fill%3D%22%23fff7ed%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%2259%22%20text-anchor%3D%22middle%22%20font-family%3D%22monospace%22%20font-weight%3D%22700%22%20font-size%3D%229%22%20fill%3D%22%23b91c1c%22%3ECHEESE%3C%2Ftext%3E%3Ctext%20x%3D%2260%22%20y%3D%2272%22%20text-anchor%3D%22middle%22%20font-family%3D%22monospace%22%20font-weight%3D%22700%22%20font-size%3D%229%22%20fill%3D%22%23b91c1c%22%3EPIZZA%3C%2Ftext%3E%3Ctext%20x%3D%2260%22%20y%3D%22114%22%20text-anchor%3D%22middle%22%20font-family%3D%22monospace%22%20font-weight%3D%22700%22%20font-size%3D%228.5%22%20fill%3D%22%23374151%22%3EDIPPING%20SAUCE%3C%2Ftext%3E%3C%2Fsvg%3E"
+        "img": "assets/images/collabs/collab-72.jpg"
       },
       {
         "title": "Everything Sundae McFlurry",
@@ -1001,7 +997,7 @@ window.HOME_ALONE_DATA = [
         "category": "Menu Items",
         "sub": "A La Carte Dessert",
         "desc": "Vanilla soft serve blended with hot fudge, Oreo pieces & M&M's.",
-        "img": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22%2F%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%2240%22%20rx%3D%2226%22%20ry%3D%2218%22%20fill%3D%22%23fef3c7%22%20stroke%3D%22%23d97706%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2234%22%20r%3D%224%22%20fill%3D%22%231f2937%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2238%22%20r%3D%224%22%20fill%3D%22%23dc2626%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2228%22%20r%3D%224%22%20fill%3D%22%2316a34a%22%2F%3E%3Cpath%20d%3D%22M32%2044%20h56%20l-8%2054%20h-40%20z%22%20fill%3D%22%232563eb%22%20stroke%3D%22%231e40af%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%2252%22%20y%3D%2212%22%20width%3D%226%22%20height%3D%2224%22%20rx%3D%222%22%20fill%3D%22%23e5e7eb%22%20transform%3D%22rotate(14%2055%2024)%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%22114%22%20text-anchor%3D%22middle%22%20font-family%3D%22monospace%22%20font-weight%3D%22700%22%20font-size%3D%228.5%22%20fill%3D%22%23374151%22%3EMCFLURRY%3C%2Ftext%3E%3C%2Fsvg%3E"
+        "img": "assets/images/collabs/collab-73.jpg"
       }
     ]
   }

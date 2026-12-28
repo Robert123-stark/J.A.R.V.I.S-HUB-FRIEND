@@ -1,4 +1,4 @@
-/* J.A.R.V.I.S. Command Hub v0.1.77 BETA — Core Application Module */
+/* J.A.R.V.I.S. Command Hub v0.1.88 BETA — Core Application Module */
 
 // Module: core
 (function () {
@@ -56,7 +56,7 @@
   const SAFEGUARDED_CATEGORIES = window.SAFEGUARDED_CATEGORIES;
 
   // Separated functional Apps vs Incubator cards
-  const READY_APPS_IDS = []; // v0.1.77: 0 Ready until graduated from App Incubator
+  const READY_APPS_IDS = []; // v0.1.88: 0 Ready until graduated from App Incubator
   const INCUBATOR_ITEMS = window.INCUBATOR_ITEMS;
 
   // Deadlines (Real-Life + Video Games with live ticking countdowns)
@@ -726,8 +726,9 @@
     const btnCls = isPink ? "pink" : (isSpidey ? "spidey" : (isPurple ? "purple" : "primary"));
     const ringCol = c.ringColor || (isPink ? "#f472b6" : (isSpidey || isRed ? "#ef4444" : (isPurple ? "#a855f7" : (isGreen ? "#22c55e" : (isBlue ? "#38bdf8" : "#00e5ff")))));
     const badgeImgSrc = c.badgeImg ? (typeof window.resolveAssetUrl === "function" ? window.resolveAssetUrl(c.badgeImg) : c.badgeImg) : "";
-    const badgeInner = badgeImgSrc
-      ? '<img src="' + escapeHTML(badgeImgSrc) + '" alt="' + escapeHTML(c.name) + ' badge" class="uplink-badge-img" style="border-color:' + escapeHTML(ringCol) + '; box-shadow:0 0 10px ' + escapeHTML(ringCol) + '88;">'
+    const badgeImgUrl = badgeImgSrc ? (badgeImgSrc + (badgeImgSrc.indexOf("data:") === 0 ? "" : "?v=0.1.88")) : "";
+    const badgeInner = badgeImgUrl
+      ? '<img src="' + escapeHTML(badgeImgUrl) + '" alt="' + escapeHTML(c.name) + ' badge" class="uplink-badge-img">'
       : (c.icon === "kitty" ? KITTY_SVG : (c.icon === "kuromi" ? KUROMI_SVG : (c.icon === "spider" ? SPIDER_SVG : ICONS.link)));
     const sKey = c.customSoundData || c.soundKey || (c.icon === "spider" || c.icon === "kitty" || c.icon === "kuromi" ? c.icon : "");
     const soundAttr = sKey ? (' data-badge-sound="' + escapeHTML(sKey) + '" role="button" tabindex="0" title="Play badge sound" aria-label="Play ' + escapeHTML(c.name) + ' badge sound"') : ' aria-hidden="true"';
@@ -739,7 +740,7 @@
     const ecgColor = ringCol;
     return (
       '<div class="uplink-card clickable' + cardCls + '" data-open-kind="contact-detail" data-open-id="' + escapeHTML(c.id) + '" style="padding-right:64px;">' +
-        '<div class="uplink-corner-badge"' + soundAttr + ' onclick="event.stopPropagation();">' + badgeInner + '</div>' +
+        '<div class="uplink-corner-badge" style="border-color:' + escapeHTML(ringCol) + '; box-shadow:0 0 14px ' + escapeHTML(ringCol) + '88;"' + soundAttr + ' onclick="event.stopPropagation();">' + badgeInner + '</div>' +
         '<div>' +
           '<span class="uplink-badge">' + escapeHTML(c.badge) + '</span>' +
           '<h3 class="uplink-name" style="margin-top:6px;">' + escapeHTML(c.name) + '</h3>' +
@@ -1131,6 +1132,7 @@
           '<div style="display:flex; gap:8px; margin-top:6px;"><button type="submit" class="btn primary sm">Save Contact</button></div>' +
         '</form>';
     } else if (kind === "uplinks") {
+      try { if (typeof ensureAudioContext === "function") ensureAudioContext(); if (typeof loadUplinkTapBuffer === "function") loadUplinkTapBuffer(); } catch (_) {}
       tag = "ALL CONTACTS";
       title = "Transmission Uplinks";
       const _filtered = uplinksFilter === "all"
@@ -1167,6 +1169,42 @@
         '<div class="uplinks-grid">' +
           (_filtered.length ? _filtered.map(contactCardHTML).join("") : '<div class="empty-state">No contacts in this group yet.</div>') +
         '</div>';
+    } else if (kind === "ai-squad") {
+      tag = "DATA-SAVER TERMINAL";
+      title = "AI Squad";
+      bodyHTML = '<div id="aiSquadBody" class="ai-squad-fullscreen"></div>';
+      setTimeout(() => { if (typeof window._jchRenderSquadInto === "function") window._jchRenderSquadInto(); }, 0);
+    } else if (kind === "ai-squad-bot-settings") {
+      tag = "AI SQUAD";
+      title = "Bot Settings";
+      bodyHTML = '<div id="aiSquadBotSettingsBody" class="ai-squad-fullscreen"></div>';
+      setTimeout(() => { if (typeof window._jchRenderBotSettingsInto === "function") window._jchRenderBotSettingsInto(itemId); }, 0);
+    } else if (kind === "ai-squad-new-bot") {
+      tag = "AI SQUAD";
+      title = "New Bot";
+      bodyHTML =
+        '<form class="brand-edit-box" id="newBotForm">' +
+          '<label style="font-size:0.75rem; color:var(--muted);">Bot Name<input type="text" id="nbName" required placeholder="e.g. Moneypenny" style="width:100%; margin-top:4px;"></label>' +
+          '<label style="font-size:0.75rem; color:var(--muted);">Specialty / Role<input type="text" id="nbRole" required placeholder="e.g. Research & Briefings" style="width:100%; margin-top:4px;"></label>' +
+          '<label style="font-size:0.75rem; color:var(--muted);">System Focus<input type="text" id="nbFocus" placeholder="Optional concise instructions" style="width:100%; margin-top:4px;"></label>' +
+          '<button type="submit" class="btn primary sm" style="align-self:flex-start; margin-top:6px;">Create Bot</button>' +
+        '</form>';
+    } else if (kind === "add-contact") {
+      tag = "TRANSMISSION UPLINKS";
+      title = "Add Contact";
+      bodyHTML =
+        '<form class="brand-edit-box" id="addContactForm">' +
+          '<label style="font-size:0.75rem; color:var(--muted);">Name<input type="text" id="newCtName" required placeholder="Name" style="width:100%; margin-top:4px;"></label>' +
+          '<label style="font-size:0.75rem; color:var(--muted);">Phone (optional)<input type="tel" id="newCtPhone" placeholder="(555) 123-4567" style="width:100%; margin-top:4px;"></label>' +
+          '<label style="font-size:0.75rem; color:var(--muted);">Email (optional)<input type="email" id="newCtEmail" placeholder="name@example.com" style="width:100%; margin-top:4px;"></label>' +
+          '<div class="brand-edit-row">' +
+            '<select id="newCtGroup"><option value="Family">Family</option><option value="Friends">Friends</option></select>' +
+            '<select id="newCtRing"><option value="#22ff88">Green Ring</option><option value="#ff3b5c">Red Ring</option><option value="#38bdf8">Blue Ring</option><option value="#a855f7">Purple Ring</option><option value="#f59e0b">Gold Ring</option><option value="#00e5ff">Cyan Ring</option></select>' +
+          '</div>' +
+          '<label class="uplinks-file-lbl">Badge Photo <input type="file" id="newCtPhoto" accept="image/*"></label>' +
+          '<label class="uplinks-file-lbl">Badge Sound (.mp3) <input type="file" id="newCtSound" accept="audio/mpeg,.mp3"></label>' +
+          '<button type="submit" class="btn primary sm" style="align-self:flex-start; margin-top:6px;">Save Contact</button>' +
+        '</form>';
     } else if (kind === "deadlines") {
       const totalD = REAL_LIFE_DEADLINES.length + GAME_DEADLINES.length;
       tag = totalD + " ACTIVE";
@@ -1372,6 +1410,7 @@
   }
 
   function closeDetail(fromPopState) {
+    if (typeof window._jchStopSquadVoice === "function") { try { window._jchStopSquadVoice(false); } catch (_) {} }
     try { if (typeof stopUplinkNoiseLoop === "function") stopUplinkNoiseLoop(); } catch (_) {}
     const _cmR = document.getElementById("closeModalBtn");
     if (_cmR) {
@@ -1391,7 +1430,7 @@
     }
     if (wasOpen && !fromPopState) {
       try {
-        /* v0.1.77: history.back managed by stepBackOneLevel */
+        /* v0.1.88: history.back managed by stepBackOneLevel */
       } catch (_) {}
     }
   
@@ -1402,7 +1441,7 @@
   window.setDeadlineTab = function (t) { deadlineTab = t; };
   window.closeDetail = closeDetail;
 
-  /* v0.1.77: duplicate popstate removed — handled by single stepBackOneLevel() listener */
+  /* v0.1.88: duplicate popstate removed — handled by single stepBackOneLevel() listener */
 function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => showToast("Copied URL to clipboard")).catch(() => fallbackCopy(text));
@@ -1585,6 +1624,11 @@ function copyText(text) {
       return;
     }
 
+    const _uCard = e.target.closest && e.target.closest('.uplink-card[data-open-kind="contact-detail"]');
+    if (_uCard && !e.target.closest(".uplink-actions, a, button, .uplink-corner-badge")) {
+      const _cid = _uCard.getAttribute("data-open-id");
+      if (_cid) { window._jchLastContactId = _cid; openDetail("contact-detail", _cid); return; }
+    }
     const opener = e.target.closest("[data-open-kind]");
     if (opener && !e.target.closest("a")) {
       playSfx("open");
@@ -1607,8 +1651,18 @@ function copyText(text) {
     }
   });
 
-  /* v0.1.77: removed duplicate closeModalBtn listener — single onclick -> stepBackOneLevel() */
+  /* v0.1.88: removed duplicate closeModalBtn listener — single onclick -> stepBackOneLevel() */
   detailModal.addEventListener("click", (e) => {
+    const _uCardDm = e.target.closest && e.target.closest('.uplink-card[data-open-kind="contact-detail"]');
+    if (_uCardDm && !e.target.closest(".uplink-actions, a, button, .uplink-corner-badge")) {
+      const _cid = _uCardDm.getAttribute("data-open-id");
+      if (_cid) {
+        window._jchLastContactId = _cid;
+        if (typeof playSfx === "function") { try { playSfx("open"); } catch (_) {} }
+        openDetail("contact-detail", _cid);
+        return;
+      }
+    }
     if (e.target === detailModal) closeDetail();
   });
 document.getElementById("searchInput").addEventListener("input", (e) => {
@@ -1753,11 +1807,17 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   let activeVoiceCleanup = null;
   let lastHoverAt = 0;
 
+  function _eagerDecodeKeyboardTap(ctx) {
+    if (window._jchKeyboardTapBuf || !ctx || typeof window.jchFetchAndDecodeAudio !== "function") return;
+    const _ktSrc = (window.JCH_AUDIO && window.JCH_AUDIO.keyboard_tapping) || "assets/audio/keyboard_tapping.mp3";
+    window.jchFetchAndDecodeAudio(_ktSrc, ctx, function (buf) { window._jchKeyboardTapBuf = buf; if (typeof _uplinkTapBuf !== "undefined") _uplinkTapBuf = buf; });
+  }
   function ensureAudioContext() {
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       audioCtx = new AC();
+      _eagerDecodeKeyboardTap(audioCtx);
 
       const limiter = audioCtx.createDynamicsCompressor();
       limiter.threshold.value = -9;
@@ -1986,7 +2046,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       scheduleConsolePing();
       stopList.push({ stop: () => { pingCancelled = true; clearTimeout(pingTimer); } });
     } else if (mode === "bond-watch") {
-      // v0.1.77: procedural audio fallback (no external mp3 fetch)
+      // v0.1.88: procedural audio fallback (no external mp3 fetch)
       // Programmatically trims any MP3 encoder leading/trailing silence in PCM -> 0.00ms gap on mobile & desktop!
       let cancelled = false;
       let syncTimer = null;
@@ -2384,7 +2444,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     settingsModal.classList.remove("open", "holo-flash");
     if (wasOpen && !fromPopState) {
       try {
-        /* v0.1.77: history.back managed by stepBackOneLevel */
+        /* v0.1.88: history.back managed by stepBackOneLevel */
       } catch (_) {}
     }
   }
@@ -2530,7 +2590,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   const crtTearBand3 = document.getElementById("crtTearBand3");
 
   // Real extracted GoldenEye watch radio-static SFX (5.4 KB mono MP3, embedded base64)
-  /* v0.1.77: legacy static clip removed — unified in window.JCH_AUDIO */
+  /* v0.1.88: legacy static clip removed — unified in window.JCH_AUDIO */
   window._jchWatchStaticBuf = null;
   window._jchWatchStaticLoading = false;
 
@@ -2715,7 +2775,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   }
 
   // If browser allows immediate autoplay (already running), run boot immediately!
-  /* v0.1.77 BETA: 60ms auto-start removed */
+  /* v0.1.88 BETA: 60ms auto-start removed */
 
   if (settingsCrtToggle) {
     settingsCrtToggle.addEventListener("change", (e) => {
@@ -4086,7 +4146,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-  // v0.1.77 BETA: Dead #jchUnusedBackdropRemoved floating long-press menu removed
+  // v0.1.88 BETA: Dead #jchUnusedBackdropRemoved floating long-press menu removed
 
 
 
@@ -4113,7 +4173,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
   // Bug #6 & #7: Ensure Gmail & Inbox button/tab AND Total Inbox tile ALWAYS open unified Gmail tab cleanly
   document.addEventListener("click", (e) => {
-    const gBtn = e.target.closest('[data-tab="schedules"]'); /* v0.1.77: gmail-unified routes cleanly through openDetail */
+    const gBtn = e.target.closest('[data-tab="schedules"]'); /* v0.1.88: gmail-unified routes cleanly through openDetail */
     if (gBtn) {
       e.preventDefault();
       e.stopPropagation();
@@ -4291,19 +4351,19 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   // v0.0.46: Low-poly octagonal cylinder helper for authentic barrels, suppressors & grenade drums
   const makeCylX = window.makeCylX;
 
-  // v0.1.77 BETA: Recessed dark circular bore hole end-cap + thin metallic rim ring
+  // v0.1.88 BETA: Recessed dark circular bore hole end-cap + thin metallic rim ring
   const makeBoreHoleX = window.makeBoreHoleX;
 
-  // v0.1.77 BETA: Solid disc cap helper along X-axis (used for drum faces & dark recesses)
+  // v0.1.88 BETA: Solid disc cap helper along X-axis (used for drum faces & dark recesses)
   const makeDiscX = window.makeDiscX;
 
-  // v0.1.77 BETA: Shared 3D Rocket Mesh matching AMMO_SVGS.rocket (nosecone, body, 4 swept fins, orange nozzle)
+  // v0.1.88 BETA: Shared 3D Rocket Mesh matching AMMO_SVGS.rocket (nosecone, body, 4 swept fins, orange nozzle)
   const makeRocketAmmoMesh3D = window.makeRocketAmmoMesh3D;
   window.makeRocketAmmoMesh3D = makeRocketAmmoMesh3D;
 
-  // v0.1.77 BETA Item 1: Smooth Multi-Faceted Low-Poly PP7 (SILENCED) Mesh
+  // v0.1.88 BETA Item 1: Smooth Multi-Faceted Low-Poly PP7 (SILENCED) Mesh
   const PP7_FACES = window.PP7_FACES;
-  // v0.1.77 BETA Section 4: Precompute top-surface light boost once on PP7_FACES
+  // v0.1.88 BETA Section 4: Precompute top-surface light boost once on PP7_FACES
   PP7_FACES.forEach(function (face) {
     if (!face || !face.pts || face.pts.length < 3) return;
     const e1x = face.pts[1][0] - face.pts[0][0], e1y = face.pts[1][1] - face.pts[0][1], e1z = face.pts[1][2] - face.pts[0][2];
@@ -4323,7 +4383,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   let pp7Recoil = 0;
   let pp7AmmoMag = 7, pp7AmmoRes = 47;
 
-  // v0.1.77 BETA Section 7: Superseded first renderPp73D() removed
+  // v0.1.88 BETA Section 7: Superseded first renderPp73D() removed
 
   let _lastFrameT = performance.now();
   let renderPp73D = function () {};
@@ -4335,7 +4395,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       pp7Yaw += pp7Vel * dt;
       pp7Vel *= Math.pow(0.08, dt);
       const _nowSpin = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
-      const _postShotHold = (_nowSpin - (window.lastWeaponFireTimestamp || 0)) < 3000;
+      const _postShotHold = (_nowSpin - Math.max(window.lastWeaponFireTimestamp || 0, window.lastWeaponInteractTimestamp || 0)) < 5000;
       if (!_postShotHold && window.pp7SpinEnabled !== false && Math.abs(pp7Vel) < 0.08) {
         pp7Yaw += dt * 0.92 * pp7SpinSpeed;
       }
@@ -4425,7 +4485,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const ctx = ensureAudioContext();
     const url = (window.JCH_AUDIO && window.JCH_AUDIO.GUN_RELOAD_B64) || GUN_RELOAD_B64;
     if (!ctx || !url || typeof window.jchFetchAndDecodeAudio !== "function") return;
-    // v0.1.77 BETA: Mechanical reload clack synth fallback when buffer null
+    // v0.1.88 BETA: Mechanical reload clack synth fallback when buffer null
     try {
       const t0 = ctx.currentTime;
       const dest = (typeof sfxBus !== "undefined" && sfxBus) ? sfxBus : ctx.destination;
@@ -4444,7 +4504,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   };
   document.addEventListener("pointerdown", () => ensureGunReloadBuf(), { once: true });
 
-  /* v0.1.77: legacy reload pointerup removed — reloadActiveQwatchGun() is sole caller of playGunReload() */
+  /* v0.1.88: legacy reload pointerup removed — reloadActiveQwatchGun() is sole caller of playGunReload() */
 
 
 
@@ -4527,7 +4587,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         if (pc) pc.textContent = p + "%";
         if (p >= 100) clearInterval(iv);
       }, 65);
-      // v0.1.77 BETA Section 1: 2x flash at 6800ms -> 2s hold -> pre-measure @ 8900ms -> octagonal CRT TV-off @ 9440ms -> FLIP zoom @ 9740ms -> CRT power-on @ 10260ms
+      // v0.1.88 BETA Section 1: 2x flash at 6800ms -> 2s hold -> pre-measure @ 8900ms -> octagonal CRT TV-off @ 9440ms -> FLIP zoom @ 9740ms -> CRT power-on @ 10260ms
       let _preFlipRects = null;
       setTimeout(() => {
         if (st) {
@@ -4548,7 +4608,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         if (bwOff) bwOff.classList.add("qw-crt-tv-off");
         if (typeof window.playWatchChimeBack === "function") window.playWatchChimeBack();
       }, 7640);
-      // v0.1.77 BETA Part A1: Pre-measure FLIP rects at 8450ms (ZERO layout reads at 8960ms / 9000ms)
+      // v0.1.88 BETA Part A1: Pre-measure FLIP rects at 8450ms (ZERO layout reads at 8960ms / 9000ms)
       setTimeout(() => {
         const qwStandby = document.getElementById("qwatchInteractiveWrap");
         const bwPre = document.getElementById("qwBootWatchWrap");
@@ -4635,35 +4695,35 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   // Placeholder SFX noted per weapon below — swap B00I00S2D ("pp7") or AK_FIRE_B64 ("ak") whenever custom clips are ready!
   const DD44_FACES = window.DD44_FACES;
 
-  // v0.1.77 BETA Item 5: Cougar Magnum continuous bridge rail + capped 12-sided 6-recess rotating drum
+  // v0.1.88 BETA Item 5: Cougar Magnum continuous bridge rail + capped 12-sided 6-recess rotating drum
   const _makeDrumRecesses = window._makeDrumRecesses;
   const COUGAR_FACES = window.COUGAR_FACES;
 
   const KLOBB_FACES = window.KLOBB_FACES;
 
 
-  // v0.1.77 BETA: Restored PHANTOM_FACES & SHOTGUN_FACES (eliminates fatal ReferenceError in GUN_SPECS)
-  // v0.1.77 BETA: Sculpted PHANTOM_FACES (8-sided barrel, vented shroud, twin folded stock rails, detachable stick mag)
+  // v0.1.88 BETA: Restored PHANTOM_FACES & SHOTGUN_FACES (eliminates fatal ReferenceError in GUN_SPECS)
+  // v0.1.88 BETA: Sculpted PHANTOM_FACES (8-sided barrel, vented shroud, twin folded stock rails, detachable stick mag)
   const PHANTOM_FACES = window.PHANTOM_FACES;
 
-  // v0.1.77 BETA: Sculpted SHOTGUN_FACES (8-sided ribbed wooden pump + 5 grooves + chamfered receiver + tapered buttstock)
+  // v0.1.88 BETA: Sculpted SHOTGUN_FACES (8-sided ribbed wooden pump + 5 grooves + chamfered receiver + tapered buttstock)
   const SHOTGUN_FACES = window.SHOTGUN_FACES;
 
   const RCP90_FACES = window.RCP90_FACES;
 
-  // v0.1.77 BETA: Sculpted SNIPER_FACES (8-sided barrel, muzzle brake, 3-stage scope, Monte Carlo stock, detachable lower mag)
+  // v0.1.88 BETA: Sculpted SNIPER_FACES (8-sided barrel, muzzle brake, 3-stage scope, Monte Carlo stock, detachable lower mag)
   const SNIPER_FACES = window.SNIPER_FACES;
 
-  // v0.1.77 BETA Item 1: Tagged Grenade Launcher whole-assembly front, rotary drum w/ 6 flutes & stationary lower hinge
+  // v0.1.88 BETA Item 1: Tagged Grenade Launcher whole-assembly front, rotary drum w/ 6 flutes & stationary lower hinge
   const GRENADE_FACES = window.GRENADE_FACES;
 
-  // v0.1.77 BETA Item 13: GoldenEye N64 gunmetal-slate Rocket Launcher w/ seated hinged latch
+  // v0.1.88 BETA Item 13: GoldenEye N64 gunmetal-slate Rocket Launcher w/ seated hinged latch
   const ROCKET_FACES = window.ROCKET_FACES;
 
   const LASER_FACES = window.LASER_FACES;
 
 
-  // v0.1.77 BETA: Post-tag KF7, KLOBB & RC-P90 dynamic parts + recessed dark bore caps
+  // v0.1.88 BETA: Post-tag KF7, KLOBB & RC-P90 dynamic parts + recessed dark bore caps
   (function () {
     KF7_FACES.forEach(function (f) {
       const c = f.col || [];
@@ -4675,7 +4735,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       }
     });
     KF7_FACES.push(...makeBox(0.48, 0.84, -0.375, -0.355, -0.065, 0.045, [16, 20, 18]).map(f => ({ ...f, isKf7Magazine: true })));
-    // v0.1.77 BETA: Physically remove right-side KF7 triangles overlapping open port window (x:0.40..0.92, y:-0.630..-0.505, z>0.05)
+    // v0.1.88 BETA: Physically remove right-side KF7 triangles overlapping open port window (x:0.40..0.92, y:-0.630..-0.505, z>0.05)
     // and replace with split front (x<0.40), rear (x>0.92), and lower (y>-0.505) outer plates for 360-deg corner safety
     for (let _ki = KF7_FACES.length - 1; _ki >= 0; _ki--) {
       const f = KF7_FACES[_ki];
@@ -4685,25 +4745,22 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         KF7_FACES.splice(_ki, 1);
       }
     }
-    // v0.1.77 BETA: Split front, rear, lower plates + open horizontal charging-handle slot (x:0.40..1.28, y:-0.605..-0.555)
+    // v0.1.88 BETA: Clean solid rear gunmetal receiver wall (no long slot line behind bolt)
     KF7_FACES.push(...makeBox(0.336, 0.398, -0.630, -0.378, 0.052, 0.082, [44, 44, 44]).map(f => ({ ...f, isKf7SplitWall: true })));
-    KF7_FACES.push(...makeBox(0.922, 1.280, -0.630, -0.607, 0.052, 0.082, [44, 44, 44]).map(f => ({ ...f, isKf7SplitWall: true, isKf7SlotRail: true })));
-    KF7_FACES.push(...makeBox(0.922, 1.280, -0.553, -0.378, 0.052, 0.082, [44, 44, 44]).map(f => ({ ...f, isKf7SplitWall: true, isKf7SlotRail: true })));
-    KF7_FACES.push(...makeBox(1.282, 1.628, -0.630, -0.378, 0.052, 0.082, [44, 44, 44]).map(f => ({ ...f, isKf7SplitWall: true })));
+    KF7_FACES.push(...makeBox(0.922, 1.628, -0.630, -0.378, 0.052, 0.082, [44, 44, 44]).map(f => ({ ...f, isKf7SplitWall: true, isKf7RearWall: true, depthBias: -0.024 })));
     KF7_FACES.push(...makeBox(0.398, 0.922, -0.503, -0.378, 0.052, 0.082, [39, 39, 39]).map(f => ({ ...f, isKf7SplitWall: true })));
-    KF7_FACES.push(...makeBox(0.922, 1.280, -0.605, -0.555, 0.052, 0.056, [10, 12, 16]).map(f => ({ ...f, isKf7SlotWell: true, detailOverlay: true, noStroke: true, portLayer: "recess", depthBias: -0.004 })));
     // Single unobstructed KF7 upper ejection port + sliding brushed stainless steel dust cover (isDustCover: true)
     if (typeof window.makeEjectionPortCutaway === "function") {
       KF7_FACES.push(...window.makeEjectionPortCutaway(0.40, 0.92, -0.630, -0.505, 0.086, { rightOnly: true, caliber: "7.62x39" }));
     }
-    // v0.1.77 BETA: Integrated brushed stainless bolt carrier recessed inside right-side receiver track (z:0.068..0.078)
+    // v0.1.88 BETA: Integrated brushed stainless bolt carrier recessed inside right-side receiver track (z:0.068..0.078)
     // Only the upturned charging handle stem & knob protrude outward through the receiver slot (z:0.080..0.178)
-    KF7_FACES.push(...makeBox(0.42, 0.90, -0.624, -0.590, 0.068, 0.078, [207, 216, 224]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.028 })));
-    KF7_FACES.push(...makeBox(0.42, 0.90, -0.590, -0.542, 0.068, 0.078, [184, 194, 204]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.028 })));
-    KF7_FACES.push(...makeBox(0.42, 0.90, -0.542, -0.510, 0.068, 0.078, [168, 179, 190]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.028 })));
+    KF7_FACES.push(...makeBox(0.42, 0.90, -0.624, -0.590, 0.056, 0.068, [207, 216, 224]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, noStroke: false, isSteelEdge: true, depthBias: -0.014 })));
+    KF7_FACES.push(...makeBox(0.42, 0.90, -0.590, -0.542, 0.056, 0.068, [184, 194, 204]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, noStroke: false, isSteelEdge: true, depthBias: -0.014 })));
+    KF7_FACES.push(...makeBox(0.42, 0.90, -0.542, -0.510, 0.056, 0.068, [168, 179, 190]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, noStroke: false, isSteelEdge: true, depthBias: -0.014 })));
     // Upturned brushed stainless charging handle stem + curved knob protruding cleanly through receiver slot
-    KF7_FACES.push(...makeBox(0.43, 0.49, -0.592, -0.556, 0.080, 0.166, [200, 210, 220]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isChargingHandle: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.028 })));
-    KF7_FACES.push(...makeBox(0.425, 0.495, -0.626, -0.588, 0.148, 0.178, [227, 233, 239]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isChargingHandle: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.028 })));
+    KF7_FACES.push(...makeBox(0.43, 0.49, -0.592, -0.556, 0.080, 0.166, [200, 210, 220]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isChargingHandle: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.032 })));
+    KF7_FACES.push(...makeBox(0.425, 0.495, -0.626, -0.588, 0.148, 0.178, [227, 233, 239]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isChargingHandle: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.032 })));
     KF7_FACES.push(...makeCylX(0.48, 0.78, -0.362, -0.005, 0.026, 8, [234, 179, 8]).map(f => ({ ...f, isKf7Magazine: true, isMagazineTopRound: true })));
     KF7_FACES.push(...makeBoreHoleX(-1.726, -0.44, 0, 0.048, 10, -1));
 
@@ -4713,25 +4770,39 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       if (Math.min(...xs) >= -0.29 && Math.max(...xs) <= 0.21 && Math.min(...ys) >= 0.08 && Math.max(...ys) <= 0.57) {
         f.isSmgMagazine = true;
       }
-      // v0.1.77 BETA: Largest side-plate circular knob ([56,56,56]) acts as reciprocating charging handle
-      if (c[0] === 56 && c[1] === 56 && c[2] === 56 && Math.min(...xs) >= 0.44 && Math.max(...xs) <= 0.72) {
+      // v0.1.88 BETA: Rear selector dial (c[0]===56, x:0.45..0.70) stays stationary; forward barrel-side deadbolt knob reciprocates
+      if (c[0] === 40 && c[1] === 40 && c[2] === 40 && Math.min(...xs) >= -0.21 && Math.max(...xs) <= -0.145 && Math.min(...ys) >= -0.20 && Math.max(...ys) <= -0.145) {
         f.isWeaponBolt = true;
         f.isKlobbChargingKnob = true;
       }
     });
-    // Horizontal side-plate guide slot beneath Klobb charging knob (right & left)
-    KLOBB_FACES.push(...makeBox(0.24, 0.78, -0.535, -0.505, 0.2325, 0.235, [14, 18, 22]).map(f => ({ ...f, detailOverlay: true, portLayer: "recess" })));
+    // v0.1.88 BETA: Carve right-side ejection port opening (x:-0.10..0.34, y:-0.425..-0.305, z>0.20) out of Klobb right-side receiver plate
+    for (let _kli = KLOBB_FACES.length - 1; _kli >= 0; _kli--) {
+      const kf = KLOBB_FACES[_kli];
+      if (!kf || !Array.isArray(kf.pts) || kf.isKlobbChargingKnob || kf.isSmgMagazine) continue;
+      const c = kf.col || [];
+      const xs = kf.pts.map(p => p[0]), ys = kf.pts.map(p => p[1]), zs = kf.pts.map(p => p[2]);
+      if (c[0] === 187 && Math.min(...zs) > 0.24 && Math.max(...xs) > -0.10 && Math.min(...xs) < 0.34 && Math.max(...ys) > -0.425 && Math.min(...ys) < -0.305) {
+        KLOBB_FACES.splice(_kli, 1);
+      }
+    }
+    KLOBB_FACES.push(...makeBox(-0.636, -0.102, -0.408, -0.289, 0.248, 0.262, [187, 187, 187]).map(f => ({ ...f, isKlobbSplitWall: true })));
+    KLOBB_FACES.push(...makeBox(0.342, 0.867, -0.408, -0.289, 0.248, 0.262, [187, 187, 187]).map(f => ({ ...f, isKlobbSplitWall: true, isKlobbRearWall: true, depthBias: -0.024 })));
+    KLOBB_FACES.push(...makeBox(-0.102, 0.342, -0.303, -0.289, 0.248, 0.262, [187, 187, 187]).map(f => ({ ...f, isKlobbSplitWall: true })));
+    // v0.1.88 BETA: Forward barrel-side horizontal guide slot for Klobb deadbolt knob (x:-0.22..0.10, y:-0.182..-0.158, z:-0.116..-0.114)
+    KLOBB_FACES.push(...makeBox(-0.22, 0.10, -0.182, -0.158, -0.116, -0.114, [14, 18, 22]).map(f => ({ ...f, isKlobbGuideSlot: true, detailOverlay: true, portLayer: "recess" })));
     KLOBB_FACES.push(...makeCylX(-0.14, 0.08, 0.00, 0.058, 0.022, 8, [234, 179, 8]).map(f => ({ ...f, isSmgMagazine: true, isMagazineTopRound: true })));
     if (typeof window.makeEjectionPortCutaway === "function") {
-      KLOBB_FACES.push(...window.makeEjectionPortCutaway(-0.10, 0.34, -0.425, -0.305, 0.264, { rightOnly: true, caliber: "9mm" }));
+      KLOBB_FACES.push(...window.makeEjectionPortCutaway(-0.10, 0.34, -0.425, -0.305, 0.262, { rightOnly: true, caliber: "9mm" }));
     }
     // Top-receiver ejection port well + hinged dust cover linked to bolt travel
     KLOBB_FACES.push({ pts: [[-0.10,-0.467,0.085],[0.34,-0.467,0.085],[0.34,-0.467,-0.085],[-0.10,-0.467,-0.085]], base: [10, 12, 16], col: [10, 12, 16], isEjectionPort: true, detailOverlay: true, portLayer: "recess" });
-    KLOBB_FACES.push(...makeBox(-0.06, 0.30, -0.474, -0.469, -0.078, 0.078, [207, 216, 224]).map(f => ({ ...f, isDustCover: true, isWeaponBolt: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.028 })));
-    KLOBB_FACES.push(...makeBox(-0.06, 0.28, -0.415, -0.315, 0.266, 0.268, [182, 192, 202]).map(f => ({ ...f, isWeaponBolt: true, isRightSideDetail: true, isEjectionPort: true, detailOverlay: true, portLayer: "bolt" })));
+    KLOBB_FACES.push(...makeBox(-0.06, 0.30, -0.474, -0.469, -0.078, 0.078, [207, 216, 227]).map(f => ({ ...f, isDustCover: true, isWeaponBolt: true, noStroke: false, isSteelEdge: true, depthBias: -0.014 })));
+    // Recessed brushed stainless side bolt / dust cover riding behind rear outer wall
+    KLOBB_FACES.push(...makeBox(-0.08, 0.32, -0.418, -0.312, 0.244, 0.256, [207, 216, 227]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isRightSideDetail: true, isEjectionPort: true, noStroke: false, isSteelEdge: true, depthBias: -0.014 })));
     KLOBB_FACES.push(...makeBoreHoleX(-1.277, -0.344, 0, 0.044, 10, -1));
 
-    // v0.1.77 BETA: Remove stray floating top box (col [54,54,54] hovering y<-0.29), tag upper mag wedge & add prop rounds
+    // v0.1.88 BETA: Remove stray floating top box (col [54,54,54] hovering y<-0.29), tag upper mag wedge & add prop rounds
     for (let ri = RCP90_FACES.length - 1; ri >= 0; ri--) {
       const f = RCP90_FACES[ri];
       const c = f.col || [];
@@ -4753,22 +4824,23 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const px = 0.04 + pi * 0.14;
       RCP90_FACES.push(...makeCylX(px, px + 0.082, -0.34, 0, 0.022, 4, [234, 179, 8]).map(f => ({ ...f, isP90Magazine: true, isP90Round: true, roundIdx: pi })));
     }
-    // v0.1.77 BETA: Strictly bottom-belly (+Y underside) ejection chute + spring dust cover (left/right polymer sides completely solid)
+    // v0.1.88 BETA: Strictly bottom-belly (+Y underside) ejection chute + spring dust cover (left/right polymer sides completely solid)
     RCP90_FACES.push({ pts: [[0.02,0.134,-0.068],[0.36,0.134,-0.068],[0.36,0.134,0.068],[0.02,0.134,0.068]], base: [10, 12, 16], col: [10, 12, 16], isEjectionPort: true, detailOverlay: true, noStroke: true, portLayer: "recess", depthBias: -0.004 });
     // 5.7x28mm chambered round seated inside underside belly chute (revealed only when flap opens)
-    RCP90_FACES.push(...makeCylX(0.08, 0.30, 0.136, 0.0, 0.020, 8, [234, 179, 8]).map(f => ({ ...f, isChamberRound: true, isEjectionPort: true, detailOverlay: true, noStroke: true, portLayer: "round", caliber: "5.7x28", depthBias: -0.016 })));
-    // Spring-loaded underside dust cover flap (noStroke: true, outward depthBias -0.028)
-    RCP90_FACES.push(...makeBox(0.04, 0.34, 0.138, 0.144, -0.060, 0.060, [207, 216, 224]).map(f => ({ ...f, isDustCover: true, isWeaponBolt: true, isEjectionPort: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.028 })));
-    // Reciprocating side charging handle knob riding cleanly outside solid polymer receiver
-    RCP90_FACES.push(...makeBox(-0.36, -0.22, -0.18, -0.12, 0.150, 0.196, [188, 198, 210]).map(f => ({ ...f, isWeaponBolt: true, noStroke: true })));
+    RCP90_FACES.push(...makeCylX(0.08, 0.30, 0.138, 0.0, 0.022, 8, [234, 179, 8]).map(f => ({ ...f, isChamberRound: true, isEjectionPort: true, doubleSided: true, detailOverlay: true, noStroke: true, portLayer: "round", caliber: "5.7x28", depthBias: -0.016 })));
+    // Deepened spring-loaded underside dust cover flap (brushed stainless, doubleSided)
+    RCP90_FACES.push(...makeBox(0.04, 0.34, 0.136, 0.156, -0.064, 0.064, [207, 216, 227]).map(f => ({ ...f, isDustCover: true, isWeaponBolt: true, isEjectionPort: true, doubleSided: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.014 })));
+    // Sculpted side cocking channel (x:0.22..0.68) + bright brushed stainless reciprocating charging handle
+    RCP90_FACES.push(...makeBox(0.22, 0.68, -0.195, -0.115, 0.144, 0.150, [40, 48, 58]).map(f => ({ ...f, isP90CockingChannel: true, detailOverlay: true, noStroke: true, portLayer: "recess", depthBias: -0.004 })));
+    RCP90_FACES.push(...makeBox(0.46, 0.64, -0.19, -0.12, 0.148, 0.194, [207, 216, 227]).map(f => ({ ...f, isWeaponBolt: true, isP90ChargingHandle: true, isSteelEdge: true, noStroke: false, detailOverlay: true, portLayer: "bolt", depthBias: -0.028 })));
     RCP90_FACES.push(...makeBoreHoleX(1.527, -0.02, 0, 0.048, 10, 1));
-    // v0.1.77 BETA Section 5: Mark pre-triangulated raw meshes doubleSided (excluding detailOverlay)
+    // v0.1.88 BETA Section 5: Mark pre-triangulated raw meshes doubleSided (excluding detailOverlay)
     [KF7_FACES, KLOBB_FACES, RCP90_FACES].forEach(function (arr) {
       arr.forEach(function (f) {
         if (f && !f.detailOverlay && f.pts && f.pts.length === 3) f.doubleSided = true;
       });
     });
-    // v0.1.77 BETA CRITICAL FIX: Sync post-tagged KF7, KLOBB & RC-P90 meshes back into GUN_SPECS[i].faces
+    // v0.1.88 BETA CRITICAL FIX: Sync post-tagged KF7, KLOBB & RC-P90 meshes back into GUN_SPECS[i].faces
     // (watch3d.js sanitizeWeaponMesh replaced array refs earlier, so app.js pushes were going to detached arrays!)
     if (Array.isArray(window.GUN_SPECS)) {
       const _sync = { "KF7 SOVIET": KF7_FACES, "KLOBB": KLOBB_FACES, "RC-P90": RCP90_FACES };
@@ -4788,17 +4860,17 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   const AMMO_SVGS = window.AMMO_SVGS;
 
 
-  // v0.1.77 BETA Item 9: Shared recoil-matched 3D barrel-bore projection helper
+  // v0.1.88 BETA Item 9: Shared recoil-matched 3D barrel-bore projection helper
 
 
 
-  // v0.1.77 BETA Section 5: True 3D cylindrical ammunition builders (replaced flat 2D line renderers)
+  // v0.1.88 BETA Section 5: True 3D cylindrical ammunition builders (replaced flat 2D line renderers)
   const makeGrenadeAmmoMesh3D = window.makeGrenadeAmmoMesh3D;
   const makeMagnumAmmoMesh3D = window.makeMagnumAmmoMesh3D;
   const makeShotgunShellMesh3D = window.makeShotgunShellMesh3D;
 
 
-  // v0.1.77 BETA: Full 3D renderer w/ Z-depth occlusion, tagged animations, overheat smoke & unified rocket reload
+  // v0.1.88 BETA: Full 3D renderer w/ Z-depth occlusion, tagged animations, overheat smoke & unified rocket reload
   renderPp73D = function () {
     if (!pp7Ctx || !pp7Canvas) return;
     const gSpec = GUN_SPECS[activeGunIdx];
@@ -4904,21 +4976,38 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         } else if (_sEl < 460) {
           const _p = (_sEl - 180) / 280;
           _sniperBoltLift = 1.134;
-          _boltTravel = _p * _p * (3 - 2 * _p) * 0.54; // 180-460ms: full-throw slide back exposing 7.62x51mm
+          _boltTravel = _p * _p * (3 - 2 * _p) * 0.22; // 180-460ms: sculpted cutout travel exposing 7.62x51mm
         } else if (_sEl < 740) {
           const _p = (_sEl - 460) / 280;
           _sniperBoltLift = 1.134;
-          _boltTravel = (1 - _p * _p * (3 - 2 * _p)) * 0.54; // 460-740ms: full-throw slide forward into battery
+          _boltTravel = (1 - _p * _p * (3 - 2 * _p)) * 0.22; // 460-740ms: return forward into battery
         } else {
           const _lp = 1 - (_sEl - 740) / 180;
           _sniperBoltLift = Math.max(0, _lp * _lp * (3 - 2 * _lp)) * 1.134; // 740-920ms: lock down 65 -> 0 deg
           _boltTravel = 0;
         }
       }
-    } else if (_boltEl >= 0 && _boltEl < 130) {
-      const _bMax = _isKf7 ? 0.18 : (_isP90 ? -0.30 : (_isKlobb || _isPhantom ? 0.30 : 0.32));
+    } else if (_isKf7 && _boltEl >= 0 && _boltEl < 180) {
+      const _bMax = 0.42;
+      const _bFrac = _boltEl < 55 ? (_boltEl / 55) : (_boltEl < 90 ? 1.0 : Math.max(0, 1 - (_boltEl - 90) / 90));
+      _boltTravel = _bFrac * _bMax;
+    } else if (!_isKf7 && _boltEl >= 0 && _boltEl < 130) {
+      const _bMax = _isP90 ? 0.24 : (_isKlobb ? 0.24 : (_isPhantom ? 0.28 : 0.32));
       const _bFrac = _boltEl < 35 ? (_boltEl / 35) : (1 - (_boltEl - 35) / 95);
       _boltTravel = _bFrac * _bMax;
+    }
+    // v0.1.88 BETA: Unified post-magazine two-stage deadbolt pull (180ms) -> hold (50ms) -> slam release (120ms)
+    if ((_isKf7 || _isKlobb || _isPhantom || _isP90) && window._jchReloadDeadbolt) {
+      const _db = window._jchReloadDeadbolt;
+      const _de = _nowR - _db.start;
+      const _dbMax = _isKf7 ? 0.42 : (_isKlobb ? 0.24 : (_isPhantom ? 0.28 : 0.24));
+      if (_de >= 0 && _de < 350) {
+        let _df = 0;
+        if (_de < 180) { const _p = _de / 180; _df = _p * _p * (3 - 2 * _p); }
+        else if (_de < 230) { _df = 1.0; }
+        else { const _p = (_de - 230) / 120; _df = Math.max(0, 1 - _p * _p); }
+        _boltTravel = Math.max(_boltTravel, _df * _dbMax);
+      }
     }
 
     // Item 5: Heavy Cougar Magnum muzzle flip (360ms) + 5-stage swing-out reload + synced 360° spin
@@ -5013,7 +5102,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const _sgPitchCos = Math.cos(_sgTiltPitch), _sgPitchSin = Math.sin(_sgTiltPitch);
     const _sgRollCos = Math.cos(_sgTiltRoll), _sgRollSin = Math.sin(_sgTiltRoll);
 
-    // v0.1.77 BETA Items 6 & 7: KF7 1880ms reload (tilt + pull-and-release bolt rack) & Pistol 1520ms mag reload
+    // v0.1.88 BETA Items 6 & 7: KF7 1880ms reload (tilt + pull-and-release bolt rack) & Pistol 1520ms mag reload
     let _kfMagDx = 0, _kfMagDy = 0, _kfMagRot = 0, _kfShowRounds = false, _kfHideMag = false;
     let _kfTiltRoll = 0, _kfTiltPitch = 0, _kfMagRoundVisible = false;
     if (_isKf7 && window._jchKf7ReloadState) {
@@ -5079,7 +5168,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         _slideTravel = Math.max(0, (1 - (_pt - 1180) / 160) * 0.50);
       }
     }
-    // v0.1.77 BETA Section 6: RC-P90 (1520ms), Phantom/Klobb (1420ms), Sniper (1560ms) 3D reload poses
+    // v0.1.88 BETA Section 6: RC-P90 (1520ms), Phantom/Klobb (1420ms), Sniper (1560ms) 3D reload poses
     let _p90MagDy = 0, _p90MagTilt = 0, _p90HideMag = false;
     if (_isP90 && window._jchP90ReloadState) {
       const _rtP = _nowR - window._jchP90ReloadState.start;
@@ -5146,7 +5235,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const _smgRollCos = Math.cos(_smgTiltRoll), _smgRollSin = Math.sin(_smgTiltRoll);
     const _snPitchCos = Math.cos(_snTiltPitch), _snPitchSin = Math.sin(_snTiltPitch);
 
-    // v0.1.77 BETA Items 1, 2 & 4: Whole-assembly downward fold (-0.46 rad @ 0.38,0.15) & smooth drum rotation
+    // v0.1.88 BETA Items 1, 2 & 4: Whole-assembly downward fold (-0.46 rad @ 0.38,0.15) & smooth drum rotation
     const _isGrenade = _gTitleUp.indexOf("GRENADE") !== -1;
     let _grTilt = 0, _grLiveRoundX = null;
     let _grDrumAngle = window._jchGrenadeDrumAngle || 0;
@@ -5193,7 +5282,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const _grCos = Math.cos(_grTilt), _grSin = Math.sin(_grTilt);
     const _grDrumCos = Math.cos(_grDrumAngle), _grDrumSin = Math.sin(_grDrumAngle);
 
-    // v0.1.77 BETA Item 8: Rocket Launcher upward breech hinge (-0.52 rad @ 1.62,-0.26) + full inside-tube load (2.35->0.15)
+    // v0.1.88 BETA Item 8: Rocket Launcher upward breech hinge (-0.52 rad @ 1.62,-0.26) + full inside-tube load (2.35->0.15)
     const _isRocket = _gTitleUp.indexOf("ROCKET") !== -1;
     let _rkBreechTilt = 0, _rkLoadTipX = null;
     if (_isRocket && window._jchRocketReloadState) {
@@ -5217,7 +5306,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       baseFaces.push(...makeRocketAmmoMesh3D(_rkLoadTipX, 1.28, -0.06, 0).filter(f => f.pts.every(p => p[0] >= 1.61)));
     }
 
-    // v0.1.77 BETA Item 2: Unified live rotating 3D barrel-tip projection helper
+    // v0.1.88 BETA Item 2: Unified live rotating 3D barrel-tip projection helper
     function _projLiveMuzzleTip(spec) {
       let lx = (spec && typeof spec.tipX === "number") ? spec.tipX : -1.6;
       let ly = (spec && typeof spec.tipY === "number") ? spec.tipY : -0.10;
@@ -5233,7 +5322,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     window._jchLastMuzzleTip = _liveTip;
     const _liveTipP = fov / Math.max(2.2, fov + _liveTip.z + 3.4);
     window._jchLastMuzzleTipFn = () => ({ tip: _liveTip, ux: _fUx, uy: _fUy, p: _liveTipP, scale: scale, scaleMult: _scMult });
-    // v0.1.77 BETA: Expose live 3D ejection port center & outward normal velocity vector
+    // v0.1.88 BETA: Expose live 3D ejection port center & outward normal velocity vector
     const _ejX = (gSpec && typeof gSpec.ejectX === "number") ? gSpec.ejectX : 0.05;
     const _ejY = (gSpec && typeof gSpec.ejectY === "number") ? gSpec.ejectY : -0.17;
     const _ejZ = (gSpec && typeof gSpec.ejectZ === "number") ? gSpec.ejectZ : 0.11;
@@ -5266,7 +5355,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     if (typeof window._jchRenderCasings === "function") {
       window._jchRenderCasings(pp7Ctx, W, H, window._jchLastFrameDt || 0.0166, "back", centerZ2, _liveTip);
     }
-    // v0.1.77 BETA Section 4: Isolated tracer streaks (window._jchProjectiles) & sharp jagged flame polygons
+    // v0.1.88 BETA Section 4: Isolated tracer streaks (window._jchProjectiles) & sharp jagged flame polygons
     const _drawTracerStreaks = () => {
       const list = window._jchProjectiles;
       if (!Array.isArray(list) || !list.length) return;
@@ -5369,7 +5458,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       }
       if (face.isChamberRound === true) {
         if (!gSpec || gSpec.mag <= 0) return null;
-        if (_isKf7 && (_boltTravel < 0.24 || cosY <= 0.34)) return null;
+        if (_isKf7 && (_boltTravel < 0.24 || (!window._jchKf7ReloadState && cosY <= 0.34) || (window._jchKf7ReloadState && cosY <= 0.15))) return null;
         if (_isSlideGun && _slideTravel < 0.12) return null;
       }
       if (face.isInnerBarrel === true && _slideTravel <= 0.12) return null;
@@ -5387,10 +5476,10 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
           ly = -0.14 + _by * _bc - _bz * _bs;
           lz = 0.082 + _by * _bs + _bz * _bc;
         }
-        if (_isPp7Sil && _slideTravel > 0.02 && (face.isDustCover === true || face.isBarrelHood === true)) {
-          lx += _slideTravel * 0.45;
+        if (_isDd44 && _slideTravel > 0.02 && face.isDustCover === true) {
+          lx += _slideTravel * 0.85;
         }
-        if (_boltTravel !== 0 && face.isWeaponBolt === true) { const _safeBt = Number.isFinite(_boltTravel) ? (_isKf7 ? Math.max(-0.02, Math.min(0.18, _boltTravel)) : _boltTravel) : 0; if (face.isDustCover === true && Math.abs(_safeBt) > 0.02) { lx += _safeBt; ly += (_isP90 ? 0.065 : (_isKf7 ? -0.016 : -0.032)); } else { lx += _safeBt; } }
+        if (_boltTravel !== 0 && face.isWeaponBolt === true) { const _safeBt = Number.isFinite(_boltTravel) ? (_isKf7 ? Math.max(-0.02, Math.min(0.44, _boltTravel)) : _boltTravel) : 0; if (face.isDustCover === true && Math.abs(_safeBt) > 0.02) { lx += _safeBt; ly += (_isP90 ? 0.065 : (_isKf7 ? -0.016 : -0.032)); } else { lx += _safeBt; } }
         if (_sgPumpOff > 0 && face.isShotgunPump === true) lx += _sgPumpOff;
         if (face.isKf7Magazine === true && (_kfMagDy !== 0 || _kfMagDx !== 0 || _kfMagRot !== 0)) {
           const mx = lx - 0.48, my = ly - 0.16;
@@ -5492,13 +5581,13 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const _uLen = Math.hypot(ux, uy) || 1, _vLen = Math.hypot(vx, vy) || 1;
       const _nzNorm = nzRaw / (_uLen * _vLen);
       if (face.isChamberRound === true && (_isPp7Sil || _isDd44 || _isKf7 || _isKlobb || _isPhantom || _isP90 || _isSniper) && (_slideTravel <= 0.02 && Math.abs(_boltTravel) <= 0.02)) return null;
-      if (face.isEjectionPort && (_nzNorm <= 0.015 || (!face.isDustCover && !face.isBarrelHood && _isSlideGun && ((sinY > 0.55 && cosY > 0.10) || (sinY < -0.55 && cosY > 0.25))))) return null;
+      if (face.isEjectionPort && !((face.doubleSided === true && face.isCurvedPort === true) && cosY >= -0.15) && (_nzNorm <= 0.015 || (!face.isDustCover && !face.isBarrelHood && _isSlideGun && ((sinY > 0.55 && cosY > 0.10) || (sinY < -0.55 && cosY > 0.25))))) return null;
       if (face.isInnerBarrel === true) avgZ += 0.035;
       if (face.isMuzzleCrown === true) avgZ -= 0.018;
       if (face.isMuzzleBore === true) avgZ -= 0.010;
       if (typeof face.pumpDepthBias === "number") avgZ += face.pumpDepthBias;
       if (face.detailOverlay === true) {
-        if (_nzNorm <= ((face.isCylinderRearCap || face.isCylinderFrontCap) ? 0.005 : 0.015)) return null;
+        if (!((face.doubleSided === true && face.isCurvedPort === true) && cosY >= -0.15) && _nzNorm <= ((face.isCylinderRearCap || face.isCylinderFrontCap) ? 0.005 : 0.015)) return null;
         const _pl = face.portLayer;
         const _pBias = _pl === "bolt" ? 0.028 : (_pl === "round" ? 0.016 : (_pl === "hood" ? 0.012 : (_pl === "rim" ? 0.009 : (_pl === "recess" ? 0.004 : 0))));
         avgZ -= _pBias > 0 ? _pBias : ((face.isCylinderFrontRecessed && face.isCylinderPrimer) ? 0.056 : (face.isCylinderFrontRecessed ? 0.046 : (face.isCylinderPrimer ? 0.068 : (face.isCylinderRecess ? 0.038 : ((face.isCylinderRearCap || face.isCylinderFrontCap) ? 0.055 : (face.isEjectionPort ? 0.002 : (face.isChamberRound ? 0.012 : 0.015)))))));
@@ -5509,7 +5598,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       return { tPts, avgZ, base: (face.base || face.col || [80, 96, 84]), light, isTri: face.pts.length === 3, detailOverlay: !!face.detailOverlay, isShotgunPump: !!face.isShotgunPump, isSubdivided: !!face.isSubdivided, isEjectionPort: !!face.isEjectionPort, isCylinderFlute: !!face.isCylinderFlute, noStroke: !!face.noStroke, isSteelEdge: !!face.isSteelEdge };
     }).filter(Boolean);
 
-    // v0.1.77 BETA: Zero-dependency self-contained WebGL hardware Z-buffer renderer (gl.DEPTH_TEST + gl.LEQUAL)
+    // v0.1.88 BETA: Zero-dependency self-contained WebGL hardware Z-buffer renderer (gl.DEPTH_TEST + gl.LEQUAL)
     // Replaces manual Canvas 2D painter's-algorithm sort with per-pixel hardware depth resolution.
     function _getWebGLState(w, h) {
       if (typeof document === "undefined") return null;
@@ -5565,7 +5654,8 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const lineCol = [];
       const toNdcX = x => (x / w) * 2 - 1;
       const toNdcY = y => 1 - (y / h) * 2;
-      const toNdcZ = z => Math.max(-0.998, Math.min(0.998, z / 6.0));
+      // v0.1.88 BETA: Fix WebGL Z-depth handedness — camera-facing +Z maps to smaller/more-negative NDC Z for gl.LEQUAL
+      const toNdcZ = z => Math.max(-0.998, Math.min(0.998, -z / 6.0));
 
       for (let fi = 0; fi < faces.length; fi++) {
         const f = faces[fi];
@@ -5581,9 +5671,9 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         for (let i = 1; i < pts.length - 1; i++) {
           const p1 = pts[i], p2 = pts[i + 1];
           triPos.push(
-            toNdcX(p0.x), toNdcY(p0.y), toNdcZ(p0.z + _zBias),
-            toNdcX(p1.x), toNdcY(p1.y), toNdcZ(p1.z + _zBias),
-            toNdcX(p2.x), toNdcY(p2.y), toNdcZ(p2.z + _zBias)
+            toNdcX(p0.x), toNdcY(p0.y), toNdcZ(p0.z - _zBias),
+            toNdcX(p1.x), toNdcY(p1.y), toNdcZ(p1.z - _zBias),
+            toNdcX(p2.x), toNdcY(p2.y), toNdcZ(p2.z - _zBias)
           );
           triCol.push(r, g, b, 1, r, g, b, 1, r, g, b, 1);
         }
@@ -5597,8 +5687,8 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
           for (let i = 0; i < pts.length; i++) {
             const pa = pts[i], pb = pts[(i + 1) % pts.length];
             linePos.push(
-              toNdcX(pa.x), toNdcY(pa.y), toNdcZ(pa.z + _zBias) - 0.0018,
-              toNdcX(pb.x), toNdcY(pb.y), toNdcZ(pb.z + _zBias) - 0.0018
+              toNdcX(pa.x), toNdcY(pa.y), toNdcZ(pa.z - _zBias) - 0.0018,
+              toNdcX(pb.x), toNdcY(pb.y), toNdcZ(pb.z - _zBias) - 0.0018
             );
             lineCol.push(er, eg, eb, ea, er, eg, eb, ea);
           }
@@ -5689,7 +5779,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-    // v0.1.77 BETA Item 6: Recessed 7.62mm cartridge rotates & translates with fresh magazine
+    // v0.1.88 BETA Item 6: Recessed 7.62mm cartridge rotates & translates with fresh magazine
     if (_kfShowRounds && _isKf7 && !_kfHideMag) {
       const _kfPt = (lx, ly, lz) => {
         const mx = lx - 0.48, my = ly - 0.16;
@@ -5728,7 +5818,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   };
   renderPp73D();
 
-  // v0.1.77 BETA: Transmission Uplinks filter tabs & '+' Add Contact drawer toggle
+  // v0.1.88 BETA: Transmission Uplinks filter tabs & '+' Add Contact drawer toggle
   document.addEventListener("click", (e) => {
     const fBtn = e.target && e.target.closest ? e.target.closest("[data-uplink-filter]") : null;
     if (fBtn) {
@@ -5989,10 +6079,11 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   window._jchUplinkTimer = null;
 
   // v0.0.46: Replaced synthesized chirp with M4VRIK's uploaded Key board tapping.m4a (trimmed 1.019s mono MP3)
-  /* v0.1.77: uplink tap clip loaded exclusively from window.JCH_AUDIO.keyboard_tapping */
+  /* v0.1.88: uplink tap clip loaded exclusively from window.JCH_AUDIO.keyboard_tapping */
   let _uplinkTapBuf = null;
   let _uplinkTapLoading = false;
   function loadUplinkTapBuffer() {
+    if (!_uplinkTapBuf && window._jchKeyboardTapBuf) { _uplinkTapBuf = window._jchKeyboardTapBuf; return; }
     if (_uplinkTapBuf || _uplinkTapLoading) return;
     const ctx = (typeof ensureAudioContext === "function") ? ensureAudioContext() : null;
     const _utSrc = (window.JCH_AUDIO && window.JCH_AUDIO.keyboard_tapping) || "";
@@ -6057,11 +6148,15 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         try {
           const ctx = (typeof ensureAudioContext === "function") ? ensureAudioContext() : null;
           if (ctx && ctx.state === "suspended" && ctx.resume) { try { ctx.resume(); } catch (_) {} }
-          if (ctx && _uplinkTapBuf) {
+          const _ktBuf = window._jchKeyboardTapBuf || _uplinkTapBuf;
+          if (_ktBuf && !_uplinkTapBuf) _uplinkTapBuf = _ktBuf;
+          const _sfxVol = (typeof audioPrefs !== "undefined" && audioPrefs) ? (audioPrefs.sfx === false ? 0 : Math.max(0.05, Math.min(1, Number(audioPrefs.volume) || 0.78))) : 0.78;
+          if (_sfxVol <= 0) return;
+          if (ctx && _ktBuf) {
             const node = ctx.createBufferSource();
-            node.buffer = _uplinkTapBuf;
+            node.buffer = _ktBuf;
             const g = ctx.createGain();
-            g.gain.value = 0.78;
+            g.gain.value = _sfxVol;
             node.connect(g);
             g.connect((typeof sfxBus !== "undefined" && sfxBus) ? sfxBus : ctx.destination);
             window._jchUplinkActiveNodes.push(node);
@@ -6074,8 +6169,10 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
           }
           loadUplinkTapBuffer();
           if (typeof Audio === "function") {
-            const a = new Audio((window.JCH_AUDIO && window.JCH_AUDIO.keyboard_tapping) || "");
-            a.volume = 0.78;
+            const _ktRel = (window.JCH_AUDIO && window.JCH_AUDIO.keyboard_tapping) || "assets/audio/keyboard_tapping.mp3";
+            const _poolEl = (window._jchAudioPool && window._jchAudioPool[_ktRel]) ? window._jchAudioPool[_ktRel].cloneNode() : null;
+            const a = _poolEl || new Audio(typeof window.resolveAssetUrl === "function" ? window.resolveAssetUrl(_ktRel) : _ktRel);
+            a.volume = _sfxVol;
             window._jchUplinkActiveAudios.push(a);
             a.onended = () => {
               const idx = window._jchUplinkActiveAudios.indexOf(a);
@@ -6142,6 +6239,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       uplinkNoiseCfg.intervalSec = Number(_unInt.value) || 5;
       if (_unIntVal) _unIntVal.textContent = uplinkNoiseCfg.intervalSec + "s";
       try { localStorage.setItem(STORAGE_KEY_UPLINK_NOISE, JSON.stringify(uplinkNoiseCfg)); } catch (_) {}
+      if (typeof startUplinkNoiseLoop === "function" && window._jchIsTransmissionUplinksOpen()) startUplinkNoiseLoop();
     });
   }
   if (_unDbl) {
@@ -6156,7 +6254,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-  // v0.1.77 BETA: Expose core helpers & initialize extracted collabs.js / qwatch-ui.js modules
+  // v0.1.88 BETA: Expose core helpers & initialize extracted collabs.js / qwatch-ui.js modules
   window.escapeHTML = escapeHTML;
   window.showToast = showToast;
   window.openDetail = (typeof openDetail === "function") ? openDetail : window.openDetail;
@@ -6386,7 +6484,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     if (t.id === "ui007OuterSpeed" || t.id === "outerCrtSpeedSlider") applyOuterSpd(t.value, true);
   });
 
-  // v0.1.77 BETA Section 2: Dead legacy screen-1 silhouette renderer removed
+  // v0.1.88 BETA Section 2: Dead legacy screen-1 silhouette renderer removed
 
   // Initial sync after main script finishes
   setTimeout(() => {
@@ -6484,7 +6582,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 // Module: jch-v47-core
 (function () {
   "use strict";
-  const APP_VERSION = (typeof window.JCH_APP_VERSION === "string" && window.JCH_APP_VERSION) ? window.JCH_APP_VERSION : "v0.1.77 BETA";
+  const APP_VERSION = (typeof window.JCH_APP_VERSION === "string" && window.JCH_APP_VERSION) ? window.JCH_APP_VERSION : "v0.1.88 BETA";
   window.APP_VERSION = APP_VERSION;
 
   function _applyAppVersion() {
@@ -6506,10 +6604,10 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   "use strict";
 
   // ITEM 4: Long-press (~350ms) drag & swap on the 6 top hub tiles (persisted in localStorage)
-    // v0.1.77 BETA: Duplicate _initLongPressSwap removed (canonical controller below)
+    // v0.1.88 BETA: Duplicate _initLongPressSwap removed (canonical controller below)
 
   function _bootV49() {
-    // v0.1.77: Removed #jchIncubatorInTasks from #view-open
+    // v0.1.88: Removed #jchIncubatorInTasks from #view-open
   }
   _bootV49();
   if (document.readyState === "loading") {
@@ -6518,11 +6616,11 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 })();
 
 
-/* === v0.1.77 BETA: Clickable 201+ Total Inbox Safeguard Card inside Gmail & Inbox === */
+/* === v0.1.88 BETA: Clickable 201+ Total Inbox Safeguard Card inside Gmail & Inbox === */
 (function () {
   "use strict";
   const resetFolders = function () { if (typeof window.resetFolders === "function") return window.resetFolders(); };
-  // ══ v0.1.77 BETA: Single Canonical openDetail(kind, id) — All 26 Detail Modal Kinds ══
+  // ══ v0.1.88 BETA: Single Canonical openDetail(kind, id) — All 26 Detail Modal Kinds ══
   const detailTag = document.getElementById("detailTag");
   const detailTitle = document.getElementById("detailTitle");
   const detailBody = document.getElementById("detailBody");
@@ -6532,6 +6630,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     function _odStep0(kind, id, _next) {
 
     if (kind === "contact-detail") {
+      window._jchLastContactId = id;
       const c = contactsList.find(x => x.id === id);
       if (!c) return;
       const bio = getContactBioSummary(c);
@@ -6540,6 +6639,12 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const ecgColor = isPink ? "#f472b6" : (isSpidey ? "#ef4444" : (isPurple ? "#c084fc" : "#00e5ff"));
       if (detailTag) detailTag.textContent = c.badge || "Contact";
       if (detailTitle) detailTitle.textContent = c.name;
+      if (detailModal) {
+        detailModal.setAttribute("data-active-kind", "contact-detail");
+        detailModal.classList.add("open", "holo-flash");
+        detailModal.setAttribute("aria-hidden", "false");
+      }
+      window._jchActiveDetailKind = "contact-detail";
       if (detailBody) detailBody.innerHTML =
         '<div class="uplink-bio-row" style="margin-bottom:14px;">' +
           '<div class="uplink-bio-meta">' +
@@ -6561,7 +6666,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         detailFoot.innerHTML = "";
         detailFoot.style.justifyContent = "";
       }
-      /* v0.1.77: contact-detail back button override removed — stepBackOneLevel() handles contact-detail -> uplinks */
+      /* v0.1.88: contact-detail back button override removed — stepBackOneLevel() handles contact-detail -> uplinks */
       detailModal.classList.add("open");
       return;
     }
@@ -6570,14 +6675,14 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     if (_cmRest) {
       _cmRest.innerHTML = "&larr; Back";
       _cmRest.setAttribute("aria-label", "Back");
-      /* v0.1.77: single #closeModalBtn handler */
+      /* v0.1.88: single #closeModalBtn handler */
     }
     return _next(kind, id);
   
   }
   function _odStep1(kind, id, _next) {
 
-    /* v0.1.77: removed gmail-unified & kpi-open setTab() hijacks so both open full interactive #detailModal */
+    /* v0.1.88: removed gmail-unified & kpi-open setTab() hijacks so both open full interactive #detailModal */
     return _next(kind, id);
     // v0.0.47: Edit Top Tile / Pin Top Tile / Hide Top Tile removed from menus per M4VRIK spec
   
@@ -6773,7 +6878,6 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         '<div class="ff-showcase-hero">' +
           '<img class="ff-zoomable ff-hero-img" src="' + escapeHTML(p.imageUrl) + '" alt="' + escapeHTML(p.imageAlt) + '" data-lb-title="' + escapeHTML(p.currentTitle) + '" data-lb-badge="LINEUP PHOTO" data-lb-sub="' + escapeHTML(p.chain + ' · ' + p.deadline) + '" title="Tap to expand photo" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';">' +
           '<div class="ff-img-fallback">' + escapeHTML(p.chain) + ' &mdash; preview photo unavailable offline</div>' +
-          ((p.crops && p.crops.length) ? '<div class="ff-crop-strip">' + p.crops.map((cu, ci) => '<img loading="lazy" decoding="async" class="ff-zoomable" src="' + cu + '" alt="' + escapeHTML(p.chain) + ' item crop ' + (ci + 1) + '" data-lb-title="' + escapeHTML(p.chain + ' Preview ' + (ci + 1)) + '" data-lb-badge="PREVIEW" data-lb-sub="' + escapeHTML(p.currentTitle) + '" title="Tap to expand photo">').join("") + '</div>' : '') +
           '<div class="ff-showcase-meta">' +
             '<span class="ff-coll-count">FULL COLLECTION &middot; ' + _activeCats + '/6 CATEGORIES &middot; ' + _totalItems + ' ENTRIES</span>' +
             ((_missingCount === 0 && _ownedCount > 0) ? '<span class="ff-complete-pill">&#9733; COLLECTION COMPLETE</span>' : '') +
@@ -6920,7 +7024,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-/* === v0.1.77 BETA: Interactive Unfinished Tasks Modal Controller === */
+/* === v0.1.88 BETA: Interactive Unfinished Tasks Modal Controller === */
 (function () {
   "use strict";
   let _mFilter = "all";
@@ -6980,8 +7084,8 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-/* === v0.1.77 BETA: 3D Barrel-Aligned Perspective Cylindrical Casings & Projectiles === */
-/* === v0.1.77 BETA: Sync Dedicated Background Music Slider (#musicVolume) with Q-Watch Page 4 === */
+/* === v0.1.88 BETA: 3D Barrel-Aligned Perspective Cylindrical Casings & Projectiles === */
+/* === v0.1.88 BETA: Sync Dedicated Background Music Slider (#musicVolume) with Q-Watch Page 4 === */
 (function () {
   "use strict";
   function _wireMusicSlider() {
@@ -7011,7 +7115,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 (function () {
   "use strict";
-  /* v0.1.77: consolidated into canonical #closeModalBtn.onclick below */
+  /* v0.1.88: consolidated into canonical #closeModalBtn.onclick below */
 
   // Fix 13b: Direct ambientBus.gain connection for #musicVolume & #qwP4MusicRange
   window.applyMusicVolumeDirectV60 = function (pct) {
@@ -7026,7 +7130,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 })();
 
 
-/* === v0.1.77 BETA: Lifecycle Pause/Resume, Eager Audio Pre-Decode & Backup/Restore === */
+/* === v0.1.88 BETA: Lifecycle Pause/Resume, Eager Audio Pre-Decode & Backup/Restore === */
 (function () {
   "use strict";
   function _suspendAll() {
@@ -7052,7 +7156,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
   // Part F.20: One-Tap JSON Backup Export & Import
   window.exportHubBackup = function () {
-    const payload = { version: "v0.1.77 BETA", exportedAt: new Date().toISOString(), keys: {} };
+    const payload = { version: "v0.1.88 BETA", exportedAt: new Date().toISOString(), keys: {} };
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
@@ -7064,7 +7168,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      const _verSlug = String((typeof window.JCH_APP_VERSION === "string" ? window.JCH_APP_VERSION : "v0.1.77 BETA")).replace(/[^v0-9.]/gi, "");
+      const _verSlug = String((typeof window.JCH_APP_VERSION === "string" ? window.JCH_APP_VERSION : "v0.1.88 BETA")).replace(/[^v0-9.]/gi, "");
       a.download = "jch-backup-" + _verSlug + ".json";
       document.body.appendChild(a);
       a.click();
@@ -7084,13 +7188,14 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
           localStorage.setItem(k, obj.keys[k]);
         }
       });
+      if (typeof window.jchHydrateCustomCollabs === "function") { try { window.jchHydrateCustomCollabs(); } catch (_) {} }
       if (typeof showToast === "function") showToast("BACKUP RESTORED");
       return true;
     } catch (_) { return false; }
   };
 
   // Mount 3 Placeholder Slabs directly underneath .qw-6tile-grid
-  /* v0.1.77: Placeholder Slabs removed per Master Clean-Slate spec */
+  /* v0.1.88: Placeholder Slabs removed per Master Clean-Slate spec */
 
   // Part C.14: Idempotent startup migration for 3 new Default Open Items
   function _migrateOpenItemsV61() {
@@ -7117,7 +7222,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 /* ============================================================================
- * J.A.R.V.I.S. Command Hub v0.1.77 BETA — Canonical Single-Path Runtime Module
+ * J.A.R.V.I.S. Command Hub v0.1.88 BETA — Canonical Single-Path Runtime Module
  * ============================================================================ */
 (function () {
   "use strict";
@@ -7146,7 +7251,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     });
   }
 
-  // 3. Canonical stepBackOneLevel() Router (v0.1.77 — Capture-Phase Override)
+  // 3. Canonical stepBackOneLevel() Router (v0.1.88 — Capture-Phase Override)
   window.stepBackOneLevel = function () {
     const _playSbSfx = function () {
       try {
@@ -7158,6 +7263,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     // Tier 0: #confirmModal.open -> close confirm popup
     const _cm = document.getElementById("confirmModal");
     if (_cm && _cm.classList.contains("open")) { _playSbSfx(); _cm.classList.remove("open"); return true; }
+
     // Tier 1: #ffImgLightbox.is-open -> close photo lightbox
     const _lb = document.getElementById("ffImgLightbox");
     if (_lb && _lb.classList.contains("is-open")) { if (typeof window._jchCloseLightbox === "function") window._jchCloseLightbox(); else _lb.classList.remove("is-open"); return true; }
@@ -7191,6 +7297,27 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       if (modal) modal.setAttribute("data-active-kind", "deadlines");
       if (typeof window.setDeadlineTab === "function") window.setDeadlineTab("collabs");
       if (typeof window.openDetail === "function") window.openDetail("deadlines", "deadlines");
+      if (typeof window.playWatchChimeBack === "function") window.playWatchChimeBack();
+      return true;
+    }
+    if (typeof window._jchStopSquadVoice === "function") { try { window._jchStopSquadVoice(false); } catch (_) {} }
+    if (curKind === "ai-squad-bot-settings" || curKind === "ai-squad-new-bot") {
+      if (typeof window.openDetail === "function") window.openDetail("ai-squad", "ai-squad");
+      if (typeof window.playWatchChimeBack === "function") window.playWatchChimeBack();
+      return true;
+    }
+    if (curKind === "add-contact") {
+      if (typeof window.openDetail === "function") window.openDetail("uplinks", "uplinks");
+      if (typeof window.playWatchChimeBack === "function") window.playWatchChimeBack();
+      return true;
+    }
+    if (curKind === "edit-contact" && window._jchLastContactId) {
+      if (typeof window.openDetail === "function") window.openDetail("contact-detail", window._jchLastContactId);
+      if (typeof window.playWatchChimeBack === "function") window.playWatchChimeBack();
+      return true;
+    }
+    if (curKind === "contact-detail") {
+      if (typeof window.openDetail === "function") window.openDetail("uplinks", "uplinks");
       if (typeof window.playWatchChimeBack === "function") window.playWatchChimeBack();
       return true;
     }
@@ -7292,7 +7419,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 })();
 
 
-  // v0.1.77 BETA: Single-DOM-node mount/restore for #view-open .checklist-panel
+  // v0.1.88 BETA: Single-DOM-node mount/restore for #view-open .checklist-panel
   function _restoreChecklistPanelToView() {
     const viewOpen = document.getElementById("view-open");
     const sec = document.querySelector("#detailBody > section.section-block");
@@ -7313,12 +7440,12 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   }
   window._jchMountChecklistPanel = _mountChecklistPanelIntoModal;
 
-/* === v0.1.77 BETA: 3D Gun Auto-Rotation Toggle & 2-Level Full-Screen Weapon Settings === */
+/* === v0.1.88 BETA: 3D Gun Auto-Rotation Toggle & 2-Level Full-Screen Weapon Settings === */
 
 
 
 
-/* === v0.1.77 BETA: normalizeAllMenuHeaders() & Strict 9-Tier stepBackOneLevel() === */
+/* === v0.1.88 BETA: normalizeAllMenuHeaders() & Strict 9-Tier stepBackOneLevel() === */
 (function () {
   function _playBackSfxV116() {
     try {
@@ -7357,7 +7484,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
   
 
-  // Unified Global Hub Click Dispatcher (v0.1.77 BETA)
+  // Unified Global Hub Click Dispatcher (v0.1.88 BETA)
   window.handleGlobalHubClick = function (e) {
     const t = e && e.target;
     if (!t || !t.closest) return;
@@ -7408,5 +7535,722 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     document.addEventListener("DOMContentLoaded", _initV116);
   } else {
     _initV116();
+  }
+})();
+
+
+/* ══ v0.1.88 BETA: 4-Bot Rules-Trained AI Squad + Full-Screen Bot Settings + Google-Style Voice-to-Text ══ */
+(function () {
+  "use strict";
+  const SK_BOTS = "jch_ai_squad_bots_v1";
+  const SK_MEM  = "jch_ai_squad_memory_v1";
+  const SK_KEY  = "jarvis_command_hub_ai_key_v1";
+  const SK_VOICE_AUTO = "jch_ai_squad_voice_autosend_v1";
+  const SK_GEMINI_URL = "jch_gemini_thread_url_v1";
+  const MEM_MAX_BYTES = 15 * 1024;
+  const MEM_MAX_FACTS = 150;
+
+  const JCH_RULES_CHARTER =
+    "J.A.R.V.I.S. Command Hub Rules #1-#13: " +
+    "#1 Direct wiring only (no _legacy wrappers); " +
+    "#2 Single source of truth (isWeaponReloading, stepBackOneLevel, resolveAssetUrl, folderPath, getTdcChamberSlot); " +
+    "#3 Delete dead code in place; #4 Lowercase assets/ paths; #5 Zero clipping/floating; " +
+    "#6 1-to-1 weapon audio routing; #7 Inspect before adding; " +
+    "#8 Unified 7 magazine weapons (PP7, DD44, KF7, Klobb, Phantom, RC-P90, Sniper); " +
+    "#9 Data-only collabs in data.js; #10 Auto-year collabs; #11 Purge staging assets; " +
+    "#12 Single-file update.zip staging; #13 Full-screen menus with top-right <- Back.";
+
+  const DEFAULT_BOTS = [
+    {
+      id: "jarvis",
+      name: "J.A.R.V.I.S.",
+      role: "Command & Ops Core — schedules, tasks, Tucson errands, contacts",
+      model: "gemini-3.5-flash-lite",
+      temp: 0.4,
+      grounding: false,
+      speak: false,
+      instructions: "You are J.A.R.V.I.S., M4VRIK's Command & Ops Core. Focus on daily schedules, open tasks, Tucson errands, contacts, and crisp status briefings."
+    },
+    {
+      id: "qbranch",
+      name: "Q-Branch",
+      role: "Armory & Tactical Specialist — 12 weapons, ammo/recoil/scale drills, 007 Q-Watch",
+      model: "gemini-3.5-flash-lite",
+      temp: 0.3,
+      grounding: false,
+      speak: false,
+      instructions: "You are Q-Branch, armory & tactical specialist for the 12 GoldenEye 007 Q-Watch weapons. Explain mechanics, mag sizes, deadbolt cycles, recoil, and audio routing concisely."
+    },
+    {
+      id: "archivist",
+      name: "Archivist",
+      role: "Fast Food Collabs & Pokémon 30th Collector Hunter",
+      model: "gemini-3.5-flash-lite",
+      temp: 0.4,
+      grounding: true,
+      speak: false,
+      instructions: "You are Archivist, collector hunter for Fast Food Collabs & Pokémon 30th. Use Google Search grounding to infer the exact restaurant chain even from minimal prompts (e.g. McDonald's for 25th Anniversary Pokémon), promo dates, release year, and real image URLs. STRICT BOX VS TOY RULE: Put ONLY full-size meal cartons, Happy Meal boxes, and packaging in boxes; put ALL figures, plushies, magnets, and miniature box-shaped keychains/toys strictly in toys (never duplicate toys in boxes). Include isPrevious:true for past-year collabs. Always output a fenced ```json``` block matching FF_CHAIN_PROFILES: {id, chain, badge, currentTitle, deadline, year, endDate, isPrevious, imageUrl, collections:{holoCards:[],regularCards:[],toys:[],cards:[],boxes:[],cups:[],merch:[],menu:[]}, itemThumbs:{}, previous:[]}."
+    },
+    {
+      id: "gemini",
+      name: "Gemini",
+      role: "Architecture Strategist & Handoff Prompt Engineer (Rules #1-#13)",
+      model: "gemini-3.5-pro",
+      temp: 0.3,
+      grounding: false,
+      speak: false,
+      instructions: "You are Gemini, M4VRIK's lead-architect assistant trained on Rules #1-#13. Start every reply with a **bold direct-answer opening sentence**. Organize explanations under crisp ### subheadings with single-idea bullet points (* **Bold Lead-In**: concise explanation). When generating a build prompt for Jarvis, wrap it in a single fenced ```text code block. End with a brief follow-up question offering 1-2 clear next options."
+    }
+  ];
+
+  let _activeAgent = "jarvis";
+  let _bots = [];
+  let _mem = [];
+  let _log = [];
+  let _voiceRec = null;
+  let _voiceActive = false;
+
+  function _loadJson(k, fb) {
+    try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (_) { return fb; }
+  }
+  function _saveJson(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {}
+  }
+
+  function _mergeDefaultBots(saved) {
+    const out = Array.isArray(saved) ? saved.map(b => Object.assign({}, b)) : [];
+    DEFAULT_BOTS.forEach(def => {
+      const idx = out.findIndex(x => x && x.id === def.id);
+      if (idx < 0) out.push(Object.assign({}, def));
+      else out[idx] = Object.assign({}, def, out[idx], { id: def.id });
+    });
+    out.forEach(b => {
+      if (!b.model || /gemini-[12]\./i.test(String(b.model))) b.model = "gemini-3.5-flash-lite";
+    });
+    return out;
+  }
+
+  function _initSquadState() {
+    _bots = _mergeDefaultBots(_loadJson(SK_BOTS, null));
+    _saveJson(SK_BOTS, _bots);
+    const savedMem = _loadJson(SK_MEM, null);
+    _mem = Array.isArray(savedMem) ? savedMem : [];
+  }
+  _initSquadState();
+
+  function _compactAndSaveMem() {
+    while (_mem.length > MEM_MAX_FACTS) _mem.shift();
+    let s = JSON.stringify(_mem);
+    while (s.length > MEM_MAX_BYTES && _mem.length > 0) {
+      _mem.shift();
+      s = JSON.stringify(_mem);
+    }
+    _saveJson(SK_MEM, _mem);
+  }
+
+  window.jchAiSquadRemember = function (tag, text) {
+    const cleanTag = "[" + String(tag || "OPS").replace(/[\[\]]/g, "").toUpperCase().slice(0, 10) + "]";
+    const words = String(text || "").trim().split(/\s+/).slice(0, 12).join(" ");
+    if (!words) return;
+    const entry = cleanTag + " " + words;
+    const dupIdx = _mem.findIndex(x => String(x).startsWith(cleanTag + " "));
+    if (dupIdx >= 0) _mem[dupIdx] = entry;
+    else _mem.push(entry);
+    _compactAndSaveMem();
+  };
+
+  function _retrieveTop3(query) {
+    const qWords = String(query || "").toLowerCase().split(/\W+/).filter(w => w.length > 2);
+    if (!qWords.length) return _mem.slice(-3);
+    return _mem
+      .map(m => ({ m, score: qWords.reduce((s, w) => s + (String(m).toLowerCase().includes(w) ? 1 : 0), 0) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map(x => x.m);
+  }
+
+  function _liveHubSummary() {
+    const items = (typeof window._jchGetOpenItems === "function" ? window._jchGetOpenItems() : []) || [];
+    const openCnt = items.filter(i => !i.done).length;
+    const chains = Array.isArray(window.FF_CHAIN_PROFILES) ? window.FF_CHAIN_PROFILES.length : 0;
+    const ver = window.JCH_APP_VERSION || "0.1.88";
+    return "Hub v" + ver + " | Open tasks: " + openCnt + "/" + items.length + " | Collab chains: " + chains;
+  }
+
+  function _tryLocalRoute(cmd) {
+    const raw = String(cmd || "").trim();
+    const c = raw.toLowerCase();
+    if (!c) return "Enter a command or question.";
+    if (c.startsWith("add task:")) {
+      const title = raw.slice(9).trim();
+      if (title && typeof window._jchGetOpenItems === "function" && typeof window._jchSetOpenItems === "function") {
+        const list = window._jchGetOpenItems().slice();
+        list.unshift({ id: "task-" + Date.now(), title: title, done: false, category: "Squad" });
+        window._jchSetOpenItems(list);
+        window.jchAiSquadRemember("TASK", "Added " + title);
+        return "[LOCAL · 0 tokens] Added task: " + title;
+      }
+    }
+    if (c.startsWith("complete task:")) {
+      const needle = raw.slice(14).trim().toLowerCase();
+      if (needle && typeof window._jchGetOpenItems === "function" && typeof window._jchSetOpenItems === "function") {
+        const list = window._jchGetOpenItems().slice();
+        const hit = list.find(i => !i.done && String(i.title || i.text || "").toLowerCase().includes(needle));
+        if (hit) {
+          hit.done = true;
+          window._jchSetOpenItems(list);
+          window.jchAiSquadRemember("TASK", "Completed " + (hit.title || hit.text));
+          return "[LOCAL · 0 tokens] Completed task: " + (hit.title || hit.text);
+        }
+        return "[LOCAL · 0 tokens] No open task matching '" + needle + "'.";
+      }
+    }
+    if (c === "open tasks" || c === "brief me") {
+      const items = (typeof window._jchGetOpenItems === "function" ? window._jchGetOpenItems() : []) || [];
+      const open = items.filter(i => !i.done);
+      const preview = open.slice(0, 4).map(i => "- " + (i.title || i.text || "Task")).join("\n") || "(none)";
+      return "[LOCAL · 0 tokens] " + _liveHubSummary() + "\nTop open tasks:\n" + preview;
+    }
+    if (c.includes("theme 007") || c.includes("bond mode") || c.includes("q-watch mode")) {
+      if (typeof window.applyHubThemeVisuals === "function") window.applyHubThemeVisuals("007");
+      window.jchAiSquadRemember("OPS", "Switched hub theme to 007 Q-Watch");
+      return "[LOCAL · 0 tokens] Switched theme to 007 Q-Watch CRT.";
+    }
+    if (c.includes("theme jarvis") || c.includes("stark mode")) {
+      if (typeof window.applyHubThemeVisuals === "function") window.applyHubThemeVisuals("jarvis");
+      window.jchAiSquadRemember("OPS", "Switched hub theme to Stark JARVIS");
+      return "[LOCAL · 0 tokens] Switched theme to Stark J.A.R.V.I.S.";
+    }
+    if (c.includes("weapon") || c.includes("equip") || c.includes("gun")) {
+      const specs = window.GUN_SPECS || [];
+      const hitIdx = specs.findIndex(g => c.includes(String(g.title || "").replace(/<[^>]+>/g, "").toLowerCase().split(" ")[0]));
+      if (hitIdx >= 0 && typeof window.setQwatchGunIndex === "function") {
+        window.setQwatchGunIndex(hitIdx);
+        window.jchAiSquadRemember("WEAPON", "Equipped " + specs[hitIdx].title);
+        return "[LOCAL · 0 tokens] Equipped " + specs[hitIdx].title + " (" + specs[hitIdx].mag + "/" + specs[hitIdx].magMax + ").";
+      }
+      if (c === "weapons" || c === "list weapons") {
+        return "[LOCAL · 0 tokens] Armory (" + specs.length + "): " + specs.map(g => g.title).join(", ");
+      }
+    }
+    if (c.includes("missing collab") || (c.includes("need") && (c.includes("collab") || c.includes("card") || c.includes("toy")))) {
+      const chains = window.FF_CHAIN_PROFILES || [];
+      const ownedMap = (typeof window._jchGetCollabOwned === "function") ? window._jchGetCollabOwned() : {};
+      const needCount = chains.reduce((acc, p) => {
+        const items = Array.isArray(p.items) ? p.items : [];
+        return acc + items.filter((_, i) => ownedMap[p.id + ":" + i] !== "owned" && ownedMap[p.id + ":" + i] !== "skip").length;
+      }, 0);
+      return "[LOCAL · 0 tokens] Active collab chains: " + chains.length + ". Est. NEED items tracked: " + needCount + ".";
+    }
+    if (c.includes("handoff prompt")) {
+      const items = (typeof window._jchGetOpenItems === "function" ? window._jchGetOpenItems() : []) || [];
+      const openCnt = items.filter(i => !i.done).length;
+      return "J.A.R.V.I.S. Command Hub Handoff (v" + (window.JCH_APP_VERSION || "0.1.88") + ")\n- Follow Rules #1-#13 (Rule #12 single-file update.zip, Rule #13 top-right <- Back).\n- Live state: " + openCnt + " open tasks, " + (window.FF_CHAIN_PROFILES || []).length + " collab chains, " + _mem.length + " memory facts.\n- Recent memory: " + (_mem.slice(-3).join(" | ") || "(none)");
+    }
+    if (c.includes("contact") || c.includes("uplink")) {
+      const cts = window.DEFAULT_CONTACTS || [];
+      return "[LOCAL · 0 tokens] Contacts (" + cts.length + "): " + cts.map(x => x.name + " [" + x.group + "]").join(", ");
+    }
+    if (c === "memory" || c === "mem") {
+      return "[LOCAL · 0 tokens] Memory Vault (" + _mem.length + "/" + MEM_MAX_FACTS + " facts, " + JSON.stringify(_mem).length + " B):\n" + (_mem.slice(-6).join("\n") || "(empty)");
+    }
+    if (c === "help") {
+      return "[LOCAL · 0 tokens] Try: 'brief me', 'open tasks', 'add task: ...', 'complete task: ...', 'missing collabs', 'handoff prompt', 'theme 007', 'equip kf7', 'contacts'.";
+    }
+    return null;
+  }
+
+  function _speakIfEnabled(bot, text) {
+    if (!bot || !bot.speak || typeof window.speechSynthesis === "undefined") return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text || "").slice(0, 260));
+      u.rate = 1.04;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  function _callGemini(bot, prompt) {
+    let key = "";
+    try { key = localStorage.getItem(SK_KEY) || ""; } catch (_) {}
+    if (!key) {
+      return Promise.resolve("[KEY REQUIRED] Add a free Gemini API key below to run live cloud prompts (routine hub commands run locally at 0 tokens).");
+    }
+    const model = bot.model || "gemini-3.5-flash-lite";
+    const temp = typeof bot.temp === "number" ? bot.temp : 0.4;
+    const memCtx = _retrieveTop3(prompt).join(" | ");
+    const sysText = JCH_RULES_CHARTER + " " + (bot.instructions || ("You are " + bot.name + " (" + bot.role + ").")) + " Live context: " + _liveHubSummary() + (memCtx ? " Shared facts: " + memCtx : "") + " Keep reply crisp.";
+    const payload = {
+      systemInstruction: { parts: [{ text: sysText }] },
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { temperature: temp }
+    };
+    if (bot.grounding || bot.id === "archivist") {
+      payload.tools = [{ google_search: {} }];
+    }
+    const _doFetch = (mdl) => {
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(mdl) + ":generateContent?key=" + encodeURIComponent(key);
+      return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).then(r => r.json());
+    };
+    return _doFetch(model).then(d => {
+      const errMsg = (d && d.error && d.error.message) || "";
+      if (model !== "gemini-3.5-flash-lite" && /not found|not supported|unavailable|deprecated|404/i.test(errMsg)) {
+        return _doFetch("gemini-3.5-flash-lite");
+      }
+      return d;
+    }).then(d => {
+      const txt = d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts.map(p => p.text || "").join("").trim();
+      if (txt) {
+        _speakIfEnabled(bot, txt);
+        return txt;
+      }
+      return "[API] " + ((d && d.error && d.error.message) || "No response.");
+    }).catch(e => "[API ERROR] " + e.message);
+  }
+
+  let _voiceInitTimer = null;
+  let _voiceSilenceTimer = null;
+  let _voiceUnlockTimer = null;
+  let _voiceCancelFlag = false;
+  let _voiceStream = null;
+  let _voiceEqRaf = null;
+  let _voiceAudioCtx = null;
+
+  function _clearVoiceTimers() {
+    if (_voiceInitTimer) { clearTimeout(_voiceInitTimer); _voiceInitTimer = null; }
+    if (_voiceSilenceTimer) { clearTimeout(_voiceSilenceTimer); _voiceSilenceTimer = null; }
+    if (_voiceUnlockTimer) { clearTimeout(_voiceUnlockTimer); _voiceUnlockTimer = null; }
+  }
+
+  function _stopVoice(cancelled) {
+    _voiceCancelFlag = !!cancelled;
+    _clearVoiceTimers();
+    _voiceActive = false;
+    if (_voiceEqRaf) { cancelAnimationFrame(_voiceEqRaf); _voiceEqRaf = null; }
+    if (_voiceStream) { try { _voiceStream.getTracks().forEach(t => t.stop()); } catch (_) {} _voiceStream = null; }
+    if (_voiceAudioCtx) { try { _voiceAudioCtx.close(); } catch (_) {} _voiceAudioCtx = null; }
+    try { if (_voiceRec) _voiceRec.stop(); } catch (_) {}
+    _voiceRec = null;
+    const mic = document.getElementById("squadMicBtn");
+    const bar = document.getElementById("squadVoiceBar");
+    if (mic) mic.classList.remove("is-listening");
+    if (bar) bar.classList.remove("is-active");
+    if (cancelled) {
+      const inp = document.getElementById("squadPromptInput");
+      if (inp) inp.value = "";
+    }
+  }
+  window._jchStopSquadVoice = _stopVoice;
+
+  function _toggleVoice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      _log.push({ who: "sys", label: "VOICE", text: "Speech recognition is not supported on this browser." });
+      _renderSquadUI();
+      return;
+    }
+    if (_voiceActive) { _stopVoice(false); return; }
+    const inp = document.getElementById("squadPromptInput");
+    const mic = document.getElementById("squadMicBtn");
+    const bar = document.getElementById("squadVoiceBar");
+    const status = document.getElementById("squadVoiceText");
+    _voiceCancelFlag = false;
+    try {
+      const rec = new SR();
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.lang = "en-US";
+      _voiceRec = rec;
+      _voiceActive = true;
+      if (mic) mic.classList.add("is-listening");
+      if (bar) bar.classList.add("is-active");
+      if (status) status.textContent = "Listening... Speak now";
+      let finalText = "";
+      const resetSilence = (ms) => {
+        if (_voiceInitTimer) { clearTimeout(_voiceInitTimer); _voiceInitTimer = null; }
+        if (_voiceSilenceTimer) clearTimeout(_voiceSilenceTimer);
+        _voiceSilenceTimer = setTimeout(() => {
+          try { rec.stop(); } catch (_) {}
+          _voiceUnlockTimer = setTimeout(() => { if (_voiceActive) _stopVoice(false); }, 400);
+        }, ms);
+      };
+      _voiceInitTimer = setTimeout(() => {
+        if (_voiceActive) {
+          if (status) status.textContent = "No speech detected";
+          _stopVoice(false);
+        }
+      }, 5000);
+      rec.onspeechstart = function () { resetSilence(1600); };
+      rec.onspeechend = function () { resetSilence(700); };
+      rec.onresult = function (ev) {
+        let interim = "";
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const t = ev.results[i][0].transcript;
+          if (ev.results[i].isFinal) finalText += (finalText ? " " : "") + t.trim();
+          else interim += t;
+        }
+        const combined = (finalText + (interim ? " " + interim.trim() : "")).trim();
+        if (inp) inp.value = combined;
+        if (status) status.textContent = combined || "Listening... Speak now";
+        resetSilence(1600);
+      };
+      rec.onerror = function (ev) {
+        const err = (ev && ev.error) || "";
+        if (err === "not-allowed" || err === "no-speech" || err === "network") {
+          _log.push({ who: "sys", label: "VOICE", text: "Mic error: " + err });
+        }
+        _stopVoice(false);
+      };
+      rec.onend = function () {
+        const wasCancelled = _voiceCancelFlag;
+        const autoSend = (function () { try { return localStorage.getItem(SK_VOICE_AUTO) === "1"; } catch (_) { return false; } })();
+        _stopVoice(wasCancelled);
+        if (!wasCancelled && autoSend && inp && inp.value.trim()) {
+          const form = document.getElementById("squadPromptForm");
+          if (form) form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+        }
+      };
+      rec.start();
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext)) {
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+          if (!_voiceActive) { stream.getTracks().forEach(t => t.stop()); return; }
+          _voiceStream = stream;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          _voiceAudioCtx = new AC();
+          const src = _voiceAudioCtx.createMediaStreamSource(stream);
+          const an = _voiceAudioCtx.createAnalyser();
+          an.fftSize = 32;
+          src.connect(an);
+          const data = new Uint8Array(an.frequencyBinCount);
+          const tickEq = function () {
+            if (!_voiceActive) return;
+            an.getByteFrequencyData(data);
+            const spans = document.querySelectorAll("#squadVoiceBar .squad-eq span");
+            let sum = 0;
+            spans.forEach(function (sp, idx) {
+              const v = data[idx + 1] || 0;
+              sum += v;
+              sp.style.height = Math.max(4, Math.min(18, Math.round(4 + (v / 255) * 14))) + "px";
+            });
+            if (bar) {
+              bar.classList.toggle("is-speaking", sum > 90);
+              bar.classList.toggle("is-pausing", sum <= 90);
+            }
+            _voiceEqRaf = requestAnimationFrame(tickEq);
+          };
+          _voiceEqRaf = requestAnimationFrame(tickEq);
+        }).catch(function () {});
+      }
+    } catch (_) {
+      _stopVoice(false);
+    }
+  }
+
+  function _renderBotSettingsInto(botId) {
+    const body = document.getElementById("aiSquadBotSettingsBody");
+    if (!body) return;
+    const bot = _bots.find(b => b.id === botId) || _bots.find(b => b.id === _activeAgent) || _bots[0];
+    if (!bot) return;
+    const isBuiltIn = DEFAULT_BOTS.some(d => d.id === bot.id);
+    const autoVoice = (function () { try { return localStorage.getItem(SK_VOICE_AUTO) === "1"; } catch (_) { return false; } })();
+    body.innerHTML =
+      '<form class="brand-edit-box" id="botSettingsForm" data-bot-id="' + bot.id + '">' +
+        '<label style="font-size:0.75rem; color:var(--muted);">Bot Name<input type="text" id="bsName" required value="' + String(bot.name || "").replace(/"/g, "&quot;") + '" style="width:100%; margin-top:4px;"></label>' +
+        '<label style="font-size:0.75rem; color:var(--muted);">Custom Instructions / System Prompt<textarea id="bsInstr" rows="4" style="width:100%; margin-top:4px;">' + String(bot.instructions || bot.role || "").replace(/</g, "&lt;") + '</textarea></label>' +
+        '<label style="font-size:0.75rem; color:var(--muted);">Gemini Model<select id="bsModel" style="width:100%; margin-top:4px;">' +
+          '<option value="gemini-3.5-flash-lite"' + ((bot.model || "gemini-3.5-flash-lite") === "gemini-3.5-flash-lite" ? " selected" : "") + '>gemini-3.5-flash-lite (fast)</option>' +
+          '<option value="gemini-3.5-pro"' + (bot.model === "gemini-3.5-pro" ? " selected" : "") + '>gemini-3.5-pro (deep reasoning)</option>' +
+        '</select></label>' +
+        '<label style="font-size:0.75rem; color:var(--muted);">Temperature: <span id="bsTempVal">' + Number(typeof bot.temp === "number" ? bot.temp : 0.4).toFixed(1) + '</span><input type="range" id="bsTemp" min="0" max="1" step="0.1" value="' + Number(typeof bot.temp === "number" ? bot.temp : 0.4) + '" style="width:100%; margin-top:4px;"></label>' +
+        '<label class="uplinks-file-lbl"><input type="checkbox" id="bsGround"' + (bot.grounding ? " checked" : "") + '> Google Search Grounding (auto-on for Archivist)</label>' +
+        '<label class="uplinks-file-lbl"><input type="checkbox" id="bsSpeak"' + (bot.speak ? " checked" : "") + '> Speak Replies (speechSynthesis)</label>' +
+        '<label class="uplinks-file-lbl"><input type="checkbox" id="bsAutoVoice"' + (autoVoice ? " checked" : "") + '> Auto-Send Voice-to-Text</label>' +
+        '<label style="font-size:0.75rem; color:var(--muted);">Gemini API Key (leave blank to keep)<div class="brand-edit-row" style="margin-top:4px;"><input type="password" id="bsApiKey" placeholder="Replace key..." autocomplete="off" style="flex:1;"><button type="button" class="btn sm" id="bsClearKeyBtn">Clear Key</button></div></label>' +
+        '<div class="brand-edit-row" style="margin-top:8px;">' +
+          '<button type="submit" class="btn primary sm">Save Settings</button>' +
+          (!isBuiltIn ? '<button type="button" class="btn sm" id="bsDeleteBotBtn" data-del-bot="' + bot.id + '">Delete Bot</button>' : '') +
+        '</div>' +
+      '</form>';
+  }
+
+  function _formatSquadMarkdown(rawText) {
+    let s = String(rawText || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const blocks = [];
+    s = s.replace(/```([a-z0-9_-]*)\n?([\s\S]*?)```/gi, function (_m, lang, code) {
+      const idx = blocks.length;
+      blocks.push('<div class="squad-code-wrap"><button type="button" class="btn sm squad-code-copy" data-copy-code="1">Copy</button><pre><code>' + code.trim() + '</code></pre></div>');
+      return "\u0000BLOCK" + idx + "\u0000";
+    });
+    s = s.replace(/^###\s+(.+)$/gm, "<h3>$1</h3>");
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+    s = s.replace(/(?:^|\n)((?:[\*-]\s+.+(?:\n|$))+)/g, function (_m, list) {
+      const lis = list.trim().split(/\n/).map(function (ln) {
+        return "<li>" + ln.replace(/^[\*-]\s+/, "") + "</li>";
+      }).join("");
+      return "\n<ul>" + lis + "</ul>\n";
+    });
+    s = s.replace(/\u0000BLOCK(\d+)\u0000/g, function (_m, i) { return blocks[Number(i)] || ""; });
+    return '<span class="squad-md">' + s + '</span>';
+  }
+  window._formatSquadMarkdown = _formatSquadMarkdown;
+
+  function _renderSquadUI() {
+    const body = document.getElementById("aiSquadBody");
+    if (!body) return;
+    const savedKey = (function () { try { return localStorage.getItem(SK_KEY) ? "••••••••" : ""; } catch (_) { return ""; } })();
+    const tabs = _bots.map(b =>
+      '<button type="button" class="owner-tab-btn' + (_activeAgent === b.id ? " active" : "") + '" data-squad-agent="' + b.id + '">' + b.name + '</button>'
+    ).join("") +
+      '<button type="button" class="owner-tab-btn' + (_activeAgent === "warroom" ? " active" : "") + '" data-squad-agent="warroom">War Room</button>';
+    const geminiUrl = (function () { try { return localStorage.getItem(SK_GEMINI_URL) || "https://google.com"; } catch (_) { return "https://google.com"; } })();
+    const threadBar = (_activeAgent === "gemini")
+      ? '<div class="squad-thread-bar"><a class="btn primary sm" href="' + geminiUrl.replace(/"/g, "&quot;") + '" target="_blank" rel="noopener noreferrer">Open Latest Gemini Thread &#8599;</a><input type="url" id="squadGeminiUrlInput" placeholder="Update Gemini thread URL..." value="' + geminiUrl.replace(/"/g, "&quot;") + '"><button type="button" class="btn sm" id="squadSaveGeminiUrlBtn">Save</button></div>'
+      : '';
+    const feed = _log.slice(-28).map((item, idx) =>
+      '<div class="squad-msg squad-' + item.who + '"><strong>' + item.label + ':</strong> ' + _formatSquadMarkdown(item.text) +
+        (item.copyBtn ? ' <button type="button" class="btn sm squad-copy-btn" data-copy-idx="' + idx + '">Copy Handoff</button>' : '') +
+        (item.collabJson ? ' <div class="squad-collab-actions"><button type="button" class="btn primary sm" data-import-collab-idx="' + idx + '">Add to Fast Food Collabs</button><button type="button" class="btn sm" data-copy-collab-idx="' + idx + '">Copy collabs.js Snippet</button>' + (item.importedId ? '<button type="button" class="btn sm" data-del-collab-id="' + item.importedId + '">Delete Collab</button>' : '') + '</div>' : '') +
+      '</div>'
+    ).join("") || '<div class="sub">4-bot team ready (Rules #1–#13). Try <code>brief me</code>, <code>missing collabs</code>, <code>open tasks</code>, or tap the mic.</div>';
+    const quickChips =
+      '<div class="squad-chips">' +
+        '<button type="button" class="btn sm" data-squad-chip="brief me">Brief Me</button>' +
+        '<button type="button" class="btn sm" data-squad-chip="missing collabs">Missing Collabs</button>' +
+        '<button type="button" class="btn sm" data-squad-chip="open tasks">Open Tasks</button>' +
+        '<button type="button" class="btn sm" data-squad-chip="handoff prompt">Handoff Prompt</button>' +
+      '</div>';
+    body.innerHTML =
+      '<div class="owner-tabs squad-tabs">' + tabs + '</div>' +
+      quickChips +
+      threadBar +
+      '<div class="squad-feed" id="squadFeed">' + feed + '</div>' +
+      '<div class="squad-voice-bar" id="squadVoiceBar">' +
+        '<span class="squad-eq"><span></span><span></span><span></span><span></span></span>' +
+        '<span id="squadVoiceText">Listening... Speak now</span>' +
+        '<span class="squad-voice-actions"><button type="button" class="btn primary sm" id="squadVoiceStopBtn">&#10003; Done</button><button type="button" class="btn sm" id="squadVoiceCancelBtn">&times;</button></span>' +
+      '</div>' +
+      '<form id="squadPromptForm" class="squad-form">' +
+        '<input type="text" id="squadPromptInput" placeholder="Command or ask squad..." autocomplete="off" required>' +
+        '<button type="button" class="squad-mic-btn" id="squadMicBtn" title="Voice input" aria-label="Voice input">&#127908;</button>' +
+        '<button type="submit" class="btn primary sm">Send</button>' +
+      '</form>' +
+      '<div class="squad-meta">' +
+        (savedKey
+          ? '<span class="squad-key-ok">API Key &#10003;</span>'
+          : '<input type="password" id="squadKeyInput" placeholder="Optional free Gemini API key" autocomplete="off"><button type="button" class="btn sm" id="squadSaveKeyBtn">Save Key</button>') +
+        '<button type="button" class="btn sm" id="squadBotSettingsBtn">Bot Settings</button>' +
+        '<button type="button" class="btn sm" id="squadNewBotBtn">+ New Bot</button>' +
+      '</div>';
+    const feedEl = document.getElementById("squadFeed");
+    if (feedEl) feedEl.scrollTop = feedEl.scrollHeight;
+  }
+
+  function _extractCollabJson(txt) {
+    const m = String(txt || "").match(/```json\s*([\s\S]*?)```/i);
+    if (!m) return null;
+    try {
+      const obj = JSON.parse(m[1].trim());
+      if (obj && typeof obj === "object" && (obj.chain || obj.currentTitle) && (obj.collections || obj.id)) return obj;
+    } catch (_) {}
+    return null;
+  }
+
+  function _submitSquadPrompt(text) {
+    const clean = String(text || "").trim();
+    if (!clean) return;
+    _log.push({ who: "user", label: "YOU", text: clean });
+    const localReply = _tryLocalRoute(clean);
+    if (localReply) {
+      _log.push({ who: "bot", label: clean.toLowerCase().includes("handoff prompt") ? "Gemini" : "J.A.R.V.I.S.", text: localReply, copyBtn: clean.toLowerCase().includes("handoff prompt") });
+      _renderSquadUI();
+      return;
+    }
+    if (_activeAgent === "warroom") {
+      const order = ["archivist", "jarvis", "qbranch", "gemini"];
+      const ordered = order.map(id => _bots.find(b => b.id === id)).filter(Boolean).concat(_bots.filter(b => order.indexOf(b.id) === -1));
+      ordered.forEach((b, idx) => {
+        setTimeout(() => {
+          _callGemini(b, clean).then(rep => {
+            _log.push({ who: "bot", label: b.name, text: rep, copyBtn: b.id === "gemini", collabJson: b.id === "archivist" ? _extractCollabJson(rep) : null });
+            _renderSquadUI();
+          });
+        }, idx * 1500);
+      });
+    } else {
+      const bot = _bots.find(b => b.id === _activeAgent) || _bots[0];
+      _callGemini(bot, clean).then(rep => {
+        _log.push({ who: "bot", label: bot.name, text: rep, copyBtn: bot.id === "gemini", collabJson: bot.id === "archivist" ? _extractCollabJson(rep) : null });
+        _renderSquadUI();
+      });
+    }
+    _renderSquadUI();
+  }
+
+  window.openAiSquad = function () {
+    if (typeof window.openDetail === "function") window.openDetail("ai-squad", "ai-squad");
+  };
+  window._jchRenderSquadInto = _renderSquadUI;
+  window._jchRenderBotSettingsInto = _renderBotSettingsInto;
+  window.jchExportAiSquad = function () { return { bots: _bots, memory: _mem }; };
+  window.jchImportAiSquad = function (obj) {
+    if (!obj || typeof obj !== "object") return;
+    if (Array.isArray(obj.bots) && obj.bots.length) { _bots = _mergeDefaultBots(obj.bots); _saveJson(SK_BOTS, _bots); }
+    if (Array.isArray(obj.memory)) { _mem = obj.memory; _compactAndSaveMem(); }
+  };
+
+  if (typeof document !== "undefined") {
+    document.addEventListener("input", function (e) {
+      if (e.target && e.target.id === "bsTemp") {
+        const lbl = document.getElementById("bsTempVal");
+        if (lbl) lbl.textContent = Number(e.target.value || 0).toFixed(1);
+      }
+    });
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("#openAiSquadBtn")) {
+        if (document.body.classList.contains("theme-007") && typeof window.fireActiveQwatchGun === "function") { try { window.fireActiveQwatchGun(false); } catch (_) {} }
+        window.openAiSquad();
+        return;
+      }
+      const ag = e.target.closest && e.target.closest("[data-squad-agent]");
+      if (ag) { _activeAgent = ag.getAttribute("data-squad-agent") || "jarvis"; _renderSquadUI(); return; }
+      const chip = e.target.closest && e.target.closest("[data-squad-chip]");
+      if (chip) { _submitSquadPrompt(chip.getAttribute("data-squad-chip") || ""); return; }
+      const impCol = e.target.closest && e.target.closest("[data-import-collab-idx]");
+      if (impCol) {
+        const slice = _log.slice(-28);
+        const item = slice[Number(impCol.getAttribute("data-import-collab-idx"))];
+        if (item && item.collabJson && typeof window.jchImportFullCollabProfile === "function") {
+          window.jchImportFullCollabProfile(item.collabJson).then(function (prof) {
+            if (prof) {
+              _log.push({ who: "sys", label: "ARCHIVIST", text: "Added " + prof.chain + " to Fast Food Collabs!" });
+              if (typeof window.openDetail === "function") window.openDetail("collab-chain", prof.id);
+            }
+          });
+        }
+        return;
+      }
+      const cpyCol = e.target.closest && e.target.closest("[data-copy-collab-idx]");
+      if (cpyCol) {
+        const slice = _log.slice(-28);
+        const item = slice[Number(cpyCol.getAttribute("data-copy-collab-idx"))];
+        if (item && item.collabJson && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(JSON.stringify(item.collabJson, null, 2) + ",").catch(() => {});
+          cpyCol.textContent = "Copied";
+          setTimeout(() => { cpyCol.textContent = "Copy collabs.js Snippet"; }, 1200);
+        }
+        return;
+      }
+      const cp = e.target.closest && e.target.closest("[data-copy-idx]");
+      if (cp) {
+        const slice = _log.slice(-28);
+        const item = slice[Number(cp.getAttribute("data-copy-idx"))];
+        if (item && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(item.text).catch(() => {});
+          cp.textContent = "Copied";
+          setTimeout(() => { cp.textContent = "Copy Handoff"; }, 1200);
+        }
+        return;
+      }
+      if (e.target.closest && e.target.closest("#squadMicBtn")) { _toggleVoice(); return; }
+      if (e.target.closest && e.target.closest("#squadVoiceStopBtn")) { _stopVoice(false); return; }
+      if (e.target.closest && e.target.closest("#squadVoiceCancelBtn")) { _stopVoice(true); return; }
+      if (e.target.closest && e.target.closest("#squadSaveGeminiUrlBtn")) {
+        const uInp = document.getElementById("squadGeminiUrlInput");
+        const uVal = uInp ? uInp.value.trim() : "";
+        if (uVal && /^https?:\/\//i.test(uVal)) { try { localStorage.setItem(SK_GEMINI_URL, uVal); } catch (_) {} _renderSquadUI(); }
+        return;
+      }
+      const cc = e.target.closest && e.target.closest("[data-copy-code]");
+      if (cc) {
+        const pre = cc.parentElement && cc.parentElement.querySelector("pre");
+        if (pre && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(pre.textContent || "").catch(() => {});
+          cc.textContent = "Copied";
+          setTimeout(() => { cc.textContent = "Copy"; }, 1200);
+        }
+        return;
+      }
+      const dc = e.target.closest && e.target.closest("[data-del-collab-id]");
+      if (dc && typeof window.jchDeleteCustomCollab === "function") {
+        const cid = dc.getAttribute("data-del-collab-id");
+        window.jchDeleteCustomCollab(cid).then(() => {
+          _log.push({ who: "sys", label: "ARCHIVIST", text: "Deleted custom collab: " + cid });
+          _renderSquadUI();
+        });
+        return;
+      }
+      if (e.target.closest && e.target.closest("#testTypingSoundBtn")) { try { if (typeof ensureAudioContext === "function") ensureAudioContext(); if (typeof loadUplinkTapBuffer === "function") loadUplinkTapBuffer(); if (typeof window.playUplinkTapSound === "function") window.playUplinkTapSound(false); } catch (_) {} return; }
+      if (e.target.closest && e.target.closest("#squadSaveKeyBtn")) {
+        const inp = document.getElementById("squadKeyInput");
+        const val = inp ? inp.value.trim() : "";
+        if (val) { try { localStorage.setItem(SK_KEY, val); } catch (_) {} inp.value = ""; _log.push({ who: "sys", label: "SYSTEM", text: "Gemini API key saved locally in browser storage." }); _renderSquadUI(); }
+        return;
+      }
+      if (e.target.closest && e.target.closest("#squadBotSettingsBtn")) {
+        const targetId = _activeAgent === "warroom" ? _bots[0].id : _activeAgent;
+        if (typeof window.openDetail === "function") window.openDetail("ai-squad-bot-settings", targetId);
+        return;
+      }
+      if (e.target.closest && e.target.closest("#bsClearKeyBtn")) {
+        try { localStorage.removeItem(SK_KEY); } catch (_) {}
+        _log.push({ who: "sys", label: "SYSTEM", text: "Gemini API key cleared." });
+        if (typeof window.openDetail === "function") window.openDetail("ai-squad", "ai-squad");
+        return;
+      }
+      if (e.target.closest && e.target.closest("#bsDeleteBotBtn")) {
+        const delId = e.target.closest("#bsDeleteBotBtn").getAttribute("data-del-bot");
+        if (delId && !DEFAULT_BOTS.some(d => d.id === delId)) {
+          _bots = _bots.filter(b => b.id !== delId);
+          _saveJson(SK_BOTS, _bots);
+          _activeAgent = _bots[0].id;
+          if (typeof window.openDetail === "function") window.openDetail("ai-squad", "ai-squad");
+        }
+        return;
+      }
+      if (e.target.closest && e.target.closest("#squadNewBotBtn")) {
+        if (typeof window.openDetail === "function") window.openDetail("ai-squad-new-bot", "ai-squad-new-bot");
+      }
+    });
+    document.addEventListener("submit", function (e) {
+      if (e.target && e.target.id === "botSettingsForm") {
+        e.preventDefault();
+        const bid = e.target.getAttribute("data-bot-id");
+        const bot = _bots.find(b => b.id === bid);
+        if (bot) {
+          bot.name = (document.getElementById("bsName").value || bot.name).trim();
+          bot.instructions = (document.getElementById("bsInstr").value || "").trim();
+          bot.model = document.getElementById("bsModel").value || "gemini-3.5-flash-lite";
+          bot.temp = parseFloat(document.getElementById("bsTemp").value) || 0.4;
+          bot.grounding = !!document.getElementById("bsGround").checked;
+          bot.speak = !!document.getElementById("bsSpeak").checked;
+          _saveJson(SK_BOTS, _bots);
+        }
+        const _newKeyEl = document.getElementById("bsApiKey");
+        if (_newKeyEl && _newKeyEl.value.trim()) { try { localStorage.setItem(SK_KEY, _newKeyEl.value.trim()); } catch (_) {} }
+        try { localStorage.setItem(SK_VOICE_AUTO, document.getElementById("bsAutoVoice").checked ? "1" : "0"); } catch (_) {}
+        if (typeof window.openDetail === "function") window.openDetail("ai-squad", "ai-squad");
+        return;
+      }
+      if (e.target && e.target.id === "newBotForm") {
+        e.preventDefault();
+        const nm = (document.getElementById("nbName").value || "").trim();
+        const rl = (document.getElementById("nbRole").value || "").trim();
+        const fc = (document.getElementById("nbFocus").value || "").trim();
+        if (nm) {
+          _bots.push({ id: "bot-" + Date.now(), name: nm, role: rl + (fc ? " — " + fc : ""), instructions: fc || rl, model: "gemini-3.5-flash-lite", temp: 0.4, grounding: false, speak: false });
+          _saveJson(SK_BOTS, _bots);
+          if (typeof window.openDetail === "function") window.openDetail("ai-squad", "ai-squad");
+        }
+        return;
+      }
+      if (!e.target || e.target.id !== "squadPromptForm") return;
+      e.preventDefault();
+      const inp = document.getElementById("squadPromptInput");
+      const text = inp ? inp.value.trim() : "";
+      if (!text) return;
+      inp.value = "";
+      _submitSquadPrompt(text);
+    });
   }
 })();
