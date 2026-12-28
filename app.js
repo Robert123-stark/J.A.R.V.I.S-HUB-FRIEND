@@ -1,4 +1,4 @@
-/* J.A.R.V.I.S. Command Hub v0.1.95 BETA — Core Application Module */
+/* J.A.R.V.I.S. Command Hub v0.1.96 BETA — Core Application Module */
 
 // Module: core
 (function () {
@@ -56,7 +56,7 @@
   const SAFEGUARDED_CATEGORIES = window.SAFEGUARDED_CATEGORIES;
 
   // Separated functional Apps vs Incubator cards
-  const READY_APPS_IDS = []; // v0.1.95: 0 Ready until graduated from App Incubator
+  const READY_APPS_IDS = []; // v0.1.96: 0 Ready until graduated from App Incubator
   const INCUBATOR_ITEMS = window.INCUBATOR_ITEMS;
 
   // Deadlines (Real-Life + Video Games with live ticking countdowns)
@@ -726,7 +726,7 @@
     const btnCls = isPink ? "pink" : (isSpidey ? "spidey" : (isPurple ? "purple" : "primary"));
     const ringCol = c.ringColor || (isPink ? "#f472b6" : (isSpidey || isRed ? "#ef4444" : (isPurple ? "#a855f7" : (isGreen ? "#22c55e" : (isBlue ? "#38bdf8" : "#00e5ff")))));
     const badgeImgSrc = c.badgeImg ? (typeof window.resolveAssetUrl === "function" ? window.resolveAssetUrl(c.badgeImg) : c.badgeImg) : "";
-    const badgeImgUrl = badgeImgSrc ? (badgeImgSrc + (badgeImgSrc.indexOf("data:") === 0 ? "" : "?v=0.1.95")) : "";
+    const badgeImgUrl = badgeImgSrc ? (badgeImgSrc + (badgeImgSrc.indexOf("data:") === 0 ? "" : "?v=0.1.96")) : "";
     const badgeInner = badgeImgUrl
       ? '<img src="' + escapeHTML(badgeImgUrl) + '" alt="' + escapeHTML(c.name) + ' badge" class="uplink-badge-img">'
       : (c.icon === "kitty" ? KITTY_SVG : (c.icon === "kuromi" ? KUROMI_SVG : (c.icon === "spider" ? SPIDER_SVG : ICONS.link)));
@@ -1430,7 +1430,7 @@
     }
     if (wasOpen && !fromPopState) {
       try {
-        /* v0.1.95: history.back managed by stepBackOneLevel */
+        /* v0.1.96: history.back managed by stepBackOneLevel */
       } catch (_) {}
     }
   
@@ -1441,7 +1441,7 @@
   window.setDeadlineTab = function (t) { deadlineTab = t; };
   window.closeDetail = closeDetail;
 
-  /* v0.1.95: duplicate popstate removed — handled by single stepBackOneLevel() listener */
+  /* v0.1.96: duplicate popstate removed — handled by single stepBackOneLevel() listener */
 function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => showToast("Copied URL to clipboard")).catch(() => fallbackCopy(text));
@@ -1651,7 +1651,7 @@ function copyText(text) {
     }
   });
 
-  /* v0.1.95: removed duplicate closeModalBtn listener — single onclick -> stepBackOneLevel() */
+  /* v0.1.96: removed duplicate closeModalBtn listener — single onclick -> stepBackOneLevel() */
   detailModal.addEventListener("click", (e) => {
     const _uCardDm = e.target.closest && e.target.closest('.uplink-card[data-open-kind="contact-detail"]');
     if (_uCardDm && !e.target.closest(".uplink-actions, a, button, .uplink-corner-badge")) {
@@ -2046,7 +2046,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       scheduleConsolePing();
       stopList.push({ stop: () => { pingCancelled = true; clearTimeout(pingTimer); } });
     } else if (mode === "bond-watch") {
-      // v0.1.95: procedural audio fallback (no external mp3 fetch)
+      // v0.1.96: procedural audio fallback (no external mp3 fetch)
       // Programmatically trims any MP3 encoder leading/trailing silence in PCM -> 0.00ms gap on mobile & desktop!
       let cancelled = false;
       let syncTimer = null;
@@ -2444,7 +2444,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     settingsModal.classList.remove("open", "holo-flash");
     if (wasOpen && !fromPopState) {
       try {
-        /* v0.1.95: history.back managed by stepBackOneLevel */
+        /* v0.1.96: history.back managed by stepBackOneLevel */
       } catch (_) {}
     }
   }
@@ -2590,7 +2590,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   const crtTearBand3 = document.getElementById("crtTearBand3");
 
   // Real extracted GoldenEye watch radio-static SFX (5.4 KB mono MP3, embedded base64)
-  /* v0.1.95: legacy static clip removed — unified in window.JCH_AUDIO */
+  /* v0.1.96: legacy static clip removed — unified in window.JCH_AUDIO */
   window._jchWatchStaticBuf = null;
   window._jchWatchStaticLoading = false;
 
@@ -2778,6 +2778,8 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       e.stopPropagation();
       if (window._bootEngaged) return;
       window._bootEngaged = true;
+      bootEngageBtn.disabled = true;
+      bootEngageBtn.textContent = "ENGAGING...";
       if (typeof window.unlockBootAudio === "function") { try { window.unlockBootAudio(); } catch (err) { console.warn(err); } }
       if (typeof window._jchStartDeterministicBootProg === "function") window._jchStartDeterministicBootProg();
       try { if (typeof runBootSequence === "function") runBootSequence(); } catch (err) { console.warn(err); }
@@ -2785,7 +2787,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   }
 
   // If browser allows immediate autoplay (already running), run boot immediately!
-  /* v0.1.95 BETA: 60ms auto-start removed */
+  /* v0.1.96 BETA: 60ms auto-start removed */
 
   if (settingsCrtToggle) {
     settingsCrtToggle.addEventListener("change", (e) => {
@@ -3932,7 +3934,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const qs = document.getElementById("qwBootCrtStatus"); if (qs) qs.textContent = "STANDBY";
     bo.classList.add("boot-ready");
     const eb = document.getElementById("bootEngageBtn");
-    if (eb) { eb.disabled = false; eb.classList.add("is-ready"); eb.style.display = "inline-flex"; eb.style.opacity = "1"; eb.style.pointerEvents = "auto"; eb.style.visibility = "visible"; }
+    if (eb) { eb.disabled = false; eb.textContent = (typeof hubThemeMode !== "undefined" && hubThemeMode === "007") ? "ENGAGE Q-WATCH" : "ENGAGE HUD"; eb.classList.add("is-ready"); eb.style.display = "inline-flex"; eb.style.opacity = "1"; eb.style.pointerEvents = "auto"; eb.style.visibility = "visible"; }
   };
   const replayBootBtn = document.getElementById("previewActiveBootBtn");
   if (replayBootBtn) replayBootBtn.addEventListener("click", () => {
@@ -4175,7 +4177,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-  // v0.1.95 BETA: Dead #jchUnusedBackdropRemoved floating long-press menu removed
+  // v0.1.96 BETA: Dead #jchUnusedBackdropRemoved floating long-press menu removed
 
 
 
@@ -4202,7 +4204,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
   // Bug #6 & #7: Ensure Gmail & Inbox button/tab AND Total Inbox tile ALWAYS open unified Gmail tab cleanly
   document.addEventListener("click", (e) => {
-    const gBtn = e.target.closest('[data-tab="schedules"]'); /* v0.1.95: gmail-unified routes cleanly through openDetail */
+    const gBtn = e.target.closest('[data-tab="schedules"]'); /* v0.1.96: gmail-unified routes cleanly through openDetail */
     if (gBtn) {
       e.preventDefault();
       e.stopPropagation();
@@ -4380,19 +4382,19 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   // v0.0.46: Low-poly octagonal cylinder helper for authentic barrels, suppressors & grenade drums
   const makeCylX = window.makeCylX;
 
-  // v0.1.95 BETA: Recessed dark circular bore hole end-cap + thin metallic rim ring
+  // v0.1.96 BETA: Recessed dark circular bore hole end-cap + thin metallic rim ring
   const makeBoreHoleX = window.makeBoreHoleX;
 
-  // v0.1.95 BETA: Solid disc cap helper along X-axis (used for drum faces & dark recesses)
+  // v0.1.96 BETA: Solid disc cap helper along X-axis (used for drum faces & dark recesses)
   const makeDiscX = window.makeDiscX;
 
-  // v0.1.95 BETA: Shared 3D Rocket Mesh matching AMMO_SVGS.rocket (nosecone, body, 4 swept fins, orange nozzle)
+  // v0.1.96 BETA: Shared 3D Rocket Mesh matching AMMO_SVGS.rocket (nosecone, body, 4 swept fins, orange nozzle)
   const makeRocketAmmoMesh3D = window.makeRocketAmmoMesh3D;
   window.makeRocketAmmoMesh3D = makeRocketAmmoMesh3D;
 
-  // v0.1.95 BETA Item 1: Smooth Multi-Faceted Low-Poly PP7 (SILENCED) Mesh
+  // v0.1.96 BETA Item 1: Smooth Multi-Faceted Low-Poly PP7 (SILENCED) Mesh
   const PP7_FACES = window.PP7_FACES;
-  // v0.1.95 BETA Section 4: Precompute top-surface light boost once on PP7_FACES
+  // v0.1.96 BETA Section 4: Precompute top-surface light boost once on PP7_FACES
   PP7_FACES.forEach(function (face) {
     if (!face || !face.pts || face.pts.length < 3) return;
     const e1x = face.pts[1][0] - face.pts[0][0], e1y = face.pts[1][1] - face.pts[0][1], e1z = face.pts[1][2] - face.pts[0][2];
@@ -4412,7 +4414,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   let pp7Recoil = 0;
   let pp7AmmoMag = 7, pp7AmmoRes = 47;
 
-  // v0.1.95 BETA Section 7: Superseded first renderPp73D() removed
+  // v0.1.96 BETA Section 7: Superseded first renderPp73D() removed
 
   let _lastFrameT = performance.now();
   let renderPp73D = function () {};
@@ -4514,7 +4516,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const ctx = ensureAudioContext();
     const url = (window.JCH_AUDIO && window.JCH_AUDIO.GUN_RELOAD_B64) || GUN_RELOAD_B64;
     if (!ctx || !url || typeof window.jchFetchAndDecodeAudio !== "function") return;
-    // v0.1.95 BETA: Mechanical reload clack synth fallback when buffer null
+    // v0.1.96 BETA: Mechanical reload clack synth fallback when buffer null
     try {
       const t0 = ctx.currentTime;
       const dest = (typeof sfxBus !== "undefined" && sfxBus) ? sfxBus : ctx.destination;
@@ -4533,7 +4535,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   };
   document.addEventListener("pointerdown", () => ensureGunReloadBuf(), { once: true });
 
-  /* v0.1.95: legacy reload pointerup removed — reloadActiveQwatchGun() is sole caller of playGunReload() */
+  /* v0.1.96: legacy reload pointerup removed — reloadActiveQwatchGun() is sole caller of playGunReload() */
 
 
 
@@ -4615,7 +4617,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         if (pc) pc.textContent = p + "%";
         if (p >= 100) clearInterval(iv);
       }, 65);
-      // v0.1.95 BETA Section 1: 2x flash at 6800ms -> 2s hold -> pre-measure @ 8900ms -> octagonal CRT TV-off @ 9440ms -> FLIP zoom @ 9740ms -> CRT power-on @ 10260ms
+      // v0.1.96 BETA Section 1: 2x flash at 6800ms -> 2s hold -> pre-measure @ 8900ms -> octagonal CRT TV-off @ 9440ms -> FLIP zoom @ 9740ms -> CRT power-on @ 10260ms
       let _preFlipRects = null;
       setTimeout(() => {
         if (st) {
@@ -4636,7 +4638,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         if (bwOff) bwOff.classList.add("qw-crt-tv-off");
         try { if (typeof window.playWatchChimeBack === "function") window.playWatchChimeBack(); } catch (err) { console.warn(err); }
       }, 7640);
-      // v0.1.95 BETA Part A1: Pre-measure FLIP rects at 8450ms (ZERO layout reads at 8960ms / 9000ms)
+      // v0.1.96 BETA Part A1: Pre-measure FLIP rects at 8450ms (ZERO layout reads at 8960ms / 9000ms)
       setTimeout(() => {
         const qwStandby = document.getElementById("qwatchInteractiveWrap");
         const bwPre = document.getElementById("qwBootWatchWrap");
@@ -4723,35 +4725,35 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   // Placeholder SFX noted per weapon below — swap B00I00S2D ("pp7") or AK_FIRE_B64 ("ak") whenever custom clips are ready!
   const DD44_FACES = window.DD44_FACES;
 
-  // v0.1.95 BETA Item 5: Cougar Magnum continuous bridge rail + capped 12-sided 6-recess rotating drum
+  // v0.1.96 BETA Item 5: Cougar Magnum continuous bridge rail + capped 12-sided 6-recess rotating drum
   const _makeDrumRecesses = window._makeDrumRecesses;
   const COUGAR_FACES = window.COUGAR_FACES;
 
   const KLOBB_FACES = window.KLOBB_FACES;
 
 
-  // v0.1.95 BETA: Restored PHANTOM_FACES & SHOTGUN_FACES (eliminates fatal ReferenceError in GUN_SPECS)
-  // v0.1.95 BETA: Sculpted PHANTOM_FACES (8-sided barrel, vented shroud, twin folded stock rails, detachable stick mag)
+  // v0.1.96 BETA: Restored PHANTOM_FACES & SHOTGUN_FACES (eliminates fatal ReferenceError in GUN_SPECS)
+  // v0.1.96 BETA: Sculpted PHANTOM_FACES (8-sided barrel, vented shroud, twin folded stock rails, detachable stick mag)
   const PHANTOM_FACES = window.PHANTOM_FACES;
 
-  // v0.1.95 BETA: Sculpted SHOTGUN_FACES (8-sided ribbed wooden pump + 5 grooves + chamfered receiver + tapered buttstock)
+  // v0.1.96 BETA: Sculpted SHOTGUN_FACES (8-sided ribbed wooden pump + 5 grooves + chamfered receiver + tapered buttstock)
   const SHOTGUN_FACES = window.SHOTGUN_FACES;
 
   const RCP90_FACES = window.RCP90_FACES;
 
-  // v0.1.95 BETA: Sculpted SNIPER_FACES (8-sided barrel, muzzle brake, 3-stage scope, Monte Carlo stock, detachable lower mag)
+  // v0.1.96 BETA: Sculpted SNIPER_FACES (8-sided barrel, muzzle brake, 3-stage scope, Monte Carlo stock, detachable lower mag)
   const SNIPER_FACES = window.SNIPER_FACES;
 
-  // v0.1.95 BETA Item 1: Tagged Grenade Launcher whole-assembly front, rotary drum w/ 6 flutes & stationary lower hinge
+  // v0.1.96 BETA Item 1: Tagged Grenade Launcher whole-assembly front, rotary drum w/ 6 flutes & stationary lower hinge
   const GRENADE_FACES = window.GRENADE_FACES;
 
-  // v0.1.95 BETA Item 13: GoldenEye N64 gunmetal-slate Rocket Launcher w/ seated hinged latch
+  // v0.1.96 BETA Item 13: GoldenEye N64 gunmetal-slate Rocket Launcher w/ seated hinged latch
   const ROCKET_FACES = window.ROCKET_FACES;
 
   const LASER_FACES = window.LASER_FACES;
 
 
-  // v0.1.95 BETA: Post-tag KF7, KLOBB & RC-P90 dynamic parts + recessed dark bore caps
+  // v0.1.96 BETA: Post-tag KF7, KLOBB & RC-P90 dynamic parts + recessed dark bore caps
   (function () {
     KF7_FACES.forEach(function (f) {
       const c = f.col || [];
@@ -4763,7 +4765,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       }
     });
     KF7_FACES.push(...makeBox(0.48, 0.84, -0.375, -0.355, -0.065, 0.045, [16, 20, 18]).map(f => ({ ...f, isKf7Magazine: true })));
-    // v0.1.95 BETA: Physically remove right-side KF7 triangles overlapping open port window (x:0.40..0.92, y:-0.630..-0.505, z>0.05)
+    // v0.1.96 BETA: Physically remove right-side KF7 triangles overlapping open port window (x:0.40..0.92, y:-0.630..-0.505, z>0.05)
     // and replace with split front (x<0.40), rear (x>0.92), and lower (y>-0.505) outer plates for 360-deg corner safety
     for (let _ki = KF7_FACES.length - 1; _ki >= 0; _ki--) {
       const f = KF7_FACES[_ki];
@@ -4773,7 +4775,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         KF7_FACES.splice(_ki, 1);
       }
     }
-    // v0.1.95 BETA: Clean solid rear gunmetal receiver wall (no long slot line behind bolt)
+    // v0.1.96 BETA: Clean solid rear gunmetal receiver wall (no long slot line behind bolt)
     KF7_FACES.push(...makeBox(0.336, 0.398, -0.630, -0.378, 0.052, 0.082, [44, 44, 44]).map(f => ({ ...f, isKf7SplitWall: true })));
     KF7_FACES.push(...makeBox(0.922, 1.628, -0.630, -0.378, 0.052, 0.082, [44, 44, 44]).map(f => ({ ...f, isKf7SplitWall: true, isKf7RearWall: true, depthBias: -0.024 })));
     KF7_FACES.push(...makeBox(0.398, 0.922, -0.503, -0.378, 0.052, 0.082, [39, 39, 39]).map(f => ({ ...f, isKf7SplitWall: true })));
@@ -4781,7 +4783,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     if (typeof window.makeEjectionPortCutaway === "function") {
       KF7_FACES.push(...window.makeEjectionPortCutaway(0.40, 0.92, -0.630, -0.505, 0.086, { rightOnly: true, caliber: "7.62x39" }));
     }
-    // v0.1.95 BETA: Integrated brushed stainless bolt carrier recessed inside right-side receiver track (z:0.068..0.078)
+    // v0.1.96 BETA: Integrated brushed stainless bolt carrier recessed inside right-side receiver track (z:0.068..0.078)
     // Only the upturned charging handle stem & knob protrude outward through the receiver slot (z:0.080..0.178)
     KF7_FACES.push(...makeBox(0.42, 0.90, -0.624, -0.590, 0.056, 0.068, [207, 216, 224]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, noStroke: false, isSteelEdge: true, depthBias: -0.014 })));
     KF7_FACES.push(...makeBox(0.42, 0.90, -0.590, -0.542, 0.056, 0.068, [184, 194, 204]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, noStroke: false, isSteelEdge: true, depthBias: -0.014 })));
@@ -4798,13 +4800,13 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       if (Math.min(...xs) >= -0.29 && Math.max(...xs) <= 0.21 && Math.min(...ys) >= 0.08 && Math.max(...ys) <= 0.57) {
         f.isSmgMagazine = true;
       }
-      // v0.1.95 BETA: Rear selector dial (c[0]===56, x:0.45..0.70) stays stationary; forward barrel-side deadbolt knob reciprocates
+      // v0.1.96 BETA: Rear selector dial (c[0]===56, x:0.45..0.70) stays stationary; forward barrel-side deadbolt knob reciprocates
       if (c[0] === 40 && c[1] === 40 && c[2] === 40 && Math.min(...xs) >= -0.21 && Math.max(...xs) <= -0.145 && Math.min(...ys) >= -0.20 && Math.max(...ys) <= -0.145) {
         f.isWeaponBolt = true;
         f.isKlobbChargingKnob = true;
       }
     });
-    // v0.1.95 BETA: Carve right-side ejection port opening (x:-0.10..0.34, y:-0.425..-0.305, z>0.20) out of Klobb right-side receiver plate
+    // v0.1.96 BETA: Carve right-side ejection port opening (x:-0.10..0.34, y:-0.425..-0.305, z>0.20) out of Klobb right-side receiver plate
     for (let _kli = KLOBB_FACES.length - 1; _kli >= 0; _kli--) {
       const kf = KLOBB_FACES[_kli];
       if (!kf || !Array.isArray(kf.pts) || kf.isKlobbChargingKnob || kf.isSmgMagazine) continue;
@@ -4817,7 +4819,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     KLOBB_FACES.push(...makeBox(-0.636, -0.102, -0.408, -0.289, 0.248, 0.262, [187, 187, 187]).map(f => ({ ...f, isKlobbSplitWall: true })));
     KLOBB_FACES.push(...makeBox(0.342, 0.867, -0.408, -0.289, 0.248, 0.262, [187, 187, 187]).map(f => ({ ...f, isKlobbSplitWall: true, isKlobbRearWall: true, depthBias: -0.024 })));
     KLOBB_FACES.push(...makeBox(-0.102, 0.342, -0.303, -0.289, 0.248, 0.262, [187, 187, 187]).map(f => ({ ...f, isKlobbSplitWall: true })));
-    // v0.1.95 BETA: Forward barrel-side horizontal guide slot for Klobb deadbolt knob (x:-0.22..0.10, y:-0.182..-0.158, z:-0.116..-0.114)
+    // v0.1.96 BETA: Forward barrel-side horizontal guide slot for Klobb deadbolt knob (x:-0.22..0.10, y:-0.182..-0.158, z:-0.116..-0.114)
     KLOBB_FACES.push(...makeBox(-0.22, 0.10, -0.182, -0.158, -0.116, -0.114, [14, 18, 22]).map(f => ({ ...f, isKlobbGuideSlot: true, detailOverlay: true, portLayer: "recess" })));
     KLOBB_FACES.push(...makeCylX(-0.14, 0.08, 0.00, 0.058, 0.022, 8, [234, 179, 8]).map(f => ({ ...f, isSmgMagazine: true, isMagazineTopRound: true })));
     if (typeof window.makeEjectionPortCutaway === "function") {
@@ -4830,7 +4832,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     KLOBB_FACES.push(...makeBox(-0.08, 0.32, -0.418, -0.312, 0.244, 0.256, [207, 216, 227]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isRightSideDetail: true, isEjectionPort: true, noStroke: false, isSteelEdge: true, depthBias: -0.014 })));
     KLOBB_FACES.push(...makeBoreHoleX(-1.277, -0.344, 0, 0.044, 10, -1));
 
-    // v0.1.95 BETA: Remove stray floating top box (col [54,54,54] hovering y<-0.29), tag upper mag wedge & add prop rounds
+    // v0.1.96 BETA: Remove stray floating top box (col [54,54,54] hovering y<-0.29), tag upper mag wedge & add prop rounds
     for (let ri = RCP90_FACES.length - 1; ri >= 0; ri--) {
       const f = RCP90_FACES[ri];
       const c = f.col || [];
@@ -4852,7 +4854,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const px = 0.04 + pi * 0.14;
       RCP90_FACES.push(...makeCylX(px, px + 0.082, -0.34, 0, 0.022, 4, [234, 179, 8]).map(f => ({ ...f, isP90Magazine: true, isP90Round: true, roundIdx: pi })));
     }
-    // v0.1.95 BETA: Strictly bottom-belly (+Y underside) ejection chute + spring dust cover (left/right polymer sides completely solid)
+    // v0.1.96 BETA: Strictly bottom-belly (+Y underside) ejection chute + spring dust cover (left/right polymer sides completely solid)
     RCP90_FACES.push({ pts: [[0.02,0.134,-0.068],[0.36,0.134,-0.068],[0.36,0.134,0.068],[0.02,0.134,0.068]], base: [10, 12, 16], col: [10, 12, 16], isEjectionPort: true, detailOverlay: true, noStroke: true, portLayer: "recess", depthBias: -0.004 });
     // 5.7x28mm chambered round seated inside underside belly chute (revealed only when flap opens)
     RCP90_FACES.push(...makeCylX(0.08, 0.30, 0.138, 0.0, 0.022, 8, [234, 179, 8]).map(f => ({ ...f, isChamberRound: true, isEjectionPort: true, doubleSided: true, detailOverlay: true, noStroke: true, portLayer: "round", caliber: "5.7x28", depthBias: -0.016 })));
@@ -4862,13 +4864,13 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     RCP90_FACES.push(...makeBox(0.22, 0.68, -0.195, -0.115, 0.144, 0.150, [40, 48, 58]).map(f => ({ ...f, isP90CockingChannel: true, detailOverlay: true, noStroke: true, portLayer: "recess", depthBias: -0.004 })));
     RCP90_FACES.push(...makeBox(0.46, 0.64, -0.19, -0.12, 0.148, 0.194, [207, 216, 227]).map(f => ({ ...f, isWeaponBolt: true, isP90ChargingHandle: true, isSteelEdge: true, noStroke: false, detailOverlay: true, portLayer: "bolt", depthBias: -0.028 })));
     RCP90_FACES.push(...makeBoreHoleX(1.527, -0.02, 0, 0.048, 10, 1));
-    // v0.1.95 BETA Section 5: Mark pre-triangulated raw meshes doubleSided (excluding detailOverlay)
+    // v0.1.96 BETA Section 5: Mark pre-triangulated raw meshes doubleSided (excluding detailOverlay)
     [KF7_FACES, KLOBB_FACES, RCP90_FACES].forEach(function (arr) {
       arr.forEach(function (f) {
         if (f && !f.detailOverlay && f.pts && f.pts.length === 3) f.doubleSided = true;
       });
     });
-    // v0.1.95 BETA CRITICAL FIX: Sync post-tagged KF7, KLOBB & RC-P90 meshes back into GUN_SPECS[i].faces
+    // v0.1.96 BETA CRITICAL FIX: Sync post-tagged KF7, KLOBB & RC-P90 meshes back into GUN_SPECS[i].faces
     // (watch3d.js sanitizeWeaponMesh replaced array refs earlier, so app.js pushes were going to detached arrays!)
     if (Array.isArray(window.GUN_SPECS)) {
       const _sync = { "KF7 SOVIET": KF7_FACES, "KLOBB": KLOBB_FACES, "RC-P90": RCP90_FACES };
@@ -4888,17 +4890,17 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   const AMMO_SVGS = window.AMMO_SVGS;
 
 
-  // v0.1.95 BETA Item 9: Shared recoil-matched 3D barrel-bore projection helper
+  // v0.1.96 BETA Item 9: Shared recoil-matched 3D barrel-bore projection helper
 
 
 
-  // v0.1.95 BETA Section 5: True 3D cylindrical ammunition builders (replaced flat 2D line renderers)
+  // v0.1.96 BETA Section 5: True 3D cylindrical ammunition builders (replaced flat 2D line renderers)
   const makeGrenadeAmmoMesh3D = window.makeGrenadeAmmoMesh3D;
   const makeMagnumAmmoMesh3D = window.makeMagnumAmmoMesh3D;
   const makeShotgunShellMesh3D = window.makeShotgunShellMesh3D;
 
 
-  // v0.1.95 BETA: Full 3D renderer w/ Z-depth occlusion, tagged animations, overheat smoke & unified rocket reload
+  // v0.1.96 BETA: Full 3D renderer w/ Z-depth occlusion, tagged animations, overheat smoke & unified rocket reload
   renderPp73D = function () {
     if (!pp7Ctx || !pp7Canvas) return;
     const gSpec = GUN_SPECS[activeGunIdx];
@@ -5024,7 +5026,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const _bFrac = _boltEl < 35 ? (_boltEl / 35) : (1 - (_boltEl - 35) / 95);
       _boltTravel = _bFrac * _bMax;
     }
-    // v0.1.95 BETA: Unified post-magazine two-stage deadbolt pull (180ms) -> hold (50ms) -> slam release (120ms)
+    // v0.1.96 BETA: Unified post-magazine two-stage deadbolt pull (180ms) -> hold (50ms) -> slam release (120ms)
     if ((_isKf7 || _isKlobb || _isPhantom || _isP90) && window._jchReloadDeadbolt) {
       const _db = window._jchReloadDeadbolt;
       const _de = _nowR - _db.start;
@@ -5130,7 +5132,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const _sgPitchCos = Math.cos(_sgTiltPitch), _sgPitchSin = Math.sin(_sgTiltPitch);
     const _sgRollCos = Math.cos(_sgTiltRoll), _sgRollSin = Math.sin(_sgTiltRoll);
 
-    // v0.1.95 BETA Items 6 & 7: KF7 1880ms reload (tilt + pull-and-release bolt rack) & Pistol 1520ms mag reload
+    // v0.1.96 BETA Items 6 & 7: KF7 1880ms reload (tilt + pull-and-release bolt rack) & Pistol 1520ms mag reload
     let _kfMagDx = 0, _kfMagDy = 0, _kfMagRot = 0, _kfShowRounds = false, _kfHideMag = false;
     let _kfTiltRoll = 0, _kfTiltPitch = 0, _kfMagRoundVisible = false;
     if (_isKf7 && window._jchKf7ReloadState) {
@@ -5196,7 +5198,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         _slideTravel = Math.max(0, (1 - (_pt - 1180) / 160) * 0.50);
       }
     }
-    // v0.1.95 BETA Section 6: RC-P90 (1520ms), Phantom/Klobb (1420ms), Sniper (1560ms) 3D reload poses
+    // v0.1.96 BETA Section 6: RC-P90 (1520ms), Phantom/Klobb (1420ms), Sniper (1560ms) 3D reload poses
     let _p90MagDy = 0, _p90MagTilt = 0, _p90HideMag = false;
     if (_isP90 && window._jchP90ReloadState) {
       const _rtP = _nowR - window._jchP90ReloadState.start;
@@ -5263,7 +5265,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const _smgRollCos = Math.cos(_smgTiltRoll), _smgRollSin = Math.sin(_smgTiltRoll);
     const _snPitchCos = Math.cos(_snTiltPitch), _snPitchSin = Math.sin(_snTiltPitch);
 
-    // v0.1.95 BETA Items 1, 2 & 4: Whole-assembly downward fold (-0.46 rad @ 0.38,0.15) & smooth drum rotation
+    // v0.1.96 BETA Items 1, 2 & 4: Whole-assembly downward fold (-0.46 rad @ 0.38,0.15) & smooth drum rotation
     const _isGrenade = _gTitleUp.indexOf("GRENADE") !== -1;
     let _grTilt = 0, _grLiveRoundX = null;
     let _grDrumAngle = window._jchGrenadeDrumAngle || 0;
@@ -5310,7 +5312,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const _grCos = Math.cos(_grTilt), _grSin = Math.sin(_grTilt);
     const _grDrumCos = Math.cos(_grDrumAngle), _grDrumSin = Math.sin(_grDrumAngle);
 
-    // v0.1.95 BETA Item 8: Rocket Launcher upward breech hinge (-0.52 rad @ 1.62,-0.26) + full inside-tube load (2.35->0.15)
+    // v0.1.96 BETA Item 8: Rocket Launcher upward breech hinge (-0.52 rad @ 1.62,-0.26) + full inside-tube load (2.35->0.15)
     const _isRocket = _gTitleUp.indexOf("ROCKET") !== -1;
     let _rkBreechTilt = 0, _rkLoadTipX = null;
     if (_isRocket && window._jchRocketReloadState) {
@@ -5334,7 +5336,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       baseFaces.push(...makeRocketAmmoMesh3D(_rkLoadTipX, 1.28, -0.06, 0).filter(f => f.pts.every(p => p[0] >= 1.61)));
     }
 
-    // v0.1.95 BETA Item 2: Unified live rotating 3D barrel-tip projection helper
+    // v0.1.96 BETA Item 2: Unified live rotating 3D barrel-tip projection helper
     function _projLiveMuzzleTip(spec) {
       let lx = (spec && typeof spec.tipX === "number") ? spec.tipX : -1.6;
       let ly = (spec && typeof spec.tipY === "number") ? spec.tipY : -0.10;
@@ -5350,7 +5352,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     window._jchLastMuzzleTip = _liveTip;
     const _liveTipP = fov / Math.max(2.2, fov + _liveTip.z + 3.4);
     window._jchLastMuzzleTipFn = () => ({ tip: _liveTip, ux: _fUx, uy: _fUy, p: _liveTipP, scale: scale, scaleMult: _scMult });
-    // v0.1.95 BETA: Expose live 3D ejection port center & outward normal velocity vector
+    // v0.1.96 BETA: Expose live 3D ejection port center & outward normal velocity vector
     const _ejX = (gSpec && typeof gSpec.ejectX === "number") ? gSpec.ejectX : 0.05;
     const _ejY = (gSpec && typeof gSpec.ejectY === "number") ? gSpec.ejectY : -0.17;
     const _ejZ = (gSpec && typeof gSpec.ejectZ === "number") ? gSpec.ejectZ : 0.11;
@@ -5383,7 +5385,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     if (typeof window._jchRenderCasings === "function") {
       window._jchRenderCasings(pp7Ctx, W, H, window._jchLastFrameDt || 0.0166, "back", centerZ2, _liveTip);
     }
-    // v0.1.95 BETA Section 4: Isolated tracer streaks (window._jchProjectiles) & sharp jagged flame polygons
+    // v0.1.96 BETA Section 4: Isolated tracer streaks (window._jchProjectiles) & sharp jagged flame polygons
     const _drawTracerStreaks = () => {
       const list = window._jchProjectiles;
       if (!Array.isArray(list) || !list.length) return;
@@ -5602,7 +5604,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       if (tPts.some(p => !Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.z))) return null;
       const _rawAvgZ = tPts.reduce((s, p) => s + p.z, 0) / tPts.length;
       const _minZ = Math.min(...tPts.map(p => p.z));
-      // v0.1.95 BETA: Isolate pure depthBias (zBias) from _minZ blending so tilted faces never bleed forward in WebGL
+      // v0.1.96 BETA: Isolate pure depthBias (zBias) from _minZ blending so tilted faces never bleed forward in WebGL
       let zBias = (typeof face.depthBias === "number" ? face.depthBias : 0);
       let avgZ = _rawAvgZ * 0.70 + _minZ * 0.30 + zBias;
       const ux = tPts[1].rx - tPts[0].rx, uy = tPts[1].ry - tPts[0].ry;
@@ -5630,7 +5632,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       return { tPts, avgZ, zBias, base: (face.base || face.col || [80, 96, 84]), light, isTri: face.pts.length === 3, detailOverlay: !!face.detailOverlay, isShotgunPump: !!face.isShotgunPump, isSubdivided: !!face.isSubdivided, isEjectionPort: !!face.isEjectionPort, isCylinderFlute: !!face.isCylinderFlute, noStroke: !!face.noStroke, isSteelEdge: !!face.isSteelEdge };
     }).filter(Boolean);
 
-    // v0.1.95 BETA: Zero-dependency self-contained WebGL hardware Z-buffer renderer (gl.DEPTH_TEST + gl.LEQUAL)
+    // v0.1.96 BETA: Zero-dependency self-contained WebGL hardware Z-buffer renderer (gl.DEPTH_TEST + gl.LEQUAL)
     // Replaces manual Canvas 2D painter's-algorithm sort with per-pixel hardware depth resolution.
     function _getWebGLState(w, h) {
       if (typeof document === "undefined") return null;
@@ -5686,7 +5688,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const lineCol = [];
       const toNdcX = x => (x / w) * 2 - 1;
       const toNdcY = y => 1 - (y / h) * 2;
-      // v0.1.95 BETA: Fix WebGL Z-depth handedness — camera-facing +Z maps to smaller/more-negative NDC Z for gl.LEQUAL
+      // v0.1.96 BETA: Fix WebGL Z-depth handedness — camera-facing +Z maps to smaller/more-negative NDC Z for gl.LEQUAL
       const toNdcZ = z => Math.max(-0.998, Math.min(0.998, -z / 6.0));
 
       for (let fi = 0; fi < faces.length; fi++) {
@@ -5810,7 +5812,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-    // v0.1.95 BETA Item 6: Recessed 7.62mm cartridge rotates & translates with fresh magazine
+    // v0.1.96 BETA Item 6: Recessed 7.62mm cartridge rotates & translates with fresh magazine
     if (_kfShowRounds && _isKf7 && !_kfHideMag) {
       const _kfPt = (lx, ly, lz) => {
         const mx = lx - 0.48, my = ly - 0.16;
@@ -5849,7 +5851,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   };
   renderPp73D();
 
-  // v0.1.95 BETA: Transmission Uplinks filter tabs & '+' Add Contact drawer toggle
+  // v0.1.96 BETA: Transmission Uplinks filter tabs & '+' Add Contact drawer toggle
   document.addEventListener("click", (e) => {
     const fBtn = e.target && e.target.closest ? e.target.closest("[data-uplink-filter]") : null;
     if (fBtn) {
@@ -6110,7 +6112,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   window._jchUplinkTimer = null;
 
   // v0.0.46: Replaced synthesized chirp with M4VRIK's uploaded Key board tapping.m4a (trimmed 1.019s mono MP3)
-  /* v0.1.95: uplink tap clip loaded exclusively from window.JCH_AUDIO.keyboard_tapping */
+  /* v0.1.96: uplink tap clip loaded exclusively from window.JCH_AUDIO.keyboard_tapping */
   let _uplinkTapBuf = null;
   let _uplinkTapLoading = false;
   function loadUplinkTapBuffer() {
@@ -6279,7 +6281,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-  // v0.1.95 BETA: Expose core helpers & initialize extracted collabs.js / qwatch-ui.js modules
+  // v0.1.96 BETA: Expose core helpers & initialize extracted collabs.js / qwatch-ui.js modules
   window.escapeHTML = escapeHTML;
   window.showToast = showToast;
   window.openDetail = (typeof openDetail === "function") ? openDetail : window.openDetail;
@@ -6509,7 +6511,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     if (t.id === "ui007OuterSpeed" || t.id === "outerCrtSpeedSlider") applyOuterSpd(t.value, true);
   });
 
-  // v0.1.95 BETA Section 2: Dead legacy screen-1 silhouette renderer removed
+  // v0.1.96 BETA Section 2: Dead legacy screen-1 silhouette renderer removed
 
   // Initial sync after main script finishes
   setTimeout(() => {
@@ -6607,7 +6609,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 // Module: jch-v47-core
 (function () {
   "use strict";
-  const APP_VERSION = (typeof window.JCH_APP_VERSION === "string" && window.JCH_APP_VERSION) ? window.JCH_APP_VERSION : "v0.1.95 BETA";
+  const APP_VERSION = (typeof window.JCH_APP_VERSION === "string" && window.JCH_APP_VERSION) ? window.JCH_APP_VERSION : "v0.1.96 BETA";
   window.APP_VERSION = APP_VERSION;
 
   function _applyAppVersion() {
@@ -6629,10 +6631,10 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   "use strict";
 
   // ITEM 4: Long-press (~350ms) drag & swap on the 6 top hub tiles (persisted in localStorage)
-    // v0.1.95 BETA: Duplicate _initLongPressSwap removed (canonical controller below)
+    // v0.1.96 BETA: Duplicate _initLongPressSwap removed (canonical controller below)
 
   function _bootV49() {
-    // v0.1.95: Removed #jchIncubatorInTasks from #view-open
+    // v0.1.96: Removed #jchIncubatorInTasks from #view-open
   }
   _bootV49();
   if (document.readyState === "loading") {
@@ -6641,11 +6643,11 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 })();
 
 
-/* === v0.1.95 BETA: Clickable 201+ Total Inbox Safeguard Card inside Gmail & Inbox === */
+/* === v0.1.96 BETA: Clickable 201+ Total Inbox Safeguard Card inside Gmail & Inbox === */
 (function () {
   "use strict";
   const resetFolders = function () { if (typeof window.resetFolders === "function") return window.resetFolders(); };
-  // ══ v0.1.95 BETA: Single Canonical openDetail(kind, id) — All 26 Detail Modal Kinds ══
+  // ══ v0.1.96 BETA: Single Canonical openDetail(kind, id) — All 26 Detail Modal Kinds ══
   const detailTag = document.getElementById("detailTag");
   const detailTitle = document.getElementById("detailTitle");
   const detailBody = document.getElementById("detailBody");
@@ -6691,7 +6693,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         detailFoot.innerHTML = "";
         detailFoot.style.justifyContent = "";
       }
-      /* v0.1.95: contact-detail back button override removed — stepBackOneLevel() handles contact-detail -> uplinks */
+      /* v0.1.96: contact-detail back button override removed — stepBackOneLevel() handles contact-detail -> uplinks */
       detailModal.classList.add("open");
       return;
     }
@@ -6700,14 +6702,14 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     if (_cmRest) {
       _cmRest.innerHTML = "&larr; Back";
       _cmRest.setAttribute("aria-label", "Back");
-      /* v0.1.95: single #closeModalBtn handler */
+      /* v0.1.96: single #closeModalBtn handler */
     }
     return _next(kind, id);
   
   }
   function _odStep1(kind, id, _next) {
 
-    /* v0.1.95: removed gmail-unified & kpi-open setTab() hijacks so both open full interactive #detailModal */
+    /* v0.1.96: removed gmail-unified & kpi-open setTab() hijacks so both open full interactive #detailModal */
     return _next(kind, id);
     // v0.0.47: Edit Top Tile / Pin Top Tile / Hide Top Tile removed from menus per M4VRIK spec
   
@@ -7049,7 +7051,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-/* === v0.1.95 BETA: Interactive Unfinished Tasks Modal Controller === */
+/* === v0.1.96 BETA: Interactive Unfinished Tasks Modal Controller === */
 (function () {
   "use strict";
   let _mFilter = "all";
@@ -7109,8 +7111,8 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-/* === v0.1.95 BETA: 3D Barrel-Aligned Perspective Cylindrical Casings & Projectiles === */
-/* === v0.1.95 BETA: Sync Dedicated Background Music Slider (#musicVolume) with Q-Watch Page 4 === */
+/* === v0.1.96 BETA: 3D Barrel-Aligned Perspective Cylindrical Casings & Projectiles === */
+/* === v0.1.96 BETA: Sync Dedicated Background Music Slider (#musicVolume) with Q-Watch Page 4 === */
 (function () {
   "use strict";
   function _wireMusicSlider() {
@@ -7140,7 +7142,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 (function () {
   "use strict";
-  /* v0.1.95: consolidated into canonical #closeModalBtn.onclick below */
+  /* v0.1.96: consolidated into canonical #closeModalBtn.onclick below */
 
   // Fix 13b: Direct ambientBus.gain connection for #musicVolume & #qwP4MusicRange
   window.applyMusicVolumeDirectV60 = function (pct) {
@@ -7155,7 +7157,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 })();
 
 
-/* === v0.1.95 BETA: Lifecycle Pause/Resume, Eager Audio Pre-Decode & Backup/Restore === */
+/* === v0.1.96 BETA: Lifecycle Pause/Resume, Eager Audio Pre-Decode & Backup/Restore === */
 (function () {
   "use strict";
   function _suspendAll() {
@@ -7181,7 +7183,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
   // Part F.20: One-Tap JSON Backup Export & Import
   window.exportHubBackup = function () {
-    const payload = { version: "v0.1.95 BETA", exportedAt: new Date().toISOString(), keys: {} };
+    const payload = { version: "v0.1.96 BETA", exportedAt: new Date().toISOString(), keys: {} };
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
@@ -7193,7 +7195,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      const _verSlug = String((typeof window.JCH_APP_VERSION === "string" ? window.JCH_APP_VERSION : "v0.1.95 BETA")).replace(/[^v0-9.]/gi, "");
+      const _verSlug = String((typeof window.JCH_APP_VERSION === "string" ? window.JCH_APP_VERSION : "v0.1.96 BETA")).replace(/[^v0-9.]/gi, "");
       a.download = "jch-backup-" + _verSlug + ".json";
       document.body.appendChild(a);
       a.click();
@@ -7220,7 +7222,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   };
 
   // Mount 3 Placeholder Slabs directly underneath .qw-6tile-grid
-  /* v0.1.95: Placeholder Slabs removed per Master Clean-Slate spec */
+  /* v0.1.96: Placeholder Slabs removed per Master Clean-Slate spec */
 
   // Part C.14: Idempotent startup migration for 3 new Default Open Items
   function _migrateOpenItemsV61() {
@@ -7247,7 +7249,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 /* ============================================================================
- * J.A.R.V.I.S. Command Hub v0.1.95 BETA — Canonical Single-Path Runtime Module
+ * J.A.R.V.I.S. Command Hub v0.1.96 BETA — Canonical Single-Path Runtime Module
  * ============================================================================ */
 (function () {
   "use strict";
@@ -7276,7 +7278,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     });
   }
 
-  // 3. Canonical stepBackOneLevel() Router (v0.1.95 — Capture-Phase Override)
+  // 3. Canonical stepBackOneLevel() Router (v0.1.96 — Capture-Phase Override)
   window.stepBackOneLevel = function () {
     const _playSbSfx = function () {
       try {
@@ -7444,7 +7446,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 })();
 
 
-  // v0.1.95 BETA: Single-DOM-node mount/restore for #view-open .checklist-panel
+  // v0.1.96 BETA: Single-DOM-node mount/restore for #view-open .checklist-panel
   function _restoreChecklistPanelToView() {
     const viewOpen = document.getElementById("view-open");
     const sec = document.querySelector("#detailBody > section.section-block");
@@ -7465,12 +7467,12 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   }
   window._jchMountChecklistPanel = _mountChecklistPanelIntoModal;
 
-/* === v0.1.95 BETA: 3D Gun Auto-Rotation Toggle & 2-Level Full-Screen Weapon Settings === */
+/* === v0.1.96 BETA: 3D Gun Auto-Rotation Toggle & 2-Level Full-Screen Weapon Settings === */
 
 
 
 
-/* === v0.1.95 BETA: normalizeAllMenuHeaders() & Strict 9-Tier stepBackOneLevel() === */
+/* === v0.1.96 BETA: normalizeAllMenuHeaders() & Strict 9-Tier stepBackOneLevel() === */
 (function () {
   function _playBackSfxV116() {
     try {
@@ -7509,7 +7511,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
   
 
-  // Unified Global Hub Click Dispatcher (v0.1.95 BETA)
+  // Unified Global Hub Click Dispatcher (v0.1.96 BETA)
   window.handleGlobalHubClick = function (e) {
     const t = e && e.target;
     if (!t || !t.closest) return;
@@ -7564,7 +7566,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 })();
 
 
-/* ══ v0.1.95 BETA: 4-Bot Rules-Trained AI Squad + Full-Screen Bot Settings + Google-Style Voice-to-Text ══ */
+/* ══ v0.1.96 BETA: 4-Bot Rules-Trained AI Squad + Full-Screen Bot Settings + Google-Style Voice-to-Text ══ */
 (function () {
   "use strict";
   const SK_BOTS = "jch_ai_squad_bots_v1";
@@ -7698,7 +7700,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const items = (typeof window._jchGetOpenItems === "function" ? window._jchGetOpenItems() : []) || [];
     const openCnt = items.filter(i => !i.done).length;
     const chains = Array.isArray(window.FF_CHAIN_PROFILES) ? window.FF_CHAIN_PROFILES.length : 0;
-    const ver = window.JCH_APP_VERSION || "0.1.95";
+    const ver = window.JCH_APP_VERSION || "0.1.96";
     return "Hub v" + ver + " | Open tasks: " + openCnt + "/" + items.length + " | Collab chains: " + chains;
   }
 
@@ -7770,7 +7772,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     if (c.includes("handoff prompt")) {
       const items = (typeof window._jchGetOpenItems === "function" ? window._jchGetOpenItems() : []) || [];
       const openCnt = items.filter(i => !i.done).length;
-      return "J.A.R.V.I.S. Command Hub Handoff (v" + (window.JCH_APP_VERSION || "0.1.95") + ")\n- Follow Rules #1-#13 (Rule #12 single-file update.zip, Rule #13 top-right <- Back).\n- Live state: " + openCnt + " open tasks, " + (window.FF_CHAIN_PROFILES || []).length + " collab chains, " + _mem.length + " memory facts.\n- Recent memory: " + (_mem.slice(-3).join(" | ") || "(none)");
+      return "J.A.R.V.I.S. Command Hub Handoff (v" + (window.JCH_APP_VERSION || "0.1.96") + ")\n- Follow Rules #1-#13 (Rule #12 single-file update.zip, Rule #13 top-right <- Back).\n- Live state: " + openCnt + " open tasks, " + (window.FF_CHAIN_PROFILES || []).length + " collab chains, " + _mem.length + " memory facts.\n- Recent memory: " + (_mem.slice(-3).join(" | ") || "(none)");
     }
     if (c.includes("contact") || c.includes("uplink")) {
       const cts = window.DEFAULT_CONTACTS || [];
@@ -8279,7 +8281,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     });
   }
 })();
-/* === v0.1.95 BETA: Live Deployment Detector === */
+/* === v0.1.96 BETA: Live Deployment Detector === */
 (function initLiveDeploymentDetector() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (window._jchLiveDeployDetectorInit) return;
@@ -8376,7 +8378,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     if (document.visibilityState === "visible") _checkLiveDeployment();
   });
 })();
-/* === v0.1.95 BETA: 2500ms Boot Watchdog Timer === */
+/* === v0.1.96 BETA: 2500ms Boot Watchdog Timer === */
 (function initBootWatchdog() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (window._jchBootWatchdogInit) return;
@@ -8403,7 +8405,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     }
   }, 2500);
 })();
-/* === v0.1.95 BETA: Deterministic 0%->100% Boot Progression & 2500ms Failsafe === */
+/* === v0.1.96 BETA: Deterministic 0%->100% Boot Progression & 2500ms Failsafe === */
 (function initDeterministicBootV92() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (window._jchBootV92Init) return;
@@ -8456,57 +8458,62 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     }
   };
 
-  // v0.1.95 BETA: Once boot hits 100% (ONLINE), tapping anywhere on #bootOverlay unlocks the HUD
-  try {
-    const _boTap = document.getElementById("bootOverlay");
-    if (_boTap && !_boTap.dataset.v95TapUnlock) {
-      _boTap.dataset.v95TapUnlock = "1";
-      _boTap.addEventListener("click", function () {
-        if (window._jchBootReadyToEngage && document.body && document.body.classList.contains("boot-locked")) {
-          if (typeof window._jchUnlockBootHud === "function") window._jchUnlockBootHud();
-        }
-      });
-    }
-  } catch (err) { console.warn(err); }
+  // v0.1.96 BETA: Premature click-anywhere unlock removed so the full cinematic sequence completes uninterrupted.
 
   function _startDeterministicProg() {
     if (window._jchBootProgStarted) return;
     window._jchBootProgStarted = true;
     const steps = [
       [0,    0,   "STANDBY"],
-      [450,  25,  "INITIALIZING"],
-      [900,  50,  "SYNCING SYSTEMS"],
-      [1350, 75,  "CALIBRATING"],
-      [1800, 100, "ONLINE"]
+      [850,  18,  "INITIALIZING CORE"],
+      [1750, 36,  "LINKING AUDIO MATRIX"],
+      [2750, 58,  "SYNCING TELEMETRY"],
+      [3850, 78,  "CALIBRATING OPTICS"],
+      [4900, 92,  "ARMING DISPLAY CRT"],
+      [5800, 100, "ONLINE"]
     ];
-    steps.forEach(function (pair) {
+    steps.forEach(function (pair, idx) {
       setTimeout(function () {
         if (!document.body || !document.body.classList.contains("boot-locked")) return;
         _setBootPct(pair[1], pair[2]);
+        try {
+          if (typeof window.playBootStepBeep === "function" && idx > 0) window.playBootStepBeep(idx);
+        } catch (err) { console.warn(err); }
+        if (pair[1] === 92) {
+          const bw = document.getElementById("qwBootWatchWrap");
+          if (bw) bw.classList.add("qw-crt-tv-off");
+        }
         if (pair[1] === 100) {
           window._jchCompleteBootProgress();
+          const boZoom = document.getElementById("bootOverlay");
+          if (boZoom) boZoom.classList.add("boot-zooming");
           setTimeout(function () {
             if (typeof window._jchUnlockBootHud === "function") window._jchUnlockBootHud();
-          }, 220);
+            const qw = document.getElementById("qwatchInteractiveWrap");
+            if (qw) {
+              qw.classList.remove("qw-screen-standby-off", "qw-tv-power-on");
+              void qw.offsetWidth;
+              qw.classList.add("qw-tv-power-on");
+              setTimeout(function () { qw.classList.remove("qw-tv-power-on"); }, 380);
+            }
+          }, 420);
         }
       }, pair[0]);
     });
-    // Failsafe watchdog starts ONLY after user taps ENGAGE
+    // Safety-net watchdog starts ONLY after user taps ENGAGE (8500ms >= full 5800ms+420ms sequence)
     setTimeout(function () {
       try {
         if (!document.body || !document.body.classList.contains("boot-locked")) return;
         window._jchCompleteBootProgress();
-        setTimeout(function () {
-          if (typeof window._jchUnlockBootHud === "function") window._jchUnlockBootHud();
-        }, 220);
+        if (typeof window._jchUnlockBootHud === "function") window._jchUnlockBootHud();
       } catch (err) {
         console.warn(err);
       }
-    }, 2500);
+    }, 8500);
   }
 
   window._jchStartDeterministicBootProg = _startDeterministicProg;
-  // v0.1.95 BETA: Step 1 Standby — do NOT auto-start boot sequence until user taps #bootEngageBtn
+  // v0.1.96 BETA: Step 1 Standby — do NOT auto-start boot sequence until user taps #bootEngageBtn
   try {
     const bo0 = document.getElementById("bootOverlay");
     if (bo0 && document.documentElement.classList.contains("init-007")) bo0.classList.add("theme-007");
