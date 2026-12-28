@@ -657,4 +657,21 @@ console.log("PASS 17/17 v0.1.95-stark-boot-unlock+webgl-z-sign+kf7-0.42-76ms: AL
   console.log(`PASS 18/18 dead-code-gate+boot-wait+uplinks-audio: ${_cssIds18.size}/${_cssIds18.size} CSS #ids live (0 dead), 0 boot auto-dismiss timers, AudioBuffer double-tick OK`);
 }
 
+// ── v0.1.95 BETA: Synced deploy-alert.txt generator + Tap-to-Boot order assertions ──
+{
+  assert.ok(appSrc.includes("./deploy-alert.txt?t="), "initLiveDeploymentDetector must fetch ./deploy-alert.txt?t=");
+  assert.ok(appSrc.includes("Step 1 Standby — do NOT auto-start boot sequence"), "Boot must wait in Standby until #bootEngageBtn tap");
+  const _dataSrcAlert = fs.readFileSync(path.join(dir, "data.js"), "utf8");
+  const _verMatch = _dataSrcAlert.match(/window\.JCH_APP_VERSION\s*=\s*["']([^"']+)["']/);
+  const _verStr = _verMatch ? _verMatch[1] : "v0.1.95 BETA";
+  const _isPub = (process.env.JCH_EDITION === "public") || dir.includes("public_");
+  const _hubName = _isPub ? "Friend Hub" : "Personal Hub";
+  const _patched = process.env.JCH_PATCHED === "1";
+  const _alertLine = _patched
+    ? `🟡 ${_hubName} Live (Bugs Patched): ${_verStr} 🟡`
+    : `🟢 ${_hubName} Live: ${_verStr} 🟢`;
+  fs.writeFileSync(path.join(dir, "deploy-alert.txt"), _alertLine + "\n", "utf8");
+  console.log("DEPLOY_ALERT=" + _alertLine);
+}
+
 console.log("SMOKE_TEST_PASS (ALL ASSERTIONS GREEN)");

@@ -2776,9 +2776,11 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   if (bootEngageBtn) {
     bootEngageBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (typeof window.unlockBootAudio === "function") { try { window.unlockBootAudio(); } catch (err) { console.warn(err); } }
+      if (window._bootEngaged) return;
       window._bootEngaged = true;
-      if (typeof window._jchUnlockBootHud === "function") window._jchUnlockBootHud();
+      if (typeof window.unlockBootAudio === "function") { try { window.unlockBootAudio(); } catch (err) { console.warn(err); } }
+      if (typeof window._jchStartDeterministicBootProg === "function") window._jchStartDeterministicBootProg();
+      try { if (typeof runBootSequence === "function") runBootSequence(); } catch (err) { console.warn(err); }
     });
   }
 
@@ -3928,11 +3930,9 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const qt = document.getElementById("qwBootCrtPct"); if (qt) qt.textContent = "0%";
     const bs = document.getElementById("bootStatus"); if (bs) bs.textContent = "STANDBY";
     const qs = document.getElementById("qwBootCrtStatus"); if (qs) qs.textContent = "STANDBY";
-    const eb = document.getElementById("bootEngageBtn"); if (eb) { eb.disabled = true; eb.style.opacity = "0.5"; }
-    setTimeout(() => {
-      if (typeof window._jchStartDeterministicBootProg === "function") window._jchStartDeterministicBootProg();
-      if (typeof runBootSequence === "function") runBootSequence();
-    }, 60);
+    bo.classList.add("boot-ready");
+    const eb = document.getElementById("bootEngageBtn");
+    if (eb) { eb.disabled = false; eb.classList.add("is-ready"); eb.style.display = "inline-flex"; eb.style.opacity = "1"; eb.style.pointerEvents = "auto"; eb.style.visibility = "visible"; }
   };
   const replayBootBtn = document.getElementById("previewActiveBootBtn");
   if (replayBootBtn) replayBootBtn.addEventListener("click", () => {
@@ -8299,9 +8299,12 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     }, { once: true, passive: true });
   }
 
-  function _showLiveUpdateBanner(newVer) {
+  function _showLiveUpdateBanner(newVer, circle, alertLine) {
     if (!newVer || newVer === _notifiedVersion || newVer === window.JCH_APP_VERSION) return;
     _notifiedVersion = newVer;
+    const _c = circle || "🟢";
+    const _bannerLabel = _c + " UPDATE LIVE: " + newVer + " " + _c + " — TAP TO APPLY";
+    const _notifBody = alertLine || (_c + " UPDATE LIVE: " + newVer + " " + _c + " — Tap to apply");
 
     try {
       if (typeof window.playBootStepBeep === "function") window.playBootStepBeep(2);
@@ -8310,7 +8313,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     try {
       if ("Notification" in window && Notification.permission === "granted") {
         const n = new Notification("J.A.R.V.I.S. Command Hub", {
-          body: "UPDATE LIVE: " + newVer + " — Tap to apply",
+          body: _notifBody,
           tag: "jch-live-update-" + newVer
         });
         n.onclick = function () {
@@ -8328,7 +8331,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       btn.id = "jchLiveUpdateBanner";
       btn.className = "jch-live-update-banner is-live";
       btn.setAttribute("role", "alert");
-      btn.textContent = "UPDATE LIVE: " + newVer + " — TAP TO APPLY";
+      btn.textContent = _bannerLabel;
       btn.addEventListener("click", function () {
         window.location.reload();
       });
@@ -8349,7 +8352,16 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         const m = txt.match(/window\.JCH_APP_VERSION\s*=\s*["']([^"']+)["']/);
         const newVer = m && m[1] ? m[1].trim() : "";
         if (newVer && newVer !== window.JCH_APP_VERSION) {
-          _showLiveUpdateBanner(newVer);
+          fetch("./deploy-alert.txt?t=" + Date.now(), { cache: "no-store" })
+            .then(function (ar) { return ar && ar.ok ? ar.text() : ""; })
+            .then(function (alertTxt) {
+              const _al = (alertTxt || "").trim();
+              const _circle = _al.includes("🔴") ? "🔴" : (_al.includes("🟡") ? "🟡" : "🟢");
+              _showLiveUpdateBanner(newVer, _circle, _al);
+            })
+            .catch(function () {
+              _showLiveUpdateBanner(newVer, "🟢", "");
+            });
         }
       })
       .catch(function () {})
@@ -8471,26 +8483,37 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       setTimeout(function () {
         if (!document.body || !document.body.classList.contains("boot-locked")) return;
         _setBootPct(pair[1], pair[2]);
-        if (pair[1] === 100) window._jchCompleteBootProgress();
+        if (pair[1] === 100) {
+          window._jchCompleteBootProgress();
+          setTimeout(function () {
+            if (typeof window._jchUnlockBootHud === "function") window._jchUnlockBootHud();
+          }, 220);
+        }
       }, pair[0]);
     });
+    // Failsafe watchdog starts ONLY after user taps ENGAGE
+    setTimeout(function () {
+      try {
+        if (!document.body || !document.body.classList.contains("boot-locked")) return;
+        window._jchCompleteBootProgress();
+        setTimeout(function () {
+          if (typeof window._jchUnlockBootHud === "function") window._jchUnlockBootHud();
+        }, 220);
+      } catch (err) {
+        console.warn(err);
+      }
+    }, 2500);
   }
 
   window._jchStartDeterministicBootProg = _startDeterministicProg;
+  // v0.1.95 BETA: Step 1 Standby — do NOT auto-start boot sequence until user taps #bootEngageBtn
   try {
     const bo0 = document.getElementById("bootOverlay");
     if (bo0 && document.documentElement.classList.contains("init-007")) bo0.classList.add("theme-007");
     if (document.body) document.body.classList.add("boot-locked");
-    if (bo0) { bo0.classList.remove("boot-hidden"); bo0.removeAttribute("aria-hidden"); }
+    if (bo0) { bo0.classList.remove("boot-hidden", "boot-running"); bo0.classList.add("boot-ready"); bo0.removeAttribute("aria-hidden"); bo0.style.pointerEvents = "auto"; }
+    _setBootPct(0, "STANDBY");
+    const eb0 = document.getElementById("bootEngageBtn");
+    if (eb0) { eb0.disabled = false; eb0.classList.add("is-ready"); eb0.style.display = "inline-flex"; eb0.style.opacity = "1"; eb0.style.pointerEvents = "auto"; eb0.style.visibility = "visible"; }
   } catch (err) { console.warn(err); }
-  _startDeterministicProg();
-  try { if (typeof window.runBootSequence === "function") window.runBootSequence(); } catch (err) { console.warn(err); }
-  setTimeout(function () {
-    try {
-      if (!document.body || !document.body.classList.contains("boot-locked")) return;
-      window._jchCompleteBootProgress();
-    } catch (err) {
-      console.warn(err);
-    }
-  }, 2500);
 })();
