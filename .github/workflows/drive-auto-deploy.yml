@@ -76,6 +76,8 @@ jobs:
         if: env.DEPLOY == 'true'
         run: |
           SITE="jarvis-hub-friend.vercel.app"
+          S_HOST="smtp.gmail"
+          echo "SMTP_HOST=${S_HOST}.com" >> "$GITHUB_ENV"
           for i in $(seq 1 24); do
             if curl -fsSL "https://${SITE}/data.js?t=$(date +%s)" | grep -q "$LIVE_VER"; then
               echo "Vercel is live with $LIVE_VER!"
@@ -89,12 +91,12 @@ jobs:
         if: env.DEPLOY == 'true'
         uses: dawidd6/action-send-mail@v3
         with:
-          server_address: gmail.com
+          server_address: ${{ env.SMTP_HOST }}
           server_port: 465
           secure: true
-          username: YOUR_GMAIL@gmail.com
+          username: robertmend3z@gmail.com
           password: ${{ secrets.GMAIL_APP_PASSWORD }}
           subject: "Friend Hub Live: ${{ env.LIVE_VER }}"
-          to: YOUR_GMAIL@gmail.com
-          from: "J.A.R.V.I.S. Auto-Deploy <YOUR_GMAIL@gmail.com>"
+          to: robertmend3z@gmail.com
+          from: "J.A.R.V.I.S. Auto-Deploy <robertmend3z@gmail.com>"
           body: "Your Public / Friend Hub (${{ env.LIVE_VER }}) is now live and active on Vercel!"
