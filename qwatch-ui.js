@@ -1,4 +1,4 @@
-/* J.A.R.V.I.S. Command Hub v0.1.97 BETA — Q-Watch Interactive UI, Pause Menu, Weapon Firing/Reload & 6-Tile Swap */
+/* J.A.R.V.I.S. Command Hub v0.1.98 BETA — Q-Watch Interactive UI, Pause Menu, Weapon Firing/Reload & 6-Tile Swap */
 
 // 1. Core-bridged Q-Watch Screen Controller, Gun HUD/Firing/Reload & 5-Page Pause Menu
 window._jchAttachQwatchCore = function (_q) {
@@ -67,7 +67,7 @@ window._jchAttachQwatchCore = function (_q) {
     if (typeof set.pp7LastX === "function") set.pp7LastX(pp7LastX);
   }
 
-  // v0.1.97 BETA: Single-source-of-truth 12 o'clock TDC chamber slot helper & CCW reload plan builder
+  // v0.1.98 BETA: Single-source-of-truth 12 o'clock TDC chamber slot helper & CCW reload plan builder
   const _CYL_STEP_60 = Math.PI / 3;
   function getTdcChamberSlot(angle) {
     const a = (typeof angle === "number" && Number.isFinite(angle)) ? angle : 0;
@@ -95,11 +95,11 @@ window._jchAttachQwatchCore = function (_q) {
     return plan;
   }
 
-  // v0.1.97 BETA: Single-source-of-truth bolt-cycle lockout helper
+  // v0.1.98 BETA: Single-source-of-truth bolt-cycle lockout helper
   window.isWeaponBoltCycling = function () {
     return Date.now() < (window._jchBoltCycleUntil || 0);
   };
-  // v0.1.97 BETA: Single source of truth automatic reload inside open menus/sub-menus when mag <= 0
+  // v0.1.98 BETA: Single source of truth automatic reload inside open menus/sub-menus when mag <= 0
   window._jchAutoReloadTm = null;
   window.isAnyMenuOpen = function () {
     return !!(document.querySelector("#detailModal.open, #settingsModal.open, .settings-subpage.open, #qwPauseOverlay.open, .qw-subpage.open, #weaponSettingsOverlay.open"));
@@ -318,7 +318,7 @@ window._jchAttachQwatchCore = function (_q) {
 
   // ══ v0.0.19 Gun Reload SFX (base64-embedded from Gun reload.m4a) ══
   const GUN_RELOAD_B64 = (window.JCH_AUDIO && window.JCH_AUDIO.GUN_RELOAD_B64) || window.GUN_RELOAD_B64;
-  // v0.1.97 BETA Section 6: Centralized reload timer registry + eager pre-decode
+  // v0.1.98 BETA Section 6: Centralized reload timer registry + eager pre-decode
   window._jchReloadTimers = [];
   function _schedReloadTimer(fn, ms) {
     const id = setTimeout(fn, ms);
@@ -352,7 +352,7 @@ window._jchAttachQwatchCore = function (_q) {
     window._jchWeaponCycleUntil = 0;
   }
 
-  // v0.1.97 BETA Section 7: Dead renderWeaponMenuMini() removed
+  // v0.1.98 BETA Section 7: Dead renderWeaponMenuMini() removed
 
 
   function syncGunHud() {
@@ -423,7 +423,7 @@ window._jchAttachQwatchCore = function (_q) {
     if (window._jchAutoHoldTm) { clearTimeout(window._jchAutoHoldTm); window._jchAutoHoldTm = null; }
     if (window._jchAutoFireIv) { clearInterval(window._jchAutoFireIv); window._jchAutoFireIv = null; }
   };
-  // v0.1.97 BETA: Unified post-magazine two-stage deadbolt pull & release (180ms pull -> 50ms hold -> 120ms slam)
+  // v0.1.98 BETA: Unified post-magazine two-stage deadbolt pull & release (180ms pull -> 50ms hold -> 120ms slam)
   function _schedAutoDeadboltCycle(pullStartMs, totalMaxMs) {
     _schedReloadTimer(() => {
       window._jchReloadDeadbolt = { start: Date.now(), pullMs: 180, holdMs: 50, slamMs: 120 };
@@ -447,7 +447,7 @@ window._jchAttachQwatchCore = function (_q) {
     g._awaitingReload = false;
     if (typeof window.clearWeaponReloadTimers === "function") window.clearWeaponReloadTimers();
     window._jchSlideRecoilStart = 0;
-    // v0.1.97 BETA Item 5: Reserve depletion deferred to exact round/magazine seat moment
+    // v0.1.98 BETA Item 5: Reserve depletion deferred to exact round/magazine seat moment
     const _isSingleLoader = /COUGAR|SHOTGUN|GRENADE|ROCKET/.test(String(g.title || "").toUpperCase());
     if (!_isSingleLoader && g.res <= 0 && g.mag <= 0) {
       g.res = g.resMax;
@@ -460,7 +460,7 @@ window._jchAttachQwatchCore = function (_q) {
     if (typeof window.stopQwatchAutoFire === "function") window.stopQwatchAutoFire();
     const gTitle = String(g.title || "").replace(/<[^>]+>/g, " ").toUpperCase();
     if (gTitle.indexOf("COUGAR") !== -1) {
-      // v0.1.97 BETA: Deterministic 12 o'clock TDC firing-pin-aligned Cougar Magnum reload
+      // v0.1.98 BETA: Deterministic 12 o'clock TDC firing-pin-aligned Cougar Magnum reload
       if (!Array.isArray(g.loadedChambers) || g.loadedChambers.length !== 6) {
         g.loadedChambers = Array.from({ length: 6 }, (_, i) => i < g.mag);
       }
@@ -520,7 +520,7 @@ window._jchAttachQwatchCore = function (_q) {
       window._jchMagnumReloadState = null;
       }, totalMs + 30);
     } else if (gTitle.indexOf("SHOTGUN") !== -1) {
-      // v0.1.97 BETA Item 4: Per-shell Shotgun reload + synced pump rack
+      // v0.1.98 BETA Item 4: Per-shell Shotgun reload + synced pump rack
       const sgCount = Math.max(1, Math.min(5, firedCount));
       const shellsEnd = sgCount * 480;
       const totalMs = shellsEnd + 520;
@@ -541,7 +541,7 @@ window._jchAttachQwatchCore = function (_q) {
       }, shellsEnd + 260);
       _schedReloadTimer(() => { window._jchShotgunReloadState = null; }, totalMs + 30);
     } else if (gTitle.indexOf("KF7") !== -1) {
-      // v0.1.97 BETA Sections 4 & 8: 1920ms KF7 reload w/ _schedReloadTimer, 1240ms refill & 1190ms bolt SFX sync
+      // v0.1.98 BETA Sections 4 & 8: 1920ms KF7 reload w/ _schedReloadTimer, 1240ms refill & 1190ms bolt SFX sync
       const totalMs = 1920;
       window._jchKf7ReloadState = { start: now, totalMs: totalMs, oldMag: prevMagCount, newMag: g.mag };
       window._jchWeaponCycleUntil = now + totalMs;
@@ -558,7 +558,7 @@ window._jchAttachQwatchCore = function (_q) {
       _schedAutoDeadboltCycle(1320, totalMs);
       _schedReloadTimer(() => { window._jchKf7ReloadState = null; }, totalMs + 30);
     } else if (gTitle.indexOf("GRENADE") !== -1) {
-      // v0.1.97 BETA: Deterministic 12 o'clock TDC firing-pin-aligned Grenade drum reload
+      // v0.1.98 BETA: Deterministic 12 o'clock TDC firing-pin-aligned Grenade drum reload
       if (!Array.isArray(g.loadedChambers) || g.loadedChambers.length !== 6) {
         g.loadedChambers = Array.from({ length: 6 }, (_, i) => i < g.mag);
       }
@@ -607,7 +607,7 @@ window._jchAttachQwatchCore = function (_q) {
         window._jchGrenadeReloadState = null;
       }, totalMs + 30);
     } else if (gTitle.indexOf("ROCKET") !== -1) {
-      // v0.1.97 BETA: Heavy 3,400ms Rocket Launcher breech reload (-1.08 rad @ 1.56,-0.28)
+      // v0.1.98 BETA: Heavy 3,400ms Rocket Launcher breech reload (-1.08 rad @ 1.56,-0.28)
       const totalMs = 3400;
       window._jchRocketReloadState = { start: now, totalMs: totalMs };
       window._jchReloadUntil = now + totalMs;
@@ -622,7 +622,7 @@ window._jchAttachQwatchCore = function (_q) {
       }, 3220);
       _schedReloadTimer(() => { window._jchRocketReloadState = null; }, totalMs + 30);
     } else if (gTitle.indexOf("P90") !== -1) {
-      // v0.1.97 BETA Section 6: RC-P90 1520ms top-magazine lift & swap (HUD deferred to 1120ms)
+      // v0.1.98 BETA Section 6: RC-P90 1520ms top-magazine lift & swap (HUD deferred to 1120ms)
       const totalMs = 2100;
       window._jchP90ReloadState = { start: now, totalMs: totalMs, oldMag: prevMagCount, newMag: g.mag };
       window._jchReloadUntil = now + totalMs; window._jchWeaponCycleUntil = now + totalMs; window._jchBoltCycleUntil = now + totalMs;
@@ -637,7 +637,7 @@ window._jchAttachQwatchCore = function (_q) {
       _schedAutoDeadboltCycle(1240, totalMs);
       _schedReloadTimer(() => { window._jchP90ReloadState = null; }, totalMs + 30);
     } else if (gTitle.indexOf("SNIPER") !== -1) {
-      // v0.1.97 BETA Section 6: Sniper Rifle 1560ms mag reload (HUD deferred to 1160ms)
+      // v0.1.98 BETA Section 6: Sniper Rifle 1560ms mag reload (HUD deferred to 1160ms)
       const totalMs = 1560;
       window._jchSniperReloadState = { start: now, totalMs: totalMs, oldMag: prevMagCount, newMag: g.mag };
       window._jchReloadUntil = now + totalMs; window._jchWeaponCycleUntil = now + totalMs;
@@ -652,7 +652,7 @@ window._jchAttachQwatchCore = function (_q) {
       _schedReloadTimer(() => { if (typeof window.playGunReload === "function") { try { window.playGunReload(); } catch (_) {} } }, 1170);
       _schedReloadTimer(() => { window._jchSniperReloadState = null; }, totalMs + 30);
     } else if (gTitle.indexOf("KLOBB") !== -1 || gTitle.indexOf("PHANTOM") !== -1) {
-      // v0.1.97 BETA: Phantom & Klobb 1480ms SMG mag reload w/ unified post-mag deadbolt cycle
+      // v0.1.98 BETA: Phantom & Klobb 1480ms SMG mag reload w/ unified post-mag deadbolt cycle
       const totalMs = 1480;
       window._jchSmgReloadState = { start: now, totalMs: totalMs, oldMag: prevMagCount, newMag: g.mag };
       window._jchReloadUntil = now + totalMs; window._jchWeaponCycleUntil = now + totalMs;
@@ -667,7 +667,7 @@ window._jchAttachQwatchCore = function (_q) {
       _schedAutoDeadboltCycle(1090, totalMs);
       _schedReloadTimer(() => { window._jchSmgReloadState = null; }, totalMs + 30);
     } else if (gTitle.indexOf("PP7") !== -1 || gTitle.indexOf("DD44") !== -1) {
-      // v0.1.97 BETA Item 6: 1520ms detachable pistol magazine reload
+      // v0.1.98 BETA Item 6: 1520ms detachable pistol magazine reload
       const totalMs = 1420;
       window._jchPistolReloadState = { start: now, totalMs: totalMs, oldMag: prevMagCount, newMag: g.mag, wasEmpty: prevMagCount === 0 };
       window._jchReloadUntil = now + totalMs;
@@ -759,7 +759,7 @@ window._jchAttachQwatchCore = function (_q) {
         window._jchBoltRecoilStart = _nowFire;
       }
       if (_gt.indexOf("SNIPER") !== -1) {
-        // v0.1.97 BETA: Automatic 920ms bolt-action crank cycle + strict fire lockout until locked down
+        // v0.1.98 BETA: Automatic 920ms bolt-action crank cycle + strict fire lockout until locked down
         window._sniperBoltShotStart = _nowFire;
         window._jchBoltCycleUntil = _nowFire + 920;
         setTimeout(function () { if (typeof playSfx === "function") { try { playSfx("tick"); } catch (_) {} } }, 210);
@@ -769,7 +769,7 @@ window._jchAttachQwatchCore = function (_q) {
         const _smkNow = performance.now();
         if (_smkNow - (window._jchLastSmokeTs || 0) >= 90) { window._jchLastSmokeTs = _smkNow; try { window.spawnMuzzleSmokeWisp(g); } catch (_) {} }
       }
-      // v0.1.97 BETA Item 12: 5-second barrel heat smoke fizzle (skip GRENADE; 1st shot ROCKET; >=3/2.2s all other 10)
+      // v0.1.98 BETA Item 12: 5-second barrel heat smoke fizzle (skip GRENADE; 1st shot ROCKET; >=3/2.2s all other 10)
       if (_gt.indexOf("GRENADE") === -1) {
         if (_gt.indexOf("ROCKET") !== -1) {
           window._jchBarrelHeatUntil = _nowFire + 5000;
@@ -817,7 +817,7 @@ window._jchAttachQwatchCore = function (_q) {
         // Item 5: KF7 SOVIET ejects at 35ms (full bolt kickback)
         setTimeout(() => { if (typeof window.ejectGunCasing === "function") { try { window.ejectGunCasing("KF7 SOVIET"); } catch (_) {} } }, 76);
       } else if (_gt.indexOf("LASER") === -1 && g.ammoType !== "laser") {
-        // v0.1.97 BETA Section 7: Delay casing ejection to 35ms for PP7, DD44, KLOBB, PHANTOM & RC-P90
+        // v0.1.98 BETA Section 7: Delay casing ejection to 35ms for PP7, DD44, KLOBB, PHANTOM & RC-P90
         const _ejTitle = g.title || g.ammoType;
         setTimeout(() => { if (typeof window.ejectGunCasing === "function") { try { window.ejectGunCasing(_ejTitle); } catch (_) {} } }, 35);
       }
@@ -1102,7 +1102,7 @@ window._jchAttachQwatchCore = function (_q) {
 };
 
 // 2. Gun FX Folder (12 Per-Gun Volume Sliders + Preview)
-/* === v0.1.97 BETA: Gun FX Folder (12 Per-Gun Volume Sliders + Preview) === */
+/* === v0.1.98 BETA: Gun FX Folder (12 Per-Gun Volume Sliders + Preview) === */
 (function () {
   "use strict";
   function _previewGunSound(g) {
@@ -1192,7 +1192,7 @@ window._jchAttachQwatchCore = function (_q) {
 
 
 // 3. Tap-to-Reload Ammo Counter & 007 Menu Click Gunshots
-/* === v0.1.97 BETA: Tap-to-Reload Ammo Counter, 007 Menu Click Gunshots & Authoritative Back === */
+/* === v0.1.98 BETA: Tap-to-Reload Ammo Counter, 007 Menu Click Gunshots & Authoritative Back === */
 (function () {
   "use strict";
   function _wireAmmoReload() {
@@ -1240,7 +1240,7 @@ window._jchAttachQwatchCore = function (_q) {
     const idx = (typeof activeGunIdx === "number" ? activeGunIdx : (typeof window._jchActiveGunIdx === "number" ? window._jchActiveGunIdx : 0)) % GUN_SPECS.length;
     const spec = GUN_SPECS[idx];
     if (!spec) return;
-    // v0.1.97 BETA BUG 5: Single-tap reload anytime mag < magMax (including 0/0)
+    // v0.1.98 BETA BUG 5: Single-tap reload anytime mag < magMax (including 0/0)
     if (spec.mag < spec.magMax && typeof window.reloadActiveQwatchGun === "function") { _dryFiredAtZero = false; _lastZeroTapTs = 0; window.reloadActiveQwatchGun(); return; }
     if (typeof window.reloadActiveQwatchGun === "function") window.reloadActiveQwatchGun();
   };
@@ -1297,7 +1297,7 @@ window._jchAttachQwatchCore = function (_q) {
 })();
 
 // 5. Canonical 300ms Long-Press Drag-to-Swap on #qw6TileGrid
-  // v0.1.97 BETA Section 5: Single canonical 300ms hold-to-arm drag-to-swap on #qw6TileGrid (jch_6tile_order_v51)
+  // v0.1.98 BETA Section 5: Single canonical 300ms hold-to-arm drag-to-swap on #qw6TileGrid (jch_6tile_order_v51)
   window._initLongPressSwap = function () {
     const ORDER_KEY = "jch_6tile_order_v51";
     const DEFAULT_ORDER = ["kpi-open", "deadlines", "ready-apps", "incubator", "gmail-unified", "uplinks"];
