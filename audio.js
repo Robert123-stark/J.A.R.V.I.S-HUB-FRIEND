@@ -1,4 +1,4 @@
-/* === v0.1.99 BETA: Single-source-of-truth asset URL resolver (domain root or subpath) === */
+/* === v0.2.00 BETA: Single-source-of-truth asset URL resolver (domain root or subpath) === */
 window.resolveAssetUrl = function (relPath) {
   if (!relPath || typeof relPath !== "string") return "";
   if (/^(?:data:|blob:|https?:\/\/)/i.test(relPath)) return relPath;
@@ -21,7 +21,7 @@ window._jchPreloadAudioEl = function (relPath) {
   } catch (_) { return null; }
 };
 
-/* === v0.1.99 BETA: Shared fetch-and-decode Web Audio helper (supports http(s):// assets & data: URIs with zero atob) === */
+/* === v0.2.00 BETA: Shared fetch-and-decode Web Audio helper (supports http(s):// assets & data: URIs with zero atob) === */
 window.jchFetchAndDecodeAudio = function (url, ctx, onSuccess, onError) {
   if (!url || !ctx || !ctx.decodeAudioData) return;
   try {
@@ -45,7 +45,7 @@ window.jchFetchAndDecodeAudio = function (url, ctx, onSuccess, onError) {
   }
 };
 
-/* === v0.1.99 BETA Section 9: Lightweight shot audio voice limiter (max 3 concurrent) === */
+/* === v0.2.00 BETA Section 9: Lightweight shot audio voice limiter (max 3 concurrent) === */
 window._jchActiveShotSources = window._jchActiveShotSources || [];
 window._jchRegisterShotSource = function (src, ctx) {
   try {
@@ -66,7 +66,7 @@ window._jchRegisterShotSource = function (src, ctx) {
   } catch (_) {}
 };
 
-/* J.A.R.V.I.S. Command Hub v0.1.99 BETA — Audio Engine Module */
+/* J.A.R.V.I.S. Command Hub v0.2.00 BETA — Audio Engine Module */
 
 // Module: jch-badge-sounds-v40
 (function () {
@@ -266,7 +266,7 @@ window._jchRegisterShotSource = function (src, ctx) {
 })();
 
 
-/* === v0.1.99 BETA: 5 New Trimmed & Normalized Audio Clips (Dec 21, 2026) === */
+/* === v0.2.00 BETA: 5 New Trimmed & Normalized Audio Clips (Dec 21, 2026) === */
 window.JCH_AUDIO_V51 = {
   keyboard_tapping: "assets/audio/keyboard_tapping.mp3",
   gun_out_of_ammo: "assets/audio/gun_out_of_ammo.mp3",
@@ -414,7 +414,7 @@ window.JCH_AUDIO_V51 = {
     }
     return _playClipV51(window.JCH_AUDIO_V51.gun_out_of_ammo, 0.90, null);
   };
-  // v0.1.99 BETA: Cached Web Audio AudioBuffer for DD44 with 3.0x (~+9.5 dB) boost routed through sfxBus limiter
+  // v0.2.00 BETA: Cached Web Audio AudioBuffer for DD44 with 3.0x (~+9.5 dB) boost routed through sfxBus limiter
   window._jchDd44Buf = null;
   window._jchDd44Loading = false;
   function _ensureDd44Buf() {
@@ -598,7 +598,7 @@ window.JCH_AUDIO_V51 = {
 })();
 
 
-// v0.1.99 BETA: Unified Audio File Bank (window.JCH_AUDIO) + One-Shot Pre-Decode
+// v0.2.00 BETA: Unified Audio File Bank (window.JCH_AUDIO) + One-Shot Pre-Decode
 (function () {
   "use strict";
   const bank = window.JCH_AUDIO = window.JCH_AUDIO || {};
@@ -665,7 +665,7 @@ window.JCH_AUDIO_V51 = {
 
 
 
-// v0.1.99 BETA: Procedural Weapon Foley & Casing Ground Clink Web Audio (sfxBus)
+// v0.2.00 BETA: Procedural Weapon Foley & Casing Ground Clink Web Audio (sfxBus)
 (function () {
   "use strict";
   function _getSfxCtxAndBus() {
@@ -677,7 +677,7 @@ window.JCH_AUDIO_V51 = {
       return { ctx, bus };
     } catch (_) { return null; }
   }
-  // v0.1.99 BETA Item 8: Pre-allocated reusable 1.0s white-noise AudioBuffer
+  // v0.2.00 BETA Item 8: Pre-allocated reusable 1.0s white-noise AudioBuffer
   let _sharedNoiseBuf = null;
   function _getSharedNoiseBuf(ctx) {
     const sr = ctx.sampleRate || 44100;
@@ -751,7 +751,7 @@ window.JCH_AUDIO_V51 = {
     return curve;
   }
 
-  // v0.1.99 BETA BUG 9: Audible heavy 12-gauge Shotgun blast (0.78x AK transient + broadband noise + 320->140Hz WaveShaper + 135->48Hz thump)
+  // v0.2.00 BETA BUG 9: Audible heavy 12-gauge Shotgun blast (0.78x AK transient + broadband noise + 320->140Hz WaveShaper + 135->48Hz thump)
   window.playShotgunBlast = function () {
     const ab = _getSfxCtxAndBus();
     const vs = _getShotgunGainScale();
@@ -849,7 +849,7 @@ window.JCH_AUDIO_V51 = {
     return true;
   };
 
-  // v0.1.99 BETA: WaveShaper-boosted zero-oscillator steel "CHUNK" pump-forward (240ms)
+  // v0.2.00 BETA: WaveShaper-boosted zero-oscillator steel "CHUNK" pump-forward (240ms)
   window.playShotgunPumpForward = function () {
     const ab = _getSfxCtxAndBus();
     const vs = _getShotgunGainScale();
@@ -864,7 +864,7 @@ window.JCH_AUDIO_V51 = {
     return true;
   };
 
-  // v0.1.99 BETA: Zero-oscillator WaveShaper-boosted magazine insert foley
+  // v0.2.00 BETA: Zero-oscillator WaveShaper-boosted magazine insert foley
   window.playMagazineInsert = function (weaponTitle) {
     const ab = _getSfxCtxAndBus();
     if (!ab) return false;
@@ -901,7 +901,7 @@ window.JCH_AUDIO_V51 = {
     return true;
   };
 
-  // v0.1.99 BETA: Pre-fetch/decode magnum_cylinder_spin.mp3 into Web Audio AudioBuffer + mobile tap unlock
+  // v0.2.00 BETA: Pre-fetch/decode magnum_cylinder_spin.mp3 into Web Audio AudioBuffer + mobile tap unlock
   function _ensureMagnumSpinBuf() {
     if (window._jchMagnumSpinBuf) return;
     const ctx = (typeof ensureAudioContext === "function") ? ensureAudioContext() : (window.audioCtx || null);
@@ -945,7 +945,7 @@ window.JCH_AUDIO_V51 = {
     } catch (_) { return false; }
   };
 
-  // v0.1.99 BETA: Stop any active Magnum cylinder spin clip cleanly so it never bleeds past reload or across weapons
+  // v0.2.00 BETA: Stop any active Magnum cylinder spin clip cleanly so it never bleeds past reload or across weapons
   window.stopMagnumCylinderSpin = function () {
     if (window._jchMagnumSpinTimer) { clearTimeout(window._jchMagnumSpinTimer); window._jchMagnumSpinTimer = null; }
     if (window._jchMagnumSpinSrc) {
@@ -957,7 +957,7 @@ window.JCH_AUDIO_V51 = {
     }
   };
 
-  // v0.1.99 BETA: Exclusive assets/magnum_cylinder_spin.mp3 (gain >= 0.90, synced duration, zero synth fallback)
+  // v0.2.00 BETA: Exclusive assets/magnum_cylinder_spin.mp3 (gain >= 0.90, synced duration, zero synth fallback)
   window.playMagnumCylinderSpin = function (clicks, durationMs) {
     const prefs = window.audioPrefs || null;
     if (prefs && prefs.sfx === false) return false;
@@ -1009,19 +1009,19 @@ window.JCH_AUDIO_V51 = {
   };
 })();
 
-// v0.1.99 BETA BUG 9: Eager buffer pre-decode on startup
+// v0.2.00 BETA BUG 9: Eager buffer pre-decode on startup
 try { if (typeof _ensureKlobbBuf === "function") _ensureKlobbBuf(); } catch (_) {}
 try { if (typeof _ensureCougarBuf === "function") _ensureCougarBuf(); } catch (_) {}
 try { if (typeof _ensureOutOfAmmoBuf === "function") _ensureOutOfAmmoBuf(); } catch (_) {}
 
 
-/* === v0.1.99 BETA: Extracted GUN_RELOAD_B64 (from app.js) === */
+/* === v0.2.00 BETA: Extracted GUN_RELOAD_B64 (from app.js) === */
 window.JCH_AUDIO = window.JCH_AUDIO || {};
 window.JCH_AUDIO.GUN_RELOAD_B64 = "assets/audio/gun_reload.mp3";
 window.GUN_RELOAD_B64 = window.JCH_AUDIO.GUN_RELOAD_B64;
 
 
-/* === v0.1.99 BETA: Static Audio Fetch/Decode Helper (replaces inline base64) === */
+/* === v0.2.00 BETA: Static Audio Fetch/Decode Helper (replaces inline base64) === */
 window.jchLoadAudioBuf = function (url, ctx) {
   if (!url || !ctx || typeof window.jchFetchAndDecodeAudio !== "function") return Promise.resolve(null);
   return new Promise(function (resolve) {
@@ -1041,7 +1041,7 @@ window.jchPlayAudioUrlFallback = function (url, vol) {
   } catch (_) { return null; }
 };
 
-// v0.1.99 BETA Part B: Synchronous boot audio unlock & 4-step boot beep (works before jarvis_command_hub_audio_v1 toggle)
+// v0.2.00 BETA Part B: Synchronous boot audio unlock & 4-step boot beep (works before jarvis_command_hub_audio_v1 toggle)
 window.unlockBootAudio = function () {
   try {
     const ctx = (typeof ensureAudioContext === "function") ? ensureAudioContext() : (window.audioCtx || null);
