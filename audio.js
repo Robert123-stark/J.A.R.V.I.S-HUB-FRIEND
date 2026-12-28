@@ -1,4 +1,4 @@
-/* === v0.2.03 BETA: Single-source-of-truth asset URL resolver (domain root or subpath) === */
+/* === v0.2.04 BETA: Single-source-of-truth asset URL resolver (domain root or subpath) === */
 window.resolveAssetUrl = function (relPath) {
   if (!relPath || typeof relPath !== "string") return "";
   if (/^(?:data:|blob:|https?:\/\/)/i.test(relPath)) return relPath;
@@ -21,7 +21,7 @@ window._jchPreloadAudioEl = function (relPath) {
   } catch (_) { return null; }
 };
 
-/* === v0.2.03 BETA: Shared fetch-and-decode Web Audio helper (supports http(s):// assets & data: URIs with zero atob) === */
+/* === v0.2.04 BETA: Shared fetch-and-decode Web Audio helper (supports http(s):// assets & data: URIs with zero atob) === */
 window.jchFetchAndDecodeAudio = function (url, ctx, onSuccess, onError) {
   if (!url || !ctx || !ctx.decodeAudioData) return;
   try {
@@ -45,7 +45,7 @@ window.jchFetchAndDecodeAudio = function (url, ctx, onSuccess, onError) {
   }
 };
 
-/* === v0.2.03 BETA Section 9: Lightweight shot audio voice limiter (max 3 concurrent) === */
+/* === v0.2.04 BETA Section 9: Lightweight shot audio voice limiter (max 3 concurrent) === */
 window._jchActiveShotSources = window._jchActiveShotSources || [];
 window._jchRegisterShotSource = function (src, ctx) {
   try {
@@ -66,7 +66,7 @@ window._jchRegisterShotSource = function (src, ctx) {
   } catch (_) {}
 };
 
-/* J.A.R.V.I.S. Command Hub v0.2.03 BETA — Audio Engine Module */
+/* J.A.R.V.I.S. Command Hub v0.2.04 BETA — Audio Engine Module */
 
 // Module: jch-badge-sounds-v40
 (function () {
@@ -266,7 +266,7 @@ window._jchRegisterShotSource = function (src, ctx) {
 })();
 
 
-/* === v0.2.03 BETA: 5 New Trimmed & Normalized Audio Clips (Dec 21, 2026) === */
+/* === v0.2.04 BETA: 5 New Trimmed & Normalized Audio Clips (Dec 21, 2026) === */
 window.JCH_AUDIO_V51 = {
   keyboard_tapping: "assets/audio/keyboard_tapping.mp3",
   gun_out_of_ammo: "assets/audio/gun_out_of_ammo.mp3",
@@ -414,7 +414,7 @@ window.JCH_AUDIO_V51 = {
     }
     return _playClipV51(window.JCH_AUDIO_V51.gun_out_of_ammo, 0.90, null);
   };
-  // v0.2.03 BETA: Cached Web Audio AudioBuffer for DD44 with 3.0x (~+9.5 dB) boost routed through sfxBus limiter
+  // v0.2.04 BETA: Cached Web Audio AudioBuffer for DD44 with 3.0x (~+9.5 dB) boost routed through sfxBus limiter
   window._jchDd44Buf = null;
   window._jchDd44Loading = false;
   function _ensureDd44Buf() {
@@ -598,7 +598,7 @@ window.JCH_AUDIO_V51 = {
 })();
 
 
-// v0.2.03 BETA: Unified Audio File Bank (window.JCH_AUDIO) + One-Shot Pre-Decode
+// v0.2.04 BETA: Unified Audio File Bank (window.JCH_AUDIO) + One-Shot Pre-Decode
 (function () {
   "use strict";
   const bank = window.JCH_AUDIO = window.JCH_AUDIO || {};
@@ -665,7 +665,7 @@ window.JCH_AUDIO_V51 = {
 
 
 
-// v0.2.03 BETA: Procedural Weapon Foley & Casing Ground Clink Web Audio (sfxBus)
+// v0.2.04 BETA: Procedural Weapon Foley & Casing Ground Clink Web Audio (sfxBus)
 (function () {
   "use strict";
   function _getSfxCtxAndBus() {
@@ -677,7 +677,7 @@ window.JCH_AUDIO_V51 = {
       return { ctx, bus };
     } catch (_) { return null; }
   }
-  // v0.2.03 BETA Item 8: Pre-allocated reusable 1.0s white-noise AudioBuffer
+  // v0.2.04 BETA Item 8: Pre-allocated reusable 1.0s white-noise AudioBuffer
   let _sharedNoiseBuf = null;
   function _getSharedNoiseBuf(ctx) {
     const sr = ctx.sampleRate || 44100;
@@ -751,7 +751,21 @@ window.JCH_AUDIO_V51 = {
     return curve;
   }
 
-  // v0.2.03 BETA BUG 9: Audible heavy 12-gauge Shotgun blast (0.78x AK transient + broadband noise + 320->140Hz WaveShaper + 135->48Hz thump)
+
+  function _makePumpWsBus(ctx, dest, drive) {
+    try {
+      const ws = ctx.createWaveShaper();
+      ws.curve = _makeSoftClipCurve(Math.max(1.0, Number(drive) || 2.2));
+      ws.oversample = "2x";
+      ws.connect(dest);
+      return ws;
+    } catch (_) {
+      return dest;
+    }
+  }
+  window._makePumpWsBus = _makePumpWsBus;
+
+  // v0.2.04 BETA BUG 9: Audible heavy 12-gauge Shotgun blast (0.78x AK transient + broadband noise + 320->140Hz WaveShaper + 135->48Hz thump)
   window.playShotgunBlast = function () {
     const ab = _getSfxCtxAndBus();
     const vs = _getShotgunGainScale();
@@ -849,7 +863,7 @@ window.JCH_AUDIO_V51 = {
     return true;
   };
 
-  // v0.2.03 BETA: WaveShaper-boosted zero-oscillator steel "CHUNK" pump-forward (240ms)
+  // v0.2.04 BETA: WaveShaper-boosted zero-oscillator steel "CHUNK" pump-forward (240ms)
   window.playShotgunPumpForward = function () {
     const ab = _getSfxCtxAndBus();
     const vs = _getShotgunGainScale();
@@ -864,7 +878,7 @@ window.JCH_AUDIO_V51 = {
     return true;
   };
 
-  // v0.2.03 BETA: Zero-oscillator WaveShaper-boosted magazine insert foley
+  // v0.2.04 BETA: Zero-oscillator WaveShaper-boosted magazine insert foley
   window.playMagazineInsert = function (weaponTitle) {
     const ab = _getSfxCtxAndBus();
     if (!ab) return false;
@@ -887,6 +901,139 @@ window.JCH_AUDIO_V51 = {
     _noiseBurst(ab.ctx, outBus, t0 + 0.055, 0.044, isHeavy ? 320 : 480, 140, 0.36, 1.4);
     return true;
   };
+  // v0.2.04 BETA: Restored 9 Web Audio weapon & foley synthesis helpers routed through sfxBus
+  window.playSniperShot = function () {
+    const ab = _getSfxCtxAndBus(); if (!ab) return;
+    const vs = _getWeaponGainScale("SNIPER RIFLE"); if (vs <= 0) return;
+    const { ctx, bus } = ab, now = ctx.currentTime;
+    const out = _makePumpWsBus(ctx, bus, 3.0 * vs);
+    // High-velocity 7.62x51mm crack + sub punch + 340ms canyon tail
+    _noiseBurst(ctx, out, now, 0.055, 4200, 950, 0.52 * vs, 1.4);
+    _noiseBurst(ctx, out, now + 0.015, 0.34, 1100, 220, 0.24 * vs, 0.9);
+    try {
+      const sub = ctx.createOscillator(), sg = ctx.createGain();
+      sub.type = "triangle";
+      sub.frequency.setValueAtTime(165, now);
+      sub.frequency.exponentialRampToValueAtTime(38, now + 0.14);
+      sg.gain.setValueAtTime(0.0001, now);
+      sg.gain.linearRampToValueAtTime(0.55 * vs, now + 0.004);
+      sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
+      sub.connect(sg); sg.connect(out); sub.start(now); sub.stop(now + 0.21);
+    } catch (_) {}
+  };
+
+  window.playGrenadeLauncherShot = function () {
+    const ab = _getSfxCtxAndBus(); if (!ab) return;
+    const vs = _getWeaponGainScale("GRENADE LAUNCHER"); if (vs <= 0) return;
+    const { ctx, bus } = ab, now = ctx.currentTime;
+    const out = _makePumpWsBus(ctx, bus, 2.4 * vs);
+    // Hollow 40mm thump + launch pop
+    try {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(195, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.18);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.58 * vs, now + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+      osc.connect(g); g.connect(out); osc.start(now); osc.stop(now + 0.24);
+    } catch (_) {}
+    _noiseBurst(ctx, out, now, 0.085, 680, 180, 0.30 * vs, 1.8);
+  };
+
+  window.playExplosionBoom = function () {
+    const ab = _getSfxCtxAndBus(); if (!ab) return;
+    const vs = _getWeaponGainScale("GRENADE LAUNCHER"); if (vs <= 0) return;
+    const { ctx, bus } = ab, now = ctx.currentTime;
+    const out = _makePumpWsBus(ctx, bus, 3.6 * vs);
+    // Deep 110->28Hz shockwave + broadband debris rumble
+    try {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(110, now);
+      osc.frequency.exponentialRampToValueAtTime(28, now + 0.48);
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(260, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.65 * vs, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+      osc.connect(lp); lp.connect(g); g.connect(out); osc.start(now); osc.stop(now + 0.68);
+    } catch (_) {}
+    _noiseBurst(ctx, out, now, 0.72, 920, 110, 0.44 * vs, 0.7);
+  };
+
+  window.playRocketLauncherShot = function () {
+    const ab = _getSfxCtxAndBus(); if (!ab) return;
+    const vs = _getWeaponGainScale("ROCKET LAUNCHER"); if (vs <= 0) return;
+    const { ctx, bus } = ab, now = ctx.currentTime;
+    const out = _makePumpWsBus(ctx, bus, 3.0 * vs);
+    // Ignition whoosh + low rocket thrust roar
+    _noiseBurst(ctx, out, now, 0.14, 1800, 420, 0.36 * vs, 1.1);
+    _noiseBurst(ctx, out, now + 0.03, 0.68, 620, 140, 0.48 * vs, 0.8);
+    try {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(92, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.42);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.38 * vs, now + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.50);
+      osc.connect(g); g.connect(out); osc.start(now); osc.stop(now + 0.52);
+    } catch (_) {}
+  };
+
+  window.playMilitaryLaserShot = function () {
+    const ab = _getSfxCtxAndBus(); if (!ab) return;
+    const vs = _getWeaponGainScale("MOONRAKER LASER"); if (vs <= 0) return;
+    const { ctx, bus } = ab, now = ctx.currentTime;
+    const out = _makePumpWsBus(ctx, bus, 1.8 * vs);
+    // High-energy sci-fi sweep 2400->420Hz + harmonic shimmer
+    try {
+      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+      o1.type = "sawtooth"; o2.type = "sine";
+      o1.frequency.setValueAtTime(2400, now); o1.frequency.exponentialRampToValueAtTime(420, now + 0.18);
+      o2.frequency.setValueAtTime(4800, now); o2.frequency.exponentialRampToValueAtTime(840, now + 0.18);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.30 * vs, now + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.21);
+      o1.connect(g); o2.connect(g); g.connect(out);
+      o1.start(now); o2.start(now); o1.stop(now + 0.23); o2.stop(now + 0.23);
+    } catch (_) {}
+  };
+
+  window.playShotgunShellInsert = function () {
+    const ab = _getSfxCtxAndBus(); if (!ab) return;
+    const vs = _getWeaponGainScale("SHOTGUN"); if (vs <= 0) return;
+    const { ctx, bus } = ab, now = ctx.currentTime;
+    _noiseBurst(ctx, bus, now, 0.045, 2200, 1400, 0.16 * vs, 3.0);
+    _tonePing(ctx, bus, now + 0.025, 980, 0.045, 0.14 * vs, "triangle");
+  };
+
+  window.playGrenadeRoundInsert = function () {
+    const ab = _getSfxCtxAndBus(); if (!ab) return;
+    const vs = _getWeaponGainScale("GRENADE LAUNCHER"); if (vs <= 0) return;
+    const { ctx, bus } = ab, now = ctx.currentTime;
+    _tonePing(ctx, bus, now, 520, 0.065, 0.20 * vs, "triangle");
+    _noiseBurst(ctx, bus, now + 0.015, 0.05, 1100, 620, 0.14 * vs, 2.5);
+  };
+
+  window.playRocketTubeLoad = function () {
+    const ab = _getSfxCtxAndBus(); if (!ab) return;
+    const vs = _getWeaponGainScale("ROCKET LAUNCHER"); if (vs <= 0) return;
+    const { ctx, bus } = ab, now = ctx.currentTime;
+    _noiseBurst(ctx, bus, now, 0.12, 950, 380, 0.20 * vs, 1.8);
+    _tonePing(ctx, bus, now + 0.08, 340, 0.085, 0.22 * vs, "triangle");
+  };
+
+  window.playCasingGroundClink = function (ammoType) {
+    const ab = _getSfxCtxAndBus(); if (!ab) return;
+    const vs = _getWeaponGainScale("PP7 (SILENCED)"); if (vs <= 0) return;
+    const { ctx, bus } = ab, now = ctx.currentTime;
+    const t = String(ammoType || "pistol").toLowerCase();
+    const baseF = t.includes("shotgun") ? 1480 : (t.includes("rifle") || t.includes("sniper") ? 3600 : (t.includes("grenade") ? 920 : 4200));
+    _tonePing(ctx, bus, now, baseF + (Math.random() * 260 - 130), 0.038, 0.085 * vs, "sine");
+    _tonePing(ctx, bus, now + 0.042, baseF * 1.18 + (Math.random() * 180 - 90), 0.028, 0.045 * vs, "triangle");
+  };
+
 
   
 
@@ -901,7 +1048,7 @@ window.JCH_AUDIO_V51 = {
     return true;
   };
 
-  // v0.2.03 BETA: Pre-fetch/decode magnum_cylinder_spin.mp3 into Web Audio AudioBuffer + mobile tap unlock
+  // v0.2.04 BETA: Pre-fetch/decode magnum_cylinder_spin.mp3 into Web Audio AudioBuffer + mobile tap unlock
   function _ensureMagnumSpinBuf() {
     if (window._jchMagnumSpinBuf) return;
     const ctx = (typeof ensureAudioContext === "function") ? ensureAudioContext() : (window.audioCtx || null);
@@ -945,7 +1092,7 @@ window.JCH_AUDIO_V51 = {
     } catch (_) { return false; }
   };
 
-  // v0.2.03 BETA: Stop any active Magnum cylinder spin clip cleanly so it never bleeds past reload or across weapons
+  // v0.2.04 BETA: Stop any active Magnum cylinder spin clip cleanly so it never bleeds past reload or across weapons
   window.stopMagnumCylinderSpin = function () {
     if (window._jchMagnumSpinTimer) { clearTimeout(window._jchMagnumSpinTimer); window._jchMagnumSpinTimer = null; }
     if (window._jchMagnumSpinSrc) {
@@ -957,7 +1104,7 @@ window.JCH_AUDIO_V51 = {
     }
   };
 
-  // v0.2.03 BETA: Exclusive assets/magnum_cylinder_spin.mp3 (gain >= 0.90, synced duration, zero synth fallback)
+  // v0.2.04 BETA: Exclusive assets/magnum_cylinder_spin.mp3 (gain >= 0.90, synced duration, zero synth fallback)
   window.playMagnumCylinderSpin = function (clicks, durationMs) {
     const prefs = window.audioPrefs || null;
     if (prefs && prefs.sfx === false) return false;
@@ -1009,19 +1156,19 @@ window.JCH_AUDIO_V51 = {
   };
 })();
 
-// v0.2.03 BETA BUG 9: Eager buffer pre-decode on startup
+// v0.2.04 BETA BUG 9: Eager buffer pre-decode on startup
 try { if (typeof _ensureKlobbBuf === "function") _ensureKlobbBuf(); } catch (_) {}
 try { if (typeof _ensureCougarBuf === "function") _ensureCougarBuf(); } catch (_) {}
 try { if (typeof _ensureOutOfAmmoBuf === "function") _ensureOutOfAmmoBuf(); } catch (_) {}
 
 
-/* === v0.2.03 BETA: Extracted GUN_RELOAD_B64 (from app.js) === */
+/* === v0.2.04 BETA: Extracted GUN_RELOAD_B64 (from app.js) === */
 window.JCH_AUDIO = window.JCH_AUDIO || {};
 window.JCH_AUDIO.GUN_RELOAD_B64 = "assets/audio/gun_reload.mp3";
 window.GUN_RELOAD_B64 = window.JCH_AUDIO.GUN_RELOAD_B64;
 
 
-/* === v0.2.03 BETA: Static Audio Fetch/Decode Helper (replaces inline base64) === */
+/* === v0.2.04 BETA: Static Audio Fetch/Decode Helper (replaces inline base64) === */
 window.jchLoadAudioBuf = function (url, ctx) {
   if (!url || !ctx || typeof window.jchFetchAndDecodeAudio !== "function") return Promise.resolve(null);
   return new Promise(function (resolve) {
@@ -1041,7 +1188,7 @@ window.jchPlayAudioUrlFallback = function (url, vol) {
   } catch (_) { return null; }
 };
 
-// v0.2.03 BETA Part B: Synchronous boot audio unlock & 4-step boot beep (works before jarvis_command_hub_audio_v1 toggle)
+// v0.2.04 BETA Part B: Synchronous boot audio unlock & 4-step boot beep (works before jarvis_command_hub_audio_v1 toggle)
 window.unlockBootAudio = function () {
   try {
     const ctx = (typeof ensureAudioContext === "function") ? ensureAudioContext() : (window.audioCtx || null);
