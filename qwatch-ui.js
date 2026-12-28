@@ -977,7 +977,10 @@ window._jchAttachQwatchCore = function (_q) {
     const spEl = document.getElementById("pp7SpeedSlider");
     const icEl = document.getElementById("innerCrtSpeedSlider");
     const fzEl = document.getElementById("settingsInnerDistortToggle");
-    const curScale = szEl ? Number(szEl.value || 100) : 100;
+    const _lsSc = Number(localStorage.getItem("jarvis_command_hub_pp7_scale_v1") || 0);
+    const curScale = (Number.isFinite(_lsSc) && _lsSc >= 60 && _lsSc <= 225) ? _lsSc : (szEl ? Number(szEl.value || 100) : 100);
+    if (szEl) szEl.value = String(curScale);
+    const _qssHyd = document.getElementById("qwSubScale"); if (_qssHyd) _qssHyd.value = String(curScale);
     const curSpin = spEl ? Number(spEl.value || 100) : 100;
     const curInSpd = icEl ? Number(icEl.value || 100) : 100;
     const curFuzz = fzEl ? !!fzEl.checked : !document.body.classList.contains("inner-distort-off");

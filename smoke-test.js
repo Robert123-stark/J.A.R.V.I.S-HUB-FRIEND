@@ -446,7 +446,7 @@ assert.strictEqual(_kf7WinOccluders.length, 0, `Found ${_kf7WinOccluders.length}
   if (title === "PP7 (SILENCED)") {
     assert.ok(g.faces.some(f => f && f.isChamberWell === true && f.isEjectionPort === true), "PP7 (SILENCED) must have precision rectangular/beveled ejection port & chamber well");
   } else {
-    assert.ok(g.faces.some(f => f && f.isCurvedPort === true), `${title} must have isCurvedPort: true faces`);
+    assert.ok(g.faces.some(f => f && f.isChamberWell === true && f.isPocketWall !== true && f.isEjectionPort === true), `${title} must have true 3D recessed chamber well & ejection port`);
   }
   assert.ok(g.faces.some(f => f && f.isDustCover === true), `${title} must have isDustCover: true stainless faces`);
 });
@@ -572,9 +572,9 @@ const _klobbKnob83 = _klobbGun83.faces.filter(f => f && f.isKlobbChargingKnob ==
 assert.ok(_klobbKnob83.length > 0 && _klobbKnob83.every(f => f.pts.every(p => p[0] < 0)), "Klobb isKlobbChargingKnob must be strictly on forward knob (x < 0), never rear dial");
 assert.ok(appSrc.includes("< 5000;") && _quiSrc16.includes(".owner-tab-btn"), "5000ms auto-spin pause and .owner-tab-btn gunfire selector must be active");
 assert.ok(typeof sandbox.jchImportFullCollabProfile === "function", "collabs.js must export jchImportFullCollabProfile");
-assert.ok(appSrc.includes("if (_isDd44 && _slideTravel > 0.02 && face.isDustCover === true)"), "DD44 dust cover slides 0.85x while PP7 slides 1:1 via isSlidePart");
+assert.ok(appSrc.includes("if (face.isBarrelHood === true && (_isPp7Sil || _isDd44) && _slideTravel > 0.18) return null;"), "PP7 & DD44 dust covers must hide once _slideTravel > 0.18");
 assert.ok(_quiSrc16.includes("_schedAutoDeadboltCycle("), "qwatch-ui.js must run unified post-mag deadbolt cycle");
-assert.ok(appSrc.includes("lx += _slideTravel * 0.85;"), "PP7 dust cover slide sync must be 0.85");
+assert.ok(!appSrc.includes("lx += _slideTravel * 0.85;"), "PP7 & DD44 must slide 1:1 via isSlidePart: true (zero 0.85x extra offset)");
 // v0.2.05 BETA: PP7 oval() +Z outward winding (ux*vy - uy*vx > 0) & KF7 internal bolt has no detailOverlay override
 const _pp7Dcs = _pp7.faces.filter(f => f && f.isDustCover === true && f.isBarrelHood === true && f.pts.length === 4);
 assert.ok(_pp7Dcs.length >= 2, "PP7 must have >=2 brushed stainless dust cover quads");
@@ -668,7 +668,7 @@ console.log("PASS 17/17 v0.2.05-stark-boot-unlock+webgl-z-sign+kf7-0.42-76ms: AL
   assert.ok(!appSrc.includes("(_isKf7 ? -0.016 : -0.032)"), "KF7 bolt must have zero upward -0.016 Y-lift");
   assert.ok(_pp7.faces.some(f => f && f.isChamberWell === true && f.base[0] === 26 && f.base[1] === 31 && f.base[2] === 38), "PP7 chamber well must use dark gunmetal [26,31,38]");
   assert.ok(_pp7.faces.some(f => f && f.isChamberRound === true && f.pts[0][2] === 0.094 && f.depthBias === -0.006), "PP7 9mm chamber round must sit at z=0.094, depthBias=-0.006");
-  assert.ok(appSrc.includes("if (face.isRightSideDetail === true && cosY <= 0.05) return null;") && appSrc.includes("if (face.isBarrelHood === true && _isPp7Sil && _slideTravel > 0.18) return null;") && appSrc.includes("if (!gSpec || gSpec.mag <= 0) return null;"), "PP7 right-side cull (cosY<=0.05), empty-chamber guard (mag<=0), and dust cover hide (>0.18) must be active");
+  assert.ok(appSrc.includes("if (face.isRightSideDetail === true && cosY <= 0.05) return null;") && appSrc.includes("if (face.isBarrelHood === true && (_isPp7Sil || _isDd44) && _slideTravel > 0.18) return null;") && appSrc.includes("if (!gSpec || gSpec.mag <= 0) return null;"), "PP7 right-side cull (cosY<=0.05), empty-chamber guard (mag<=0), and dust cover hide (>0.18) must be active");
     assert.ok(!appSrc.includes("_preFlipRects"), "Orphaned _preFlipRects & 6000-8460ms timers must be deleted");
   assert.ok(_css18.includes("#bootOverlay.boot-running #bootEngageBtn"), "#bootEngageBtn must hide while boot sequence runs");
   assert.ok(appSrc.includes("window._jchReplayBootSequence()"), "[data-hub-theme-pick] must invoke window._jchReplayBootSequence()");
@@ -681,6 +681,12 @@ console.log("PASS 17/17 v0.2.05-stark-boot-unlock+webgl-z-sign+kf7-0.42-76ms: AL
   assert.ok(_pp7.faces.some(f => f && f.isPocketWall === true) && _pp7Hood86.some(f => f.base[0] === 148 && f.base[1] === 158 && f.base[2] === 170), "PP7 must have 3D pocket walls and satin-steel [148,158,170] dust cover");
   assert.ok(_css18.includes("#bootOverlay:not(.theme-007) .qw-arc-svg { display: none !important; }"), "007 boot elements must be hidden in J.A.R.V.I.S. theme");
   assert.ok(appSrc.includes("document.body.classList.toggle(\"theme-jarvis\", hubThemeMode !== \"007\");"), "applyHubThemeVisuals must toggle body.theme-jarvis");
+  const _dd44v5 = sandbox.GUN_SPECS.find(x => x.title === "DD44 DOSTOVEI");
+  assert.ok(_dd44v5.faces.some(f => f && f.isPocketWall === true && f.isSlidePart === true && f.doubleSided === false), "DD44 must have 4 inner 3D pocket walls");
+  assert.ok(_dd44v5.faces.some(f => f && f.isBarrelHood === true && f.noStroke === true && f.pts[0][2] === 0.111 && f.base[0] === 148), "DD44 satin-steel dust cover must sit at z=0.111 with noStroke:true");
+  assert.ok(_dd44v5.faces.some(f => f && f.isChamberRound === true && f.caliber === "7.62x25" && f.pts[0][2] === 0.102 && !f.isSlidePart), "DD44 7.62x25 chamber round must sit at z=0.102 (!isSlidePart)");
+  assert.ok(appSrc.includes("Math.max(0.6, Math.min(2.25, sc))") && appSrc.includes("pp7ModelScale > 2.25"), "Watch scale clamp must support 0.6x–2.25x");
+  assert.ok(appSrc.includes("applyWholeWatchScale(pp7ModelScale)"), "window._jchUnlockBootHud must re-apply applyWholeWatchScale(pp7ModelScale)");
   console.log(`PASS 18/18 dead-code-gate+boot-wait+uplinks-audio: ${_cssIds18.size}/${_cssIds18.size} CSS #ids live (0 dead), 0 boot auto-dismiss timers, AudioBuffer double-tick OK`);
 }
 

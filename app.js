@@ -2776,6 +2776,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       bo.setAttribute("aria-hidden", "true");
       bo.style.pointerEvents = "none";
     }
+    try { if (typeof applyWholeWatchScale === "function" && typeof pp7ModelScale !== "undefined") applyWholeWatchScale(pp7ModelScale); } catch (_) {}
   };
   const _boDbl = document.getElementById("bootOverlay");
   if (_boDbl && !_boDbl.dataset.v89Failsafe) {
@@ -4334,7 +4335,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   const STORAGE_KEY_PP7_SCALE = "jarvis_command_hub_pp7_scale_v1";
   let pp7SpinSpeed = Number(localStorage.getItem(STORAGE_KEY_PP7_SPEED) || 100) / 100;
   let pp7ModelScale = Number(localStorage.getItem(STORAGE_KEY_PP7_SCALE) || 100) / 100;
-  if (!Number.isFinite(pp7ModelScale) || pp7ModelScale < 0.6 || pp7ModelScale > 1.5) pp7ModelScale = 1.0;
+  if (!Number.isFinite(pp7ModelScale) || pp7ModelScale < 0.6 || pp7ModelScale > 2.25) pp7ModelScale = 1.0;
   const pp7SizeEl = document.getElementById("pp7SizeSlider");
   const pp7SizeValEl = document.getElementById("pp7SizeVal");
   if (pp7SizeEl) {
@@ -4344,13 +4345,15 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       pp7ModelScale = Number(pp7SizeEl.value) / 100;
       localStorage.setItem(STORAGE_KEY_PP7_SCALE, String(Math.round(pp7ModelScale * 100)));
       if (pp7SizeValEl) pp7SizeValEl.innerHTML = pp7ModelScale.toFixed(1) + "&times;";
+      const _qss = document.getElementById("qwSubScale"); if (_qss) _qss.value = String(Math.round(pp7ModelScale * 100));
+      const _qp4 = document.getElementById("qwP4ScaleRange"); if (_qp4) _qp4.value = String(Math.round(pp7ModelScale * 100));
       applyWholeWatchScale(pp7ModelScale);
     });
   }
   function applyWholeWatchScale(sc) {
     const w = document.getElementById("qwatchInteractiveWrap");
     if (!w) return;
-    const _sc = Number.isFinite(sc) ? Math.max(0.6, Math.min(1.5, sc)) : 1.0;
+    const _sc = Number.isFinite(sc) ? Math.max(0.6, Math.min(2.25, sc)) : 1.0;
     w.style.transformOrigin = "center center";
     w.style.transform = "scale(" + _sc.toFixed(2) + ")";
     const baseH = (w.offsetHeight && w.offsetHeight > 80) ? w.offsetHeight : 280;
@@ -5416,9 +5419,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
           ly = -0.14 + _by * _bc - _bz * _bs;
           lz = 0.082 + _by * _bs + _bz * _bc;
         }
-        if (_isDd44 && _slideTravel > 0.02 && face.isDustCover === true) {
-          lx += _slideTravel * 0.85;
-        }
+        /* v0.2.05 BETA: PP7 & DD44 satin-steel dust covers slide 1:1 via isSlidePart: true */
         if (_boltTravel !== 0 && face.isWeaponBolt === true) { const _safeBt = Number.isFinite(_boltTravel) ? (_isKf7 ? Math.max(-0.02, Math.min(0.44, _boltTravel)) : _boltTravel) : 0; if (face.isDustCover === true && Math.abs(_safeBt) > 0.02) { lx += _safeBt; ly += (_isP90 ? 0.065 : (_isKf7 ? 0 : -0.032)); } else { lx += _safeBt; } }
         if (_sgPumpOff > 0 && face.isShotgunPump === true) lx += _sgPumpOff;
         if (face.isKf7Magazine === true && (_kfMagDy !== 0 || _kfMagDx !== 0 || _kfMagRot !== 0)) {
@@ -5524,7 +5525,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const _nzNorm = nzRaw / (_uLen * _vLen);
       if (face.isChamberRound === true && (_isPp7Sil || _isDd44 || _isKf7 || _isKlobb || _isPhantom || _isP90 || _isSniper) && (_slideTravel <= 0.02 && Math.abs(_boltTravel) <= 0.02)) return null;
       if (face.isRightSideDetail === true && cosY <= 0.05) return null;
-      if (face.isBarrelHood === true && _isPp7Sil && _slideTravel > 0.18) return null;
+      if (face.isBarrelHood === true && (_isPp7Sil || _isDd44) && _slideTravel > 0.18) return null;
       if (face.isEjectionPort && !((face.doubleSided === true && face.isCurvedPort === true) && cosY >= -0.15) && (_nzNorm <= 0.015 || (!face.isDustCover && !face.isBarrelHood && _isSlideGun && ((sinY > 0.55 && cosY > 0.10) || (sinY < -0.55 && cosY > 0.25))))) return null;
       if (face.isInnerBarrel === true) { avgZ += 0.035; zBias += 0.035; }
       if (face.isMuzzleCrown === true) { avgZ -= 0.018; zBias -= 0.018; }

@@ -332,28 +332,38 @@ const DD44_FACES = window.DD44_FACES = []
     // v0.2.05 BETA: Split DD44 outer slide cleanly around contoured rounded-top port opening (x:-0.78..-0.28)
     .concat(makeBox(-1.20, 0.82, -0.32, -0.024, -0.115, 0.00, [202, 212, 218]).map(f => ({ ...f, isSlidePart: true })))
     .concat(makeBox(-1.20, -0.782, -0.32, -0.024, 0.00, 0.115, [202, 212, 218]).map(f => ({ ...f, isSlidePart: true })))
-    .concat(makeBox(-0.278, 0.82, -0.32, -0.024, 0.00, 0.115, [202, 212, 218]).map(f => ({ ...f, isSlidePart: true })))
+    .concat(makeBox(-0.278, 0.82, -0.32, -0.024, 0.00, 0.115, [202, 212, 218]).map(f => ({ ...f, isSlidePart: true, depthBias: -0.022 })))
     .concat(makeBox(-0.782, -0.278, -0.133, -0.024, 0.00, 0.115, [202, 212, 218]).map(f => ({ ...f, isSlidePart: true })))
     .concat(makeBox(-1.16, 0.78, -0.365, -0.322, -0.095, 0.095, [220, 228, 232]).map(f => ({ ...f, isSlidePart: true })))
     .concat((function () {
-      // Contoured rounded-top DD44 port opening + dark recessed well + 7.62x25 cartridge + prominent brushed-stainless cover
+      // v0.2.05 BETA: True 3D recessed DD44 Dostovei ejection port pocket (x:-0.78..-0.28, y:-0.32..-0.135, z:0.092..0.115)
+      // a) 4 inner 3D pocket walls (isSlidePart:true, isPocketWall:true, dark gunmetal [30,36,44])
+      // b) Recessed gunmetal chamber floor (z=0.092) + curved dark-steel barrel breech cylinder ([38,44,54])
+      // c) Stationary 7.62x25 brass chamber cartridge (z=0.102, !isSlidePart, hidden when mag<=0)
+      // d) Flush satin-steel dust cover (z=0.111, [148,158,170]/[126,136,148], noStroke:true, isSlidePart:true)
       const out = [];
-      const cx = -0.53, cy = -0.2235, rx = 0.25, ry = 0.0885, segs = 12;
-      const pill = (z, rx0, ry0) => Array.from({ length: segs }, (_, i) => {
-        const a = (i / segs) * Math.PI * 2;
-        return [cx + Math.cos(a) * rx0, cy + Math.sin(a) * ry0, z];
-      });
-      out.push({ pts: pill(0.117, rx * 1.03, ry * 1.05), base: [128, 138, 150], col: [128, 138, 150], isSlidePart: true, isCurvedPort: true, isEjectionPort: true, isRightSideDetail: true, doubleSided: true, detailOverlay: true, noStroke: true, portLayer: "rim", depthBias: -0.009 });
-      out.push({ pts: pill(0.1185, rx, ry), base: [10, 12, 16], col: [10, 12, 16], isSlidePart: true, isCurvedPort: true, isEjectionPort: true, isRightSideDetail: true, doubleSided: true, detailOverlay: true, noStroke: true, portLayer: "recess", depthBias: -0.004 });
-      // True 7.62x25 pistol cartridge seated inside recessed dark well
-      const rTag = { isChamberRound: true, isEjectionPort: true, isCurvedPort: true, detailOverlay: true, isRightSideDetail: true, portLayer: "round", caliber: "7.62x25", depthBias: -0.016 };
-      const pLen = 0.25, pX1 = -0.34, pX0 = pX1 - pLen, cR = 0.032;
-      out.push(...makeCylX(pX0, pX0 + pLen * 0.14, cy, 0.120, cR * 0.68, 8, [164, 76, 34]).map(f => ({ ...f, ...rTag })));
-      out.push(...makeCylX(pX0 + pLen * 0.14, pX0 + pLen * 0.35, cy, 0.120, cR * 0.95, 8, [201, 106, 56]).map(f => ({ ...f, ...rTag })));
-      out.push(...makeCylX(pX0 + pLen * 0.35, pX1, cy, 0.120, cR, 8, [216, 180, 76]).map(f => ({ ...f, ...rTag })));
-      // Prominent brushed stainless steel cover/hood proud of well (>= 0.004 clearance, zero clipping)
-      out.push({ pts: pill(0.1235, rx * 0.96, ry * 0.94), base: [207, 216, 227], col: [207, 216, 227], isSlidePart: true, isCurvedPort: true, isDustCover: true, isWeaponBolt: true, isEjectionPort: true, isRightSideDetail: true, doubleSided: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.010 });
-      out.push({ pts: pill(0.1250, rx * 0.88, ry * 0.45), base: [174, 184, 196], col: [174, 184, 196], isSlidePart: true, isCurvedPort: true, isDustCover: true, isWeaponBolt: true, isEjectionPort: true, isRightSideDetail: true, doubleSided: true, detailOverlay: true, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.010 });
+      const quadZ = (x0, x1, y0, y1, z) => [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]];
+      const rOnly = { isRightSideDetail: true, doubleSided: false };
+      const pWallTag = { isSlidePart: true, isPocketWall: true, isEjectionPort: true, detailOverlay: false, noStroke: true, depthBias: -0.004, ...rOnly };
+      const wc = [30, 36, 44];
+      // a) 4 perpendicular interior pocket walls connecting outer slide (z=0.115) down to floor (z=0.092)
+      out.push({ pts: [[-0.78, -0.32, 0.115], [-0.28, -0.32, 0.115], [-0.28, -0.32, 0.092], [-0.78, -0.32, 0.092]], base: wc, col: wc, ...pWallTag });
+      out.push({ pts: [[-0.78, -0.135, 0.092], [-0.28, -0.135, 0.092], [-0.28, -0.135, 0.115], [-0.78, -0.135, 0.115]], base: wc, col: wc, ...pWallTag });
+      out.push({ pts: [[-0.78, -0.32, 0.092], [-0.78, -0.135, 0.092], [-0.78, -0.135, 0.115], [-0.78, -0.32, 0.115]], base: wc, col: wc, ...pWallTag });
+      out.push({ pts: [[-0.28, -0.32, 0.115], [-0.28, -0.135, 0.115], [-0.28, -0.135, 0.092], [-0.28, -0.32, 0.092]], base: wc, col: wc, ...pWallTag });
+      // b) Recessed dark gunmetal chamber floor (z=0.092) + curved dark-steel barrel breech cylinder ([38,44,54])
+      out.push({ pts: quadZ(-0.78, -0.28, -0.32, -0.135, 0.092), base: [26, 31, 38], col: [26, 31, 38], isSlidePart: false, isChamberWell: true, isEjectionPort: true, detailOverlay: true, noStroke: true, portLayer: "recess", depthBias: -0.002, ...rOnly });
+      out.push(...makeCylX(-0.78, -0.28, -0.2275, 0.092, 0.062, 8, [38, 44, 54]).map(f => ({ ...f, isSlidePart: false, isChamberWell: true, isEjectionPort: true, detailOverlay: false, noStroke: true, portLayer: "recess", depthBias: -0.003, ...rOnly })));
+      // c) Stationary 7.62x25 brass chamber cartridge (z=0.102, !isSlidePart, hidden when mag<=0)
+      const rTag = { isChamberRound: true, isSlidePart: false, isEjectionPort: true, detailOverlay: true, portLayer: "round", caliber: "7.62x25", depthBias: -0.006, ...rOnly };
+      const cy = -0.2275, pLen = 0.25, pX1 = -0.34, pX0 = pX1 - pLen, cR = 0.032;
+      out.push(...makeCylX(pX0, pX0 + pLen * 0.14, cy, 0.102, cR * 0.68, 8, [164, 76, 34]).map(f => ({ ...f, ...rTag })));
+      out.push(...makeCylX(pX0 + pLen * 0.14, pX0 + pLen * 0.35, cy, 0.102, cR * 0.95, 8, [201, 106, 56]).map(f => ({ ...f, ...rTag })));
+      out.push(...makeCylX(pX0 + pLen * 0.35, pX1, cy, 0.102, cR, 8, [216, 180, 76]).map(f => ({ ...f, ...rTag })));
+      // d) Flush satin-steel dust cover (z=0.111, natural satin steel [148,158,170]/[126,136,148], noStroke:true, isSlidePart:true)
+      const hoodTag = { isSlidePart: true, isDustCover: true, isWeaponBolt: true, isBarrelHood: true, isEjectionPort: true, detailOverlay: true, noStroke: true, portLayer: "hood", depthBias: -0.008, ...rOnly };
+      out.push({ pts: quadZ(-0.778, -0.282, -0.318, -0.137, 0.111), base: [148, 158, 170], col: [148, 158, 170], ...hoodTag });
+      out.push({ pts: quadZ(-0.778, -0.282, -0.175, -0.137, 0.111), base: [126, 136, 148], col: [126, 136, 148], ...hoodTag });
       return out;
     })())
     .concat(makeBox(-1.12, -1.00, -0.44, -0.367, -0.028, 0.028, [34, 40, 44]).map(f => ({ ...f, isSlidePart: true })))
