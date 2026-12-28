@@ -1,4 +1,4 @@
-/* J.A.R.V.I.S. Command Hub v0.1.88 BETA — Fast Food Collabs, M26 Pokemon, Home Alone & Pattern A Folder Nav */
+/* J.A.R.V.I.S. Command Hub v0.1.89 BETA — Fast Food Collabs, M26 Pokemon, Home Alone & Pattern A Folder Nav */
 
 // 1. Home Alone artwork is embedded directly as URL-encoded white-studio SVGs in window.HOME_ALONE_DATA (data.js)
 
@@ -50,7 +50,7 @@ window._jchAttachCollabsCore = function (_c) {
   };
 
   // Override Fast Food Collabs tab renderer with clickable chain tiles + COLLECTION COMPLETE diagonal stamp!
-  /* === v0.1.88 BETA: Unified image recovery handler (retries root/lowercase path, then styled badge fallback) === */
+  /* === v0.1.89 BETA: Unified image recovery handler (retries root/lowercase path, then styled badge fallback) === */
 window._jchImgErr = function (el) {
   if (!el || !el.getAttribute) return;
   const step = Number(el.getAttribute("data-err-step") || "0");
@@ -80,7 +80,7 @@ window._jchImgErr = function (el) {
   }
 };
 
-// v0.1.88 BETA: Automatic date-driven Previous Collabs -> Year grouping helper
+// v0.1.89 BETA: Automatic date-driven Previous Collabs -> Year grouping helper
 window.groupPreviousCollabsByYear = function (items) {
   const buckets = {};
   (Array.isArray(items) ? items : []).forEach(function (it) {
@@ -98,7 +98,7 @@ window.groupPreviousCollabsByYear = function (items) {
   return buckets;
 };
 
-// v0.1.88 BETA: In-App Custom Collab Photo Importer (IndexedDB: jch_custom_collabs_v1)
+// v0.1.89 BETA: In-App Custom Collab Photo Importer (IndexedDB: jch_custom_collabs_v1)
 window.JCH_CUSTOM_COLLABS_DB = "jch_custom_collabs_v1";
 window.JCH_CUSTOM_COLLABS_LS = "jch_custom_collabs_ls_v1";
 window._jchCustomCollabsCache = window._jchCustomCollabsCache || [];
@@ -673,7 +673,7 @@ window.renderCollabsCleanHtml = function () {
       }
     });
   }
-  /* v0.1.88: removed competing #detailBody MutationObserver */
+  /* v0.1.89: removed competing #detailBody MutationObserver */
 })();
 
 // Module: jch-collab-menus-v43
@@ -784,7 +784,7 @@ window.renderCollabsCleanHtml = function () {
         _oldPkParent.parentNode.removeChild(_oldPkParent);
       }
       prevInner.insertBefore(pokemonTile, prevInner.firstChild);
-      // v0.1.88: Remove any stray/duplicate pk30 tile outside prev-mcdonalds
+      // v0.1.89: Remove any stray/duplicate pk30 tile outside prev-mcdonalds
       db.querySelectorAll('[data-subtile="pk30"], [data-folder-id="pk30"], [data-folder-id="pokemon"]').forEach(function (dup) {
         if (dup !== pokemonTile && !prevTile.contains(dup) && dup.parentNode) {
           dup.parentNode.removeChild(dup);
@@ -808,7 +808,7 @@ window.renderCollabsCleanHtml = function () {
 
   const db = document.getElementById("detailBody");
   if (db) {
-    /* v0.1.88: removed competing #detailBody MutationObserver */
+    /* v0.1.89: removed competing #detailBody MutationObserver */
   }
   window._organizeMcdonaldsCollabsV43 = _organizeMcdonaldsCollabs;
 })();
@@ -836,7 +836,7 @@ window.renderCollabsCleanHtml = function () {
   }
   const db = document.getElementById("detailBody");
   if (db) {
-    /* v0.1.88: removed competing #detailBody MutationObserver */
+    /* v0.1.89: removed competing #detailBody MutationObserver */
   }
   window._pruneEmptyFoldersV44 = _pruneEmptyFoldersV44;
 })();
@@ -920,7 +920,7 @@ window.renderCollabsCleanHtml = function () {
 
   const db = document.getElementById("detailBody");
   if (db) {
-    /* v0.1.88: removed competing #detailBody MutationObserver */
+    /* v0.1.89: removed competing #detailBody MutationObserver */
   }
   window._ensureHomeAloneSeparateTile = _ensureHomeAloneSeparateTile;
   window._HOME_ALONE_DATA_V44B = HOME_ALONE_DATA;
@@ -1356,7 +1356,7 @@ window.renderCollabsCleanHtml = function () {
 
 
 // 5. Pattern A Single-Source-of-Truth Folder Navigation (folderPath) & Instant Shelf
-/* === v0.1.88 BETA: Pattern A Single-Source-of-Truth Folder Navigation (folderPath) & Instant Shelf === */
+/* === v0.1.89 BETA: Pattern A Single-Source-of-Truth Folder Navigation (folderPath) & Instant Shelf === */
 (function () {
   "use strict";
 
@@ -1562,7 +1562,7 @@ window.renderCollabsCleanHtml = function () {
       });
     }
 
-    // v0.1.88 BETA BUG 1: In-body folder sticky bar & green × removed — canonical #closeModalBtn routes via stepBackOneLevel()
+    // v0.1.89 BETA BUG 1: In-body folder sticky bar & green × removed — canonical #closeModalBtn routes via stepBackOneLevel()
     if (existingBar && existingBar.parentNode) existingBar.parentNode.removeChild(existingBar);
 
     if (scrollTopOnChange) db.scrollTop = 0;
@@ -1621,7 +1621,7 @@ window.renderCollabsCleanHtml = function () {
     if (badge) {
       const row = badge.closest(".ff-owned-item, .m26-card, .pkbox-card, .pktoy-card");
       if (row) {
-        // v0.1.88: m26/pkbox/pktoy handlers update .is-owned/.is-skip first, then call _jchInstantShelfSlotV53(card)
+        // v0.1.89: m26/pkbox/pktoy handlers update .is-owned/.is-skip first, then call _jchInstantShelfSlotV53(card)
       }
       return;
     }
@@ -1655,7 +1655,7 @@ window.renderCollabsCleanHtml = function () {
   }, true);
 
   // Single top-right modal ← Back listener: pops 1 folder level, else exits modal cleanly
-  /* v0.1.88: removed duplicate capture-phase data-v53-folder-back listener */
+  /* v0.1.89: removed duplicate capture-phase data-v53-folder-back listener */
 
   // Wrap openDetail & closeDetail so exiting to Hub ALWAYS resets folderPath = []
 
