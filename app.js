@@ -1,4 +1,4 @@
-/* J.A.R.V.I.S. Command Hub v0.2.24 BETA — Core Application Module */
+/* J.A.R.V.I.S. Command Hub v0.2.33 BETA — Core Application Module */
 
 // Module: core
 (function () {
@@ -56,7 +56,7 @@
   const SAFEGUARDED_CATEGORIES = window.SAFEGUARDED_CATEGORIES;
 
   // Separated functional Apps vs Incubator cards
-  const READY_APPS_IDS = []; // v0.2.24: 0 Ready until graduated from App Incubator
+  const READY_APPS_IDS = []; // v0.2.33: 0 Ready until graduated from App Incubator
   const INCUBATOR_ITEMS = window.INCUBATOR_ITEMS;
 
   // Deadlines (Real-Life + Video Games with live ticking countdowns)
@@ -726,7 +726,7 @@
     const btnCls = isPink ? "pink" : (isSpidey ? "spidey" : (isPurple ? "purple" : "primary"));
     const ringCol = c.ringColor || (isPink ? "#f472b6" : (isSpidey || isRed ? "#ef4444" : (isPurple ? "#a855f7" : (isGreen ? "#22c55e" : (isBlue ? "#38bdf8" : "#00e5ff")))));
     const badgeImgSrc = c.badgeImg ? (typeof window.resolveAssetUrl === "function" ? window.resolveAssetUrl(c.badgeImg) : c.badgeImg) : "";
-    const badgeImgUrl = badgeImgSrc ? (badgeImgSrc + (badgeImgSrc.indexOf("data:") === 0 ? "" : "?v=0.2.24")) : "";
+    const badgeImgUrl = badgeImgSrc ? (badgeImgSrc + (badgeImgSrc.indexOf("data:") === 0 ? "" : "?v=0.2.30")) : "";
     const badgeInner = badgeImgUrl
       ? '<img src="' + escapeHTML(badgeImgUrl) + '" alt="' + escapeHTML(c.name) + ' badge" class="uplink-badge-img">'
       : (c.icon === "kitty" ? KITTY_SVG : (c.icon === "kuromi" ? KUROMI_SVG : (c.icon === "spider" ? SPIDER_SVG : ICONS.link)));
@@ -1430,7 +1430,7 @@
     }
     if (wasOpen && !fromPopState) {
       try {
-        /* v0.2.24: history.back managed by stepBackOneLevel */
+        /* v0.2.33: history.back managed by stepBackOneLevel */
       } catch (_) {}
     }
   
@@ -1441,7 +1441,7 @@
   window.setDeadlineTab = function (t) { deadlineTab = t; };
   window.closeDetail = closeDetail;
 
-  /* v0.2.24: duplicate popstate removed — handled by single stepBackOneLevel() listener */
+  /* v0.2.33: duplicate popstate removed — handled by single stepBackOneLevel() listener */
 function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => showToast("Copied URL to clipboard")).catch(() => fallbackCopy(text));
@@ -1651,7 +1651,7 @@ function copyText(text) {
     }
   });
 
-  /* v0.2.24: removed duplicate closeModalBtn listener — single onclick -> stepBackOneLevel() */
+  /* v0.2.33: removed duplicate closeModalBtn listener — single onclick -> stepBackOneLevel() */
   detailModal.addEventListener("click", (e) => {
     const _uCardDm = e.target.closest && e.target.closest('.uplink-card[data-open-kind="contact-detail"]');
     if (_uCardDm && !e.target.closest(".uplink-actions, a, button, .uplink-corner-badge")) {
@@ -1908,6 +1908,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   }
 
   function startSoundscape(mode) {
+    if (window._jchBrandIntroPlaying) return;
     const ctx = ensureAudioContext();
     if (!ctx) {
       showToast("Web Audio unavailable in this browser");
@@ -2046,7 +2047,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       scheduleConsolePing();
       stopList.push({ stop: () => { pingCancelled = true; clearTimeout(pingTimer); } });
     } else if (mode === "bond-watch") {
-      // v0.2.24: procedural audio fallback (no external mp3 fetch)
+      // v0.2.33: procedural audio fallback (no external mp3 fetch)
       // Programmatically trims any MP3 encoder leading/trailing silence in PCM -> 0.00ms gap on mobile & desktop!
       let cancelled = false;
       let syncTimer = null;
@@ -2348,6 +2349,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   }
 
   function playSfx(kind) {
+    if (window._jchBrandIntroPlaying) return;
     const _is007Sfx = (typeof hubThemeMode !== "undefined" && hubThemeMode === "007");
     if (_is007Sfx && kind !== "poweron" && kind !== "close" && kind !== "hover" && kind !== "open" && kind !== "tab" && kind !== "bootTick") return;
     if (_is007Sfx && kind === "close" && window._jchWatchChimeBuf) { playBufDirect(window._jchWatchChimeBuf, 0.78); return; }
@@ -2444,7 +2446,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     settingsModal.classList.remove("open", "holo-flash");
     if (wasOpen && !fromPopState) {
       try {
-        /* v0.2.24: history.back managed by stepBackOneLevel */
+        /* v0.2.33: history.back managed by stepBackOneLevel */
       } catch (_) {}
     }
   }
@@ -2497,6 +2499,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   }, true);
 
   function attemptAutoStartAudio(fromGesture) {
+    if (window._jchBrandIntroPlaying) return;
     if (userManuallyMuted) return;
     if (autoBootDone && audioCtx && audioCtx.state === "running" && isAmbientPlaying) return;
 
@@ -2530,6 +2533,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   }
 
   function onFirstUserGesture(e) {
+    if (window._jchBrandIntroPlaying) return;
     if (userManuallyMuted) {
       removeAutoUnlockListeners();
       return;
@@ -2590,7 +2594,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   const crtTearBand3 = document.getElementById("crtTearBand3");
 
   // Real extracted GoldenEye watch radio-static SFX (5.4 KB mono MP3, embedded base64)
-  /* v0.2.24: legacy static clip removed — unified in window.JCH_AUDIO */
+  /* v0.2.33: legacy static clip removed — unified in window.JCH_AUDIO */
   window._jchWatchStaticBuf = null;
   window._jchWatchStaticLoading = false;
 
@@ -2810,7 +2814,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   }
 
   // If browser allows immediate autoplay (already running), run boot immediately!
-  /* v0.2.24 BETA: 60ms auto-start removed */
+  /* v0.2.33 BETA: 60ms auto-start removed */
 
   if (settingsCrtToggle) {
     settingsCrtToggle.addEventListener("change", (e) => {
@@ -3302,6 +3306,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   }
 
   function playStaticClip(forceType) {
+    if (window._jchBrandIntroPlaying) return;
     if (typeof hubThemeMode !== "undefined" && hubThemeMode !== "007") {
       if (typeof stopAll007StaticAudio === "function") stopAll007StaticAudio();
       if (!forceType && typeof playSfx === "function") playSfx("check");
@@ -3376,6 +3381,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   function playStaticMicroBurst() { playStaticClip("burst"); }
 
   function scheduleNextPeriodicGlitch() {
+    if (window._jchBrandIntroPlaying) return;
     if (periodicStaticTimer) clearTimeout(periodicStaticTimer);
     if (glitchCfg.enabled === false) return;
     const baseMs = Math.max(1000, (Number(glitchCfg.intervalSec) || 15) * 1000);
@@ -3747,6 +3753,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     document.body.classList.toggle("theme-007", hubThemeMode === "007");
     document.body.classList.toggle("theme-jarvis", hubThemeMode !== "007");
     document.documentElement.classList.toggle("init-007", hubThemeMode === "007");
+    if (typeof window._applyAppVersion === "function") window._applyAppVersion();
     // Apply saved per-theme custom hues if present, else authentic defaults
     try {
       const thKey = hubThemeMode === "007" ? "jarvis_cmd_hues_007_v1" : "jarvis_cmd_hues_jarvis_v1";
@@ -4179,7 +4186,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-  // v0.2.24 BETA: Dead #jchUnusedBackdropRemoved floating long-press menu removed
+  // v0.2.33 BETA: Dead #jchUnusedBackdropRemoved floating long-press menu removed
 
 
 
@@ -4206,7 +4213,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
   // Bug #6 & #7: Ensure Gmail & Inbox button/tab AND Total Inbox tile ALWAYS open unified Gmail tab cleanly
   document.addEventListener("click", (e) => {
-    const gBtn = e.target.closest('[data-tab="schedules"]'); /* v0.2.24: gmail-unified routes cleanly through openDetail */
+    const gBtn = e.target.closest('[data-tab="schedules"]'); /* v0.2.33: gmail-unified routes cleanly through openDetail */
     if (gBtn) {
       e.preventDefault();
       e.stopPropagation();
@@ -4361,8 +4368,24 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const baseH = (w.offsetHeight && w.offsetHeight > 80) ? w.offsetHeight : 280;
     const extraHalf = Math.max(0, Math.round(((_sc - 1.0) * baseH) / 2));
     const safeGap = _sc > 1.0 ? 14 : 0;
-    w.style.marginTop = (extraHalf + safeGap) + "px";
-    w.style.marginBottom = (extraHalf + safeGap) + "px";
+    const _isPortrait = (window.innerHeight >= window.innerWidth);
+    if (_isPortrait) {
+      w.style.marginTop = (extraHalf + Math.max(14, safeGap)) + "px";
+      w.style.marginBottom = (extraHalf - 14) + "px";
+      const _t1 = document.querySelector("#qw6TileGrid .qw-side-tile:nth-child(1)");
+      const _t2 = document.querySelector("#qw6TileGrid .qw-side-tile:nth-child(2)");
+      const _pTop = Math.round(22 + Math.max(0, _sc - 1) * 18) + "px";
+      const _cRad = Math.round(38 * Math.min(1.6, Math.max(0.75, _sc))) + "px";
+      if (_t1) { _t1.style.paddingTop = _pTop; _t1.style.borderTopRightRadius = _cRad; }
+      if (_t2) { _t2.style.paddingTop = _pTop; _t2.style.borderTopLeftRadius = _cRad; }
+    } else {
+      w.style.marginTop = "";
+      w.style.marginBottom = "";
+      const _t1 = document.querySelector("#qw6TileGrid .qw-side-tile:nth-child(1)");
+      const _t2 = document.querySelector("#qw6TileGrid .qw-side-tile:nth-child(2)");
+      if (_t1) { _t1.style.paddingTop = ""; _t1.style.borderTopRightRadius = ""; }
+      if (_t2) { _t2.style.paddingTop = ""; _t2.style.borderTopLeftRadius = ""; }
+    }
   }
   window.applyWholeWatchScale = applyWholeWatchScale;
   applyWholeWatchScale(pp7ModelScale);
@@ -4386,19 +4409,19 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   // v0.0.46: Low-poly octagonal cylinder helper for authentic barrels, suppressors & grenade drums
   const makeCylX = window.makeCylX;
 
-  // v0.2.24 BETA: Recessed dark circular bore hole end-cap + thin metallic rim ring
+  // v0.2.33 BETA: Recessed dark circular bore hole end-cap + thin metallic rim ring
   const makeBoreHoleX = window.makeBoreHoleX;
 
-  // v0.2.24 BETA: Solid disc cap helper along X-axis (used for drum faces & dark recesses)
+  // v0.2.33 BETA: Solid disc cap helper along X-axis (used for drum faces & dark recesses)
   const makeDiscX = window.makeDiscX;
 
-  // v0.2.24 BETA: Shared 3D Rocket Mesh matching AMMO_SVGS.rocket (nosecone, body, 4 swept fins, orange nozzle)
+  // v0.2.33 BETA: Shared 3D Rocket Mesh matching AMMO_SVGS.rocket (nosecone, body, 4 swept fins, orange nozzle)
   const makeRocketAmmoMesh3D = window.makeRocketAmmoMesh3D;
   window.makeRocketAmmoMesh3D = makeRocketAmmoMesh3D;
 
-  // v0.2.24 BETA Item 1: Smooth Multi-Faceted Low-Poly PP7 (SILENCED) Mesh
+  // v0.2.33 BETA Item 1: Smooth Multi-Faceted Low-Poly PP7 (SILENCED) Mesh
   const PP7_FACES = window.PP7_FACES;
-  // v0.2.24 BETA Section 4: Precompute top-surface light boost once on PP7_FACES
+  // v0.2.33 BETA Section 4: Precompute top-surface light boost once on PP7_FACES
   PP7_FACES.forEach(function (face) {
     if (!face || !face.pts || face.pts.length < 3) return;
     const e1x = face.pts[1][0] - face.pts[0][0], e1y = face.pts[1][1] - face.pts[0][1], e1z = face.pts[1][2] - face.pts[0][2];
@@ -4418,7 +4441,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   let pp7Recoil = 0;
   let pp7AmmoMag = 7, pp7AmmoRes = 47;
 
-  // v0.2.24 BETA Section 7: Superseded first renderPp73D() removed
+  // v0.2.33 BETA Section 7: Superseded first renderPp73D() removed
 
   let _lastFrameT = performance.now();
   let renderPp73D = function () {};
@@ -4520,7 +4543,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const ctx = ensureAudioContext();
     const url = (window.JCH_AUDIO && window.JCH_AUDIO.GUN_RELOAD_B64) || GUN_RELOAD_B64;
     if (!ctx || !url || typeof window.jchFetchAndDecodeAudio !== "function") return;
-    // v0.2.24 BETA: Mechanical reload clack synth fallback when buffer null
+    // v0.2.33 BETA: Mechanical reload clack synth fallback when buffer null
     try {
       const t0 = ctx.currentTime;
       const dest = (typeof sfxBus !== "undefined" && sfxBus) ? sfxBus : ctx.destination;
@@ -4539,7 +4562,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   };
   document.addEventListener("pointerdown", () => ensureGunReloadBuf(), { once: true });
 
-  /* v0.2.24: legacy reload pointerup removed — reloadActiveQwatchGun() is sole caller of playGunReload() */
+  /* v0.2.33: legacy reload pointerup removed — reloadActiveQwatchGun() is sole caller of playGunReload() */
 
 
 
@@ -4621,7 +4644,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         if (pc) pc.textContent = p + "%";
         if (p >= 100) clearInterval(iv);
       }, 65);
-      /* v0.2.24 BETA: 6 orphaned 6000-8460ms timers & orphaned flip rects deleted — _startDeterministicProg drives completion */
+      /* v0.2.33 BETA: 6 orphaned 6000-8460ms timers & orphaned flip rects deleted — _startDeterministicProg drives completion */
     } else {
       if (typeof stopAll007StaticAudio === "function") stopAll007StaticAudio();
       audioPrefs.mode = "stark-v3";
@@ -4640,35 +4663,35 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   // Placeholder SFX noted per weapon below — swap B00I00S2D ("pp7") or AK_FIRE_B64 ("ak") whenever custom clips are ready!
   const DD44_FACES = window.DD44_FACES;
 
-  // v0.2.24 BETA Item 5: Cougar Magnum continuous bridge rail + capped 12-sided 6-recess rotating drum
+  // v0.2.33 BETA Item 5: Cougar Magnum continuous bridge rail + capped 12-sided 6-recess rotating drum
   const _makeDrumRecesses = window._makeDrumRecesses;
   const COUGAR_FACES = window.COUGAR_FACES;
 
   const KLOBB_FACES = window.KLOBB_FACES;
 
 
-  // v0.2.24 BETA: Restored PHANTOM_FACES & SHOTGUN_FACES (eliminates fatal ReferenceError in GUN_SPECS)
-  // v0.2.24 BETA: Sculpted PHANTOM_FACES (8-sided barrel, vented shroud, twin folded stock rails, detachable stick mag)
+  // v0.2.33 BETA: Restored PHANTOM_FACES & SHOTGUN_FACES (eliminates fatal ReferenceError in GUN_SPECS)
+  // v0.2.33 BETA: Sculpted PHANTOM_FACES (8-sided barrel, vented shroud, twin folded stock rails, detachable stick mag)
   const PHANTOM_FACES = window.PHANTOM_FACES;
 
-  // v0.2.24 BETA: Sculpted SHOTGUN_FACES (8-sided ribbed wooden pump + 5 grooves + chamfered receiver + tapered buttstock)
+  // v0.2.33 BETA: Sculpted SHOTGUN_FACES (8-sided ribbed wooden pump + 5 grooves + chamfered receiver + tapered buttstock)
   const SHOTGUN_FACES = window.SHOTGUN_FACES;
 
   const RCP90_FACES = window.RCP90_FACES;
 
-  // v0.2.24 BETA: Sculpted SNIPER_FACES (8-sided barrel, muzzle brake, 3-stage scope, Monte Carlo stock, detachable lower mag)
+  // v0.2.33 BETA: Sculpted SNIPER_FACES (8-sided barrel, muzzle brake, 3-stage scope, Monte Carlo stock, detachable lower mag)
   const SNIPER_FACES = window.SNIPER_FACES;
 
-  // v0.2.24 BETA Item 1: Tagged Grenade Launcher whole-assembly front, rotary drum w/ 6 flutes & stationary lower hinge
+  // v0.2.33 BETA Item 1: Tagged Grenade Launcher whole-assembly front, rotary drum w/ 6 flutes & stationary lower hinge
   const GRENADE_FACES = window.GRENADE_FACES;
 
-  // v0.2.24 BETA Item 13: GoldenEye N64 gunmetal-slate Rocket Launcher w/ seated hinged latch
+  // v0.2.33 BETA Item 13: GoldenEye N64 gunmetal-slate Rocket Launcher w/ seated hinged latch
   const ROCKET_FACES = window.ROCKET_FACES;
 
   const LASER_FACES = window.LASER_FACES;
 
 
-  // v0.2.24 BETA: Post-tag KF7, KLOBB & RC-P90 dynamic parts + recessed dark bore caps
+  // v0.2.33 BETA: Post-tag KF7, KLOBB & RC-P90 dynamic parts + recessed dark bore caps
   (function () {
     KF7_FACES.forEach(function (f) {
       const c = f.col || [];
@@ -4680,32 +4703,31 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       }
     });
     KF7_FACES.push(...makeBox(0.48, 0.84, -0.375, -0.355, -0.065, 0.045, [16, 20, 18]).map(f => ({ ...f, isKf7Magazine: true })));
-    // v0.2.24 BETA: Physically remove right-side KF7 triangles overlapping open port window (x:0.40..0.92, y:-0.630..-0.505, z>0.05)
+    // v0.2.33 BETA: Physically remove right-side KF7 triangles overlapping open port window (x:0.40..0.92, y:-0.630..-0.505, z>0.05)
     // and replace with split front (x<0.40), rear (x>0.92), and lower (y>-0.505) outer plates for 360-deg corner safety
     for (let _ki = KF7_FACES.length - 1; _ki >= 0; _ki--) {
       const f = KF7_FACES[_ki];
       if (!f || !Array.isArray(f.pts)) continue;
       const xs = f.pts.map(p => p[0]), ys = f.pts.map(p => p[1]), zs = f.pts.map(p => p[2]);
-      if (Math.max(...xs) > 0.40 && Math.min(...xs) < 0.92 && Math.max(...ys) > -0.630 && Math.min(...ys) < -0.505 && Math.max(...zs) > 0.05 && !f.isKf7Magazine && !f.isWeaponBolt) {
+      if (Math.max(...xs) > 0.04 && Math.min(...xs) < 0.54 && Math.max(...ys) > -0.630 && Math.min(...ys) < -0.505 && Math.max(...zs) > 0.05 && !f.isKf7Magazine && !f.isWeaponBolt) {
         KF7_FACES.splice(_ki, 1);
       }
     }
-    // v0.2.24 BETA: Clean solid rear gunmetal receiver wall (no long slot line behind bolt)
-    KF7_FACES.push(...makeBox(0.336, 0.398, -0.630, -0.378, 0.052, 0.082, [44, 44, 44]).map(f => ({ ...f, isKf7SplitWall: true })));
-    KF7_FACES.push(...makeBox(0.922, 1.628, -0.630, -0.378, 0.052, 0.082, [44, 44, 44]).map(f => ({ ...f, isKf7SplitWall: true, isKf7RearWall: true, depthBias: -0.024 })));
-    KF7_FACES.push(...makeBox(0.398, 0.922, -0.503, -0.378, 0.052, 0.082, [39, 39, 39]).map(f => ({ ...f, isKf7SplitWall: true })));
-    // Single unobstructed KF7 upper ejection port + sliding brushed stainless steel dust cover (isDustCover: true)
+    // v0.2.33 BETA: Clean solid rear gunmetal receiver wall (no long slot line behind bolt)
+    KF7_FACES.push(...makeBox(-0.02, 0.038, -0.630, -0.378, 0.052, 0.082, [44, 44, 44]).map(f => ({ ...f, isKf7SplitWall: true })));
+    KF7_FACES.push(...makeBox(0.542, 1.628, -0.630, -0.378, 0.052, 0.082, [44, 44, 44]).map(f => ({ ...f, isKf7SplitWall: true, isKf7RearWall: true, depthBias: -0.024 })));
+    KF7_FACES.push(...makeBox(0.038, 0.542, -0.503, -0.378, 0.052, 0.082, [39, 39, 39]).map(f => ({ ...f, isKf7SplitWall: true })));
+    // v0.2.33 BETA: KF7 ejection port directly above magazine well (x: 0.04..0.54), floor z=0.048, 7.62x39 round x=0.12..0.46 z=0.056
     if (typeof window.makeEjectionPortCutaway === "function") {
-      KF7_FACES.push(...window.makeEjectionPortCutaway(0.40, 0.92, -0.630, -0.505, 0.0825, { rightOnly: true, caliber: "7.62x39" }));
+      KF7_FACES.push(...window.makeEjectionPortCutaway(0.04, 0.54, -0.630, -0.505, 0.0825, { rightOnly: true, caliber: "7.62x39" }).map(f => f.portLayer === "recess" ? { ...f, pts: f.pts.map(pt => [pt[0], pt[1], 0.048]), detailOverlay: false, depthBias: 0, noStroke: true } : (f.isChamberRound ? { ...f, pts: f.pts.map(pt => [0.12 + (pt[0] - 0.11) * (0.34 / Math.max(0.001, 0.39)), pt[1], 0.056]) } : f)));
     }
-    // v0.2.24 BETA: Integrated brushed stainless bolt carrier recessed inside right-side receiver track (z:0.068..0.078)
-    // Only the upturned charging handle stem & knob protrude outward through the receiver slot (z:0.080..0.178)
-    KF7_FACES.push(...makeBox(0.42, 0.90, -0.624, -0.590, 0.056, 0.068, [207, 216, 224]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, isRightSideDetail: true, detailOverlay: false, noStroke: false, isSteelEdge: true, depthBias: 0 })));
-    KF7_FACES.push(...makeBox(0.42, 0.90, -0.590, -0.542, 0.056, 0.068, [184, 194, 204]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, isRightSideDetail: true, detailOverlay: false, noStroke: false, isSteelEdge: true, depthBias: 0 })));
-    KF7_FACES.push(...makeBox(0.42, 0.90, -0.542, -0.510, 0.056, 0.068, [168, 179, 190]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, isRightSideDetail: true, detailOverlay: false, noStroke: false, isSteelEdge: true, depthBias: 0 })));
-    // Upturned brushed stainless charging handle stem + curved knob protruding cleanly through receiver slot
-    KF7_FACES.push(...makeBox(0.43, 0.49, -0.592, -0.556, 0.083, 0.166, [200, 210, 220]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isChargingHandle: true, detailOverlay: false, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.008 })));
-    KF7_FACES.push(...makeBox(0.425, 0.495, -0.626, -0.588, 0.148, 0.178, [227, 233, 239]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isChargingHandle: true, detailOverlay: false, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.008 })));
+    // v0.2.33 BETA: 3 internal brushed-steel bolt carrier bands recessed cleanly at z:0.064..0.078 (depthBias: -0.004)
+    KF7_FACES.push(...makeBox(0.06, 0.52, -0.624, -0.590, 0.064, 0.078, [207, 216, 224]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, isRightSideDetail: true, detailOverlay: false, noStroke: false, isSteelEdge: true, depthBias: -0.004 })));
+    KF7_FACES.push(...makeBox(0.06, 0.52, -0.590, -0.542, 0.064, 0.078, [184, 194, 204]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, isRightSideDetail: true, detailOverlay: false, noStroke: false, isSteelEdge: true, depthBias: -0.004 })));
+    KF7_FACES.push(...makeBox(0.06, 0.52, -0.542, -0.510, 0.064, 0.078, [168, 179, 190]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, isRightSideDetail: true, detailOverlay: false, noStroke: false, isSteelEdge: true, depthBias: -0.004 })));
+    // Upturned brushed stainless charging handle stem + curved knob at x:0.07..0.13, z:0.083..0.178
+    KF7_FACES.push(...makeBox(0.07, 0.13, -0.592, -0.556, 0.083, 0.166, [200, 210, 220]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isChargingHandle: true, detailOverlay: false, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.008 })));
+    KF7_FACES.push(...makeBox(0.07, 0.13, -0.626, -0.588, 0.148, 0.178, [227, 233, 239]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isChargingHandle: true, detailOverlay: false, noStroke: false, isSteelEdge: true, portLayer: "bolt", depthBias: -0.008 })));
     KF7_FACES.push(...makeCylX(0.48, 0.78, -0.362, -0.005, 0.026, 8, [234, 179, 8]).map(f => ({ ...f, isKf7Magazine: true, isMagazineTopRound: true })));
     KF7_FACES.push(...makeBoreHoleX(-1.726, -0.44, 0, 0.048, 10, -1));
 
@@ -4715,13 +4737,13 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       if (Math.min(...xs) >= -0.29 && Math.max(...xs) <= 0.21 && Math.min(...ys) >= 0.08 && Math.max(...ys) <= 0.57) {
         f.isSmgMagazine = true;
       }
-      // v0.2.24 BETA: Rear selector dial (c[0]===56, x:0.45..0.70) stays stationary; forward barrel-side deadbolt knob reciprocates
+      // v0.2.33 BETA: Rear selector dial (c[0]===56, x:0.45..0.70) stays stationary; forward barrel-side deadbolt knob reciprocates
       if (c[0] === 40 && c[1] === 40 && c[2] === 40 && Math.min(...xs) >= -0.21 && Math.max(...xs) <= -0.145 && Math.min(...ys) >= -0.20 && Math.max(...ys) <= -0.145) {
         f.isWeaponBolt = true;
         f.isKlobbChargingKnob = true;
       }
     });
-    // v0.2.24 BETA: Carve right-side ejection port opening (x:-0.10..0.34, y:-0.425..-0.305, z>0.20) out of Klobb right-side receiver plate
+    // v0.2.33 BETA: Carve right-side ejection port opening (x:-0.10..0.34, y:-0.425..-0.305, z>0.20) out of Klobb right-side receiver plate
     for (let _kli = KLOBB_FACES.length - 1; _kli >= 0; _kli--) {
       const kf = KLOBB_FACES[_kli];
       if (!kf || !Array.isArray(kf.pts) || kf.isKlobbChargingKnob || kf.isSmgMagazine) continue;
@@ -4734,7 +4756,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     KLOBB_FACES.push(...makeBox(-0.636, -0.102, -0.408, -0.289, 0.248, 0.262, [187, 187, 187]).map(f => ({ ...f, isKlobbSplitWall: true })));
     KLOBB_FACES.push(...makeBox(0.342, 0.867, -0.408, -0.289, 0.248, 0.262, [187, 187, 187]).map(f => ({ ...f, isKlobbSplitWall: true, isKlobbRearWall: true, depthBias: -0.024 })));
     KLOBB_FACES.push(...makeBox(-0.102, 0.342, -0.303, -0.289, 0.248, 0.262, [187, 187, 187]).map(f => ({ ...f, isKlobbSplitWall: true })));
-    // v0.2.24 BETA: Forward barrel-side horizontal guide slot for Klobb deadbolt knob (x:-0.22..0.10, y:-0.182..-0.158, z:-0.116..-0.114)
+    // v0.2.33 BETA: Forward barrel-side horizontal guide slot for Klobb deadbolt knob (x:-0.22..0.10, y:-0.182..-0.158, z:-0.116..-0.114)
     KLOBB_FACES.push(...makeBox(-0.22, 0.10, -0.182, -0.158, -0.116, -0.114, [14, 18, 22]).map(f => ({ ...f, isKlobbGuideSlot: true, detailOverlay: true, portLayer: "recess" })));
     KLOBB_FACES.push(...makeCylX(-0.14, 0.08, 0.00, 0.058, 0.022, 8, [234, 179, 8]).map(f => ({ ...f, isSmgMagazine: true, isMagazineTopRound: true })));
     if (typeof window.makeEjectionPortCutaway === "function") {
@@ -4747,7 +4769,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     KLOBB_FACES.push(...makeBox(-0.08, 0.32, -0.418, -0.312, 0.244, 0.256, [207, 216, 227]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isRightSideDetail: true, isEjectionPort: true, isRightSideDetail: true, noStroke: false, isSteelEdge: true, depthBias: -0.014 })));
     KLOBB_FACES.push(...makeBoreHoleX(-1.277, -0.344, 0, 0.044, 10, -1));
 
-    // v0.2.24 BETA: Remove stray floating top box (col [54,54,54] hovering y<-0.29), tag upper mag wedge & add prop rounds
+    // v0.2.33 BETA: Remove stray floating top box (col [54,54,54] hovering y<-0.29), tag upper mag wedge & add prop rounds
     for (let ri = RCP90_FACES.length - 1; ri >= 0; ri--) {
       const f = RCP90_FACES[ri];
       const c = f.col || [];
@@ -4769,7 +4791,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const px = 0.04 + pi * 0.14;
       RCP90_FACES.push(...makeCylX(px, px + 0.082, -0.34, 0, 0.022, 4, [234, 179, 8]).map(f => ({ ...f, isP90Magazine: true, isP90Round: true, roundIdx: pi })));
     }
-    // v0.2.24 BETA: Strictly bottom-belly (+Y underside) ejection chute + spring dust cover (left/right polymer sides completely solid)
+    // v0.2.33 BETA: Strictly bottom-belly (+Y underside) ejection chute + spring dust cover (left/right polymer sides completely solid)
     RCP90_FACES.push({ pts: [[0.02,0.134,-0.068],[0.36,0.134,-0.068],[0.36,0.134,0.068],[0.02,0.134,0.068]], base: [10, 12, 16], col: [10, 12, 16], isEjectionPort: true, detailOverlay: true, noStroke: true, portLayer: "recess", depthBias: -0.004 });
     // 5.7x28mm chambered round seated inside underside belly chute (revealed only when flap opens)
     RCP90_FACES.push(...makeCylX(0.08, 0.30, 0.138, 0.0, 0.022, 8, [234, 179, 8]).map(f => ({ ...f, isChamberRound: true, isEjectionPort: true, doubleSided: true, detailOverlay: true, noStroke: true, portLayer: "round", caliber: "5.7x28", depthBias: -0.016 })));
@@ -4779,13 +4801,13 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     RCP90_FACES.push(...makeBox(0.22, 0.68, -0.195, -0.115, 0.144, 0.150, [40, 48, 58]).map(f => ({ ...f, isP90CockingChannel: true, detailOverlay: true, noStroke: true, portLayer: "recess", depthBias: -0.004 })));
     RCP90_FACES.push(...makeBox(0.46, 0.64, -0.19, -0.12, 0.148, 0.194, [207, 216, 227]).map(f => ({ ...f, isWeaponBolt: true, isP90ChargingHandle: true, isSteelEdge: true, noStroke: false, detailOverlay: true, portLayer: "bolt", depthBias: -0.028 })));
     RCP90_FACES.push(...makeBoreHoleX(1.527, -0.02, 0, 0.048, 10, 1));
-    // v0.2.24 BETA Section 5: Mark pre-triangulated raw meshes doubleSided (excluding detailOverlay)
+    // v0.2.33 BETA Section 5: Mark pre-triangulated raw meshes doubleSided (excluding detailOverlay)
     [KF7_FACES, KLOBB_FACES, RCP90_FACES].forEach(function (arr) {
       arr.forEach(function (f) {
         if (f && !f.detailOverlay && f.pts && f.pts.length === 3) f.doubleSided = true;
       });
     });
-    // v0.2.24 BETA CRITICAL FIX: Sync post-tagged KF7, KLOBB & RC-P90 meshes back into GUN_SPECS[i].faces
+    // v0.2.33 BETA CRITICAL FIX: Sync post-tagged KF7, KLOBB & RC-P90 meshes back into GUN_SPECS[i].faces
     // (watch3d.js sanitizeWeaponMesh replaced array refs earlier, so app.js pushes were going to detached arrays!)
     if (Array.isArray(window.GUN_SPECS)) {
       const _sync = { "KF7 SOVIET": KF7_FACES, "KLOBB": KLOBB_FACES, "RC-P90": RCP90_FACES };
@@ -4805,17 +4827,17 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   const AMMO_SVGS = window.AMMO_SVGS;
 
 
-  // v0.2.24 BETA Item 9: Shared recoil-matched 3D barrel-bore projection helper
+  // v0.2.33 BETA Item 9: Shared recoil-matched 3D barrel-bore projection helper
 
 
 
-  // v0.2.24 BETA Section 5: True 3D cylindrical ammunition builders (replaced flat 2D line renderers)
+  // v0.2.33 BETA Section 5: True 3D cylindrical ammunition builders (replaced flat 2D line renderers)
   const makeGrenadeAmmoMesh3D = window.makeGrenadeAmmoMesh3D;
   const makeMagnumAmmoMesh3D = window.makeMagnumAmmoMesh3D;
   const makeShotgunShellMesh3D = window.makeShotgunShellMesh3D;
 
 
-  // v0.2.24 BETA: Full 3D renderer w/ Z-depth occlusion, tagged animations, overheat smoke & unified rocket reload
+  // v0.2.33 BETA: Full 3D renderer w/ Z-depth occlusion, tagged animations, overheat smoke & unified rocket reload
   renderPp73D = function () {
     if (!pp7Ctx || !pp7Canvas) return;
     const gSpec = GUN_SPECS[activeGunIdx];
@@ -4941,7 +4963,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const _bFrac = _boltEl < 35 ? (_boltEl / 35) : (1 - (_boltEl - 35) / 95);
       _boltTravel = _bFrac * _bMax;
     }
-    // v0.2.24 BETA: Unified post-magazine two-stage deadbolt pull (180ms) -> hold (50ms) -> slam release (120ms)
+    // v0.2.33 BETA: Unified post-magazine two-stage deadbolt pull (180ms) -> hold (50ms) -> slam release (120ms)
     if ((_isKf7 || _isKlobb || _isPhantom || _isP90) && window._jchReloadDeadbolt) {
       const _db = window._jchReloadDeadbolt;
       const _de = _nowR - _db.start;
@@ -5047,7 +5069,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const _sgPitchCos = Math.cos(_sgTiltPitch), _sgPitchSin = Math.sin(_sgTiltPitch);
     const _sgRollCos = Math.cos(_sgTiltRoll), _sgRollSin = Math.sin(_sgTiltRoll);
 
-    // v0.2.24 BETA Items 6 & 7: KF7 1880ms reload (tilt + pull-and-release bolt rack) & Pistol 1520ms mag reload
+    // v0.2.33 BETA Items 6 & 7: KF7 1880ms reload (tilt + pull-and-release bolt rack) & Pistol 1520ms mag reload
     let _kfMagDx = 0, _kfMagDy = 0, _kfMagRot = 0, _kfShowRounds = false, _kfHideMag = false;
     let _kfTiltRoll = 0, _kfTiltPitch = 0, _kfMagRoundVisible = false;
     if (_isKf7 && window._jchKf7ReloadState) {
@@ -5113,7 +5135,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         _slideTravel = Math.max(0, (1 - (_pt - 1180) / 160) * 0.50);
       }
     }
-    // v0.2.24 BETA Section 6: RC-P90 (1520ms), Phantom/Klobb (1420ms), Sniper (1560ms) 3D reload poses
+    // v0.2.33 BETA Section 6: RC-P90 (1520ms), Phantom/Klobb (1420ms), Sniper (1560ms) 3D reload poses
     let _p90MagDy = 0, _p90MagTilt = 0, _p90HideMag = false;
     if (_isP90 && window._jchP90ReloadState) {
       const _rtP = _nowR - window._jchP90ReloadState.start;
@@ -5180,7 +5202,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const _smgRollCos = Math.cos(_smgTiltRoll), _smgRollSin = Math.sin(_smgTiltRoll);
     const _snPitchCos = Math.cos(_snTiltPitch), _snPitchSin = Math.sin(_snTiltPitch);
 
-    // v0.2.24 BETA Items 1, 2 & 4: Whole-assembly downward fold (-0.46 rad @ 0.38,0.15) & smooth drum rotation
+    // v0.2.33 BETA Items 1, 2 & 4: Whole-assembly downward fold (-0.46 rad @ 0.38,0.15) & smooth drum rotation
     const _isGrenade = _gTitleUp.indexOf("GRENADE") !== -1;
     let _grTilt = 0, _grLiveRoundX = null;
     let _grDrumAngle = window._jchGrenadeDrumAngle || 0;
@@ -5227,7 +5249,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const _grCos = Math.cos(_grTilt), _grSin = Math.sin(_grTilt);
     const _grDrumCos = Math.cos(_grDrumAngle), _grDrumSin = Math.sin(_grDrumAngle);
 
-    // v0.2.24 BETA Item 8: Rocket Launcher upward breech hinge (-0.52 rad @ 1.62,-0.26) + full inside-tube load (2.35->0.15)
+    // v0.2.33 BETA Item 8: Rocket Launcher upward breech hinge (-0.52 rad @ 1.62,-0.26) + full inside-tube load (2.35->0.15)
     const _isRocket = _gTitleUp.indexOf("ROCKET") !== -1;
     let _rkBreechTilt = 0, _rkLoadTipX = null;
     if (_isRocket && window._jchRocketReloadState) {
@@ -5251,7 +5273,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       baseFaces.push(...makeRocketAmmoMesh3D(_rkLoadTipX, 1.28, -0.06, 0).filter(f => f.pts.every(p => p[0] >= 1.61)));
     }
 
-    // v0.2.24 BETA Item 2: Unified live rotating 3D barrel-tip projection helper
+    // v0.2.33 BETA Item 2: Unified live rotating 3D barrel-tip projection helper
     function _projLiveMuzzleTip(spec) {
       let lx = (spec && typeof spec.tipX === "number") ? spec.tipX : -1.6;
       let ly = (spec && typeof spec.tipY === "number") ? spec.tipY : -0.10;
@@ -5267,7 +5289,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     window._jchLastMuzzleTip = _liveTip;
     const _liveTipP = fov / Math.max(2.2, fov + _liveTip.z + 3.4);
     window._jchLastMuzzleTipFn = () => ({ tip: _liveTip, ux: _fUx, uy: _fUy, p: _liveTipP, scale: scale, scaleMult: _scMult });
-    // v0.2.24 BETA: Expose live 3D ejection port center & outward normal velocity vector
+    // v0.2.33 BETA: Expose live 3D ejection port center & outward normal velocity vector
     const _ejX = (gSpec && typeof gSpec.ejectX === "number") ? gSpec.ejectX : 0.05;
     const _ejY = (gSpec && typeof gSpec.ejectY === "number") ? gSpec.ejectY : -0.17;
     const _ejZ = (gSpec && typeof gSpec.ejectZ === "number") ? gSpec.ejectZ : 0.11;
@@ -5300,7 +5322,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     if (typeof window._jchRenderCasings === "function") {
       window._jchRenderCasings(pp7Ctx, W, H, window._jchLastFrameDt || 0.0166, "back", centerZ2, _liveTip);
     }
-    // v0.2.24 BETA Section 4: Isolated tracer streaks (window._jchProjectiles) & sharp jagged flame polygons
+    // v0.2.33 BETA Section 4: Isolated tracer streaks (window._jchProjectiles) & sharp jagged flame polygons
     const _drawTracerStreaks = () => {
       const list = window._jchProjectiles;
       if (!Array.isArray(list) || !list.length) return;
@@ -5421,7 +5443,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
           ly = -0.14 + _by * _bc - _bz * _bs;
           lz = 0.082 + _by * _bs + _bz * _bc;
         }
-        /* v0.2.24 BETA: PP7 & DD44 satin-steel dust covers slide 1:1 via isSlidePart: true */
+        /* v0.2.33 BETA: PP7 & DD44 satin-steel dust covers slide 1:1 via isSlidePart: true */
         if (_boltTravel !== 0 && face.isWeaponBolt === true) { const _safeBt = Number.isFinite(_boltTravel) ? (_isKf7 ? Math.max(-0.02, Math.min(0.44, _boltTravel)) : _boltTravel) : 0; if (face.isDustCover === true && Math.abs(_safeBt) > 0.02) { lx += _safeBt; ly += (_isP90 ? 0.065 : (_isKf7 ? 0 : -0.032)); } else { lx += _safeBt; } }
         if (_sgPumpOff > 0 && face.isShotgunPump === true) lx += _sgPumpOff;
         if (face.isKf7Magazine === true && (_kfMagDy !== 0 || _kfMagDx !== 0 || _kfMagRot !== 0)) {
@@ -5517,7 +5539,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       if (tPts.some(p => !Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.z))) return null;
       const _rawAvgZ = tPts.reduce((s, p) => s + p.z, 0) / tPts.length;
       const _minZ = Math.min(...tPts.map(p => p.z));
-      // v0.2.24 BETA: Isolate pure depthBias (zBias) from _minZ blending so tilted faces never bleed forward in WebGL
+      // v0.2.33 BETA: Isolate pure depthBias (zBias) from _minZ blending so tilted faces never bleed forward in WebGL
       let zBias = (typeof face.depthBias === "number" ? face.depthBias : 0);
       let avgZ = _rawAvgZ * 0.70 + _minZ * 0.30 + zBias;
       const ux = tPts[1].rx - tPts[0].rx, uy = tPts[1].ry - tPts[0].ry;
@@ -5526,7 +5548,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const _uLen = Math.hypot(ux, uy) || 1, _vLen = Math.hypot(vx, vy) || 1;
       const _nzNorm = nzRaw / (_uLen * _vLen);
       if (face.isChamberRound === true && (_isPp7Sil || _isDd44 || _isKf7 || _isKlobb || _isPhantom || _isP90 || _isSniper) && (_slideTravel <= 0.02 && Math.abs(_boltTravel) <= 0.02)) return null;
-      if (face.isRightSideDetail === true && cosY < 0.35) return null;
+      if (face.isRightSideDetail === true && cosY < 0.02) return null;
       if (face.isBarrelHood === true && (_isPp7Sil || _isDd44) && _slideTravel > 0.18) return null;
       if (face.isEjectionPort && !((face.doubleSided === true && face.isCurvedPort === true) && cosY >= -0.15) && (_nzNorm <= 0.015 || (!face.isDustCover && !face.isBarrelHood && _isSlideGun && ((sinY > 0.55 && cosY > 0.10) || (sinY < -0.55 && cosY > 0.25))))) return null;
       if (face.isInnerBarrel === true) { avgZ += 0.035; zBias += 0.035; }
@@ -5537,7 +5559,8 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         if (!((face.doubleSided === true && face.isCurvedPort === true) && cosY >= -0.15) && _nzNorm <= ((face.isCylinderRearCap || face.isCylinderFrontCap) ? 0.005 : 0.015)) return null;
         const _pl = face.portLayer;
         const _pBias = _pl === "bolt" ? 0.028 : (_pl === "round" ? 0.016 : (_pl === "hood" ? 0.020 : (_pl === "rim" ? 0.009 : (_pl === "recess" ? 0.004 : 0))));
-        const _ovDelta = _pBias > 0 ? _pBias : ((face.isCylinderFrontRecessed && face.isCylinderPrimer) ? 0.056 : (face.isCylinderFrontRecessed ? 0.046 : (face.isCylinderPrimer ? 0.068 : (face.isCylinderRecess ? 0.038 : ((face.isCylinderRearCap || face.isCylinderFrontCap) ? 0.055 : (face.isEjectionPort ? 0.002 : (face.isChamberRound ? 0.012 : 0.015)))))));
+        const _ovDeltaRaw = _pBias > 0 ? _pBias : ((face.isCylinderFrontRecessed && face.isCylinderPrimer) ? 0.004 : (face.isCylinderFrontRecessed ? 0.003 : (face.isCylinderPrimer ? 0.004 : (face.isCylinderRecess ? 0.0025 : ((face.isCylinderRearCap || face.isCylinderFrontCap) ? 0.003 : (face.isEjectionPort ? 0.002 : (face.isChamberRound ? 0.0025 : 0.003)))))));
+        const _ovDelta = Math.min(0.004, Math.max(0.0015, _ovDeltaRaw));
         avgZ -= _ovDelta;
         zBias -= _ovDelta;
       }
@@ -5547,7 +5570,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       return { tPts, avgZ, zBias, base: (face.base || face.col || [80, 96, 84]), light, isTri: face.pts.length === 3, detailOverlay: !!face.detailOverlay, isShotgunPump: !!face.isShotgunPump, isSubdivided: !!face.isSubdivided, isEjectionPort: !!face.isEjectionPort, isCylinderFlute: !!face.isCylinderFlute, noStroke: !!face.noStroke, isSteelEdge: !!face.isSteelEdge };
     }).filter(Boolean);
 
-    // v0.2.24 BETA: Zero-dependency self-contained WebGL hardware Z-buffer renderer (gl.DEPTH_TEST + gl.LEQUAL)
+    // v0.2.33 BETA: Zero-dependency self-contained WebGL hardware Z-buffer renderer (gl.DEPTH_TEST + gl.LEQUAL)
     // Replaces manual Canvas 2D painter's-algorithm sort with per-pixel hardware depth resolution.
     function _getWebGLState(w, h) {
       if (typeof document === "undefined") return null;
@@ -5603,7 +5626,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const lineCol = [];
       const toNdcX = x => (x / w) * 2 - 1;
       const toNdcY = y => 1 - (y / h) * 2;
-      // v0.2.24 BETA: Fix WebGL Z-depth handedness — camera-facing +Z maps to smaller/more-negative NDC Z for gl.LEQUAL
+      // v0.2.33 BETA: Fix WebGL Z-depth handedness — camera-facing +Z maps to smaller/more-negative NDC Z for gl.LEQUAL
       const toNdcZ = z => Math.max(-0.998, Math.min(0.998, -z / 6.0));
 
       for (let fi = 0; fi < faces.length; fi++) {
@@ -5648,6 +5671,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
       gl.depthFunc(gl.LEQUAL);
+      gl.depthMask(true);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.enable(gl.POLYGON_OFFSET_FILL);
@@ -5727,7 +5751,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-    // v0.2.24 BETA Item 6: Recessed 7.62mm cartridge rotates & translates with fresh magazine
+    // v0.2.33 BETA Item 6: Recessed 7.62mm cartridge rotates & translates with fresh magazine
     if (_kfShowRounds && _isKf7 && !_kfHideMag) {
       const _kfPt = (lx, ly, lz) => {
         const mx = lx - 0.48, my = ly - 0.16;
@@ -5766,7 +5790,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   };
   renderPp73D();
 
-  // v0.2.24 BETA: Transmission Uplinks filter tabs & '+' Add Contact drawer toggle
+  // v0.2.33 BETA: Transmission Uplinks filter tabs & '+' Add Contact drawer toggle
   document.addEventListener("click", (e) => {
     const fBtn = e.target && e.target.closest ? e.target.closest("[data-uplink-filter]") : null;
     if (fBtn) {
@@ -6027,7 +6051,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   window._jchUplinkTimer = null;
 
   // v0.0.46: Replaced synthesized chirp with M4VRIK's uploaded Key board tapping.m4a (trimmed 1.019s mono MP3)
-  /* v0.2.24: uplink tap clip loaded exclusively from window.JCH_AUDIO.keyboard_tapping */
+  /* v0.2.33: uplink tap clip loaded exclusively from window.JCH_AUDIO.keyboard_tapping */
   let _uplinkTapBuf = null;
   let _uplinkTapLoading = false;
   function loadUplinkTapBuffer() {
@@ -6196,7 +6220,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-  // v0.2.24 BETA: Expose core helpers & initialize extracted collabs.js / qwatch-ui.js modules
+  // v0.2.33 BETA: Expose core helpers & initialize extracted collabs.js / qwatch-ui.js modules
   window.escapeHTML = escapeHTML;
   window.showToast = showToast;
   window.openDetail = (typeof openDetail === "function") ? openDetail : window.openDetail;
@@ -6426,7 +6450,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     if (t.id === "ui007OuterSpeed" || t.id === "outerCrtSpeedSlider") applyOuterSpd(t.value, true);
   });
 
-  // v0.2.24 BETA Section 2: Dead legacy screen-1 silhouette renderer removed
+  // v0.2.33 BETA Section 2: Dead legacy screen-1 silhouette renderer removed
 
   // Initial sync after main script finishes
   setTimeout(() => {
@@ -6524,12 +6548,16 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 // Module: jch-v47-core
 (function () {
   "use strict";
-  const APP_VERSION = (typeof window.JCH_APP_VERSION === "string" && window.JCH_APP_VERSION) ? window.JCH_APP_VERSION : "v0.2.24 BETA";
+  const APP_VERSION = (typeof window.JCH_APP_VERSION === "string" && window.JCH_APP_VERSION) ? window.JCH_APP_VERSION : "v0.2.33 BETA";
   window.APP_VERSION = APP_VERSION;
 
   function _applyAppVersion() {
+    const _ver = (typeof window.JCH_APP_VERSION === "string" && window.JCH_APP_VERSION) ? window.JCH_APP_VERSION : APP_VERSION;
+    const _is007 = (typeof document !== "undefined" && document.body && document.body.classList && document.body.classList.contains("theme-007")) || (typeof document !== "undefined" && document.documentElement && document.documentElement.classList && document.documentElement.classList.contains("init-007"));
+    const _bootBadgeText = (_is007 ? "Q-WATCH · " : "M4VRIK UI · ") + _ver;
     document.querySelectorAll("[data-app-version]").forEach(function (el) {
-      el.textContent = APP_VERSION;
+      if (el && el.classList && el.classList.contains("boot-version-tag")) el.textContent = _bootBadgeText;
+      else el.textContent = _ver;
     });
   }
   _applyAppVersion();
@@ -6546,10 +6574,10 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   "use strict";
 
   // ITEM 4: Long-press (~350ms) drag & swap on the 6 top hub tiles (persisted in localStorage)
-    // v0.2.24 BETA: Duplicate _initLongPressSwap removed (canonical controller below)
+    // v0.2.33 BETA: Duplicate _initLongPressSwap removed (canonical controller below)
 
   function _bootV49() {
-    // v0.2.24: Removed #jchIncubatorInTasks from #view-open
+    // v0.2.33: Removed #jchIncubatorInTasks from #view-open
   }
   _bootV49();
   if (document.readyState === "loading") {
@@ -6558,11 +6586,11 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 })();
 
 
-/* === v0.2.24 BETA: Clickable 201+ Total Inbox Safeguard Card inside Gmail & Inbox === */
+/* === v0.2.33 BETA: Clickable 201+ Total Inbox Safeguard Card inside Gmail & Inbox === */
 (function () {
   "use strict";
   const resetFolders = function () { if (typeof window.resetFolders === "function") return window.resetFolders(); };
-  // ══ v0.2.24 BETA: Single Canonical openDetail(kind, id) — All 26 Detail Modal Kinds ══
+  // ══ v0.2.33 BETA: Single Canonical openDetail(kind, id) — All 26 Detail Modal Kinds ══
   const detailTag = document.getElementById("detailTag");
   const detailTitle = document.getElementById("detailTitle");
   const detailBody = document.getElementById("detailBody");
@@ -6608,7 +6636,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         detailFoot.innerHTML = "";
         detailFoot.style.justifyContent = "";
       }
-      /* v0.2.24: contact-detail back button override removed — stepBackOneLevel() handles contact-detail -> uplinks */
+      /* v0.2.33: contact-detail back button override removed — stepBackOneLevel() handles contact-detail -> uplinks */
       detailModal.classList.add("open");
       return;
     }
@@ -6617,14 +6645,14 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     if (_cmRest) {
       _cmRest.innerHTML = "&larr; Back";
       _cmRest.setAttribute("aria-label", "Back");
-      /* v0.2.24: single #closeModalBtn handler */
+      /* v0.2.33: single #closeModalBtn handler */
     }
     return _next(kind, id);
   
   }
   function _odStep1(kind, id, _next) {
 
-    /* v0.2.24: removed gmail-unified & kpi-open setTab() hijacks so both open full interactive #detailModal */
+    /* v0.2.33: removed gmail-unified & kpi-open setTab() hijacks so both open full interactive #detailModal */
     return _next(kind, id);
     // v0.0.47: Edit Top Tile / Pin Top Tile / Hide Top Tile removed from menus per M4VRIK spec
   
@@ -6966,7 +6994,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-/* === v0.2.24 BETA: Interactive Unfinished Tasks Modal Controller === */
+/* === v0.2.33 BETA: Interactive Unfinished Tasks Modal Controller === */
 (function () {
   "use strict";
   let _mFilter = "all";
@@ -7026,8 +7054,8 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-/* === v0.2.24 BETA: 3D Barrel-Aligned Perspective Cylindrical Casings & Projectiles === */
-/* === v0.2.24 BETA: Sync Dedicated Background Music Slider (#musicVolume) with Q-Watch Page 4 === */
+/* === v0.2.33 BETA: 3D Barrel-Aligned Perspective Cylindrical Casings & Projectiles === */
+/* === v0.2.33 BETA: Sync Dedicated Background Music Slider (#musicVolume) with Q-Watch Page 4 === */
 (function () {
   "use strict";
   function _wireMusicSlider() {
@@ -7057,7 +7085,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 (function () {
   "use strict";
-  /* v0.2.24: consolidated into canonical #closeModalBtn.onclick below */
+  /* v0.2.33: consolidated into canonical #closeModalBtn.onclick below */
 
   // Fix 13b: Direct ambientBus.gain connection for #musicVolume & #qwP4MusicRange
   window.applyMusicVolumeDirectV60 = function (pct) {
@@ -7072,7 +7100,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 })();
 
 
-/* === v0.2.24 BETA: Lifecycle Pause/Resume, Eager Audio Pre-Decode & Backup/Restore === */
+/* === v0.2.33 BETA: Lifecycle Pause/Resume, Eager Audio Pre-Decode & Backup/Restore === */
 (function () {
   "use strict";
   function _suspendAll() {
@@ -7135,7 +7163,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
   // Part F.20: One-Tap JSON Backup Export & Import
   window.exportHubBackup = function () {
-    const payload = { version: "v0.2.24 BETA", exportedAt: new Date().toISOString(), keys: {} };
+    const payload = { version: "v0.2.33 BETA", exportedAt: new Date().toISOString(), keys: {} };
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
@@ -7147,7 +7175,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      const _verSlug = String((typeof window.JCH_APP_VERSION === "string" ? window.JCH_APP_VERSION : "v0.2.24 BETA")).replace(/[^v0-9.]/gi, "");
+      const _verSlug = String((typeof window.JCH_APP_VERSION === "string" ? window.JCH_APP_VERSION : "v0.2.33 BETA")).replace(/[^v0-9.]/gi, "");
       a.download = "jch-backup-" + _verSlug + ".json";
       document.body.appendChild(a);
       a.click();
@@ -7174,7 +7202,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   };
 
   // Mount 3 Placeholder Slabs directly underneath .qw-6tile-grid
-  /* v0.2.24: Placeholder Slabs removed per Master Clean-Slate spec */
+  /* v0.2.33: Placeholder Slabs removed per Master Clean-Slate spec */
 
   // Part C.14: Idempotent startup migration for 3 new Default Open Items
   function _migrateOpenItemsV61() {
@@ -7201,7 +7229,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 /* ============================================================================
- * J.A.R.V.I.S. Command Hub v0.2.24 BETA — Canonical Single-Path Runtime Module
+ * J.A.R.V.I.S. Command Hub v0.2.33 BETA — Canonical Single-Path Runtime Module
  * ============================================================================ */
 (function () {
   "use strict";
@@ -7230,7 +7258,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     });
   }
 
-  // 3. Canonical stepBackOneLevel() Router (v0.2.24 — Capture-Phase Override)
+  // 3. Canonical stepBackOneLevel() Router (v0.2.33 — Capture-Phase Override)
   window.stepBackOneLevel = function () {
     const _playSbSfx = function () {
       try {
@@ -7398,7 +7426,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 })();
 
 
-  // v0.2.24 BETA: Single-DOM-node mount/restore for #view-open .checklist-panel
+  // v0.2.33 BETA: Single-DOM-node mount/restore for #view-open .checklist-panel
   function _restoreChecklistPanelToView() {
     const viewOpen = document.getElementById("view-open");
     const sec = document.querySelector("#detailBody > section.section-block");
@@ -7419,12 +7447,12 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   }
   window._jchMountChecklistPanel = _mountChecklistPanelIntoModal;
 
-/* === v0.2.24 BETA: 3D Gun Auto-Rotation Toggle & 2-Level Full-Screen Weapon Settings === */
+/* === v0.2.33 BETA: 3D Gun Auto-Rotation Toggle & 2-Level Full-Screen Weapon Settings === */
 
 
 
 
-/* === v0.2.24 BETA: normalizeAllMenuHeaders() & Strict 9-Tier stepBackOneLevel() === */
+/* === v0.2.33 BETA: normalizeAllMenuHeaders() & Strict 9-Tier stepBackOneLevel() === */
 (function () {
   function _playBackSfxV116() {
     try {
@@ -7463,7 +7491,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
   
 
-  // Unified Global Hub Click Dispatcher (v0.2.24 BETA)
+  // Unified Global Hub Click Dispatcher (v0.2.33 BETA)
   window.handleGlobalHubClick = function (e) {
     const t = e && e.target;
     if (!t || !t.closest) return;
@@ -7518,7 +7546,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 })();
 
 
-/* ══ v0.2.24 BETA: 4-Bot Rules-Trained AI Squad + Full-Screen Bot Settings + Google-Style Voice-to-Text ══ */
+/* ══ v0.2.33 BETA: 4-Bot Rules-Trained AI Squad + Full-Screen Bot Settings + Google-Style Voice-to-Text ══ */
 (function () {
   "use strict";
   const SK_BOTS = "jch_ai_squad_bots_v1";
@@ -7652,7 +7680,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const items = (typeof window._jchGetOpenItems === "function" ? window._jchGetOpenItems() : []) || [];
     const openCnt = items.filter(i => !i.done).length;
     const chains = Array.isArray(window.FF_CHAIN_PROFILES) ? window.FF_CHAIN_PROFILES.length : 0;
-    const ver = window.JCH_APP_VERSION || "0.2.24";
+    const ver = window.JCH_APP_VERSION || "0.2.30";
     return "Hub v" + ver + " | Open tasks: " + openCnt + "/" + items.length + " | Collab chains: " + chains;
   }
 
@@ -7724,7 +7752,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     if (c.includes("handoff prompt")) {
       const items = (typeof window._jchGetOpenItems === "function" ? window._jchGetOpenItems() : []) || [];
       const openCnt = items.filter(i => !i.done).length;
-      return "J.A.R.V.I.S. Command Hub Handoff (v" + (window.JCH_APP_VERSION || "0.2.24") + ")\n- Follow Rules #1-#13 (Rule #12 single-file update.zip, Rule #13 top-right <- Back).\n- Live state: " + openCnt + " open tasks, " + (window.FF_CHAIN_PROFILES || []).length + " collab chains, " + _mem.length + " memory facts.\n- Recent memory: " + (_mem.slice(-3).join(" | ") || "(none)");
+      return "J.A.R.V.I.S. Command Hub Handoff (v" + (window.JCH_APP_VERSION || "0.2.30") + ")\n- Follow Rules #1-#13 (Rule #12 single-file update.zip, Rule #13 top-right <- Back).\n- Live state: " + openCnt + " open tasks, " + (window.FF_CHAIN_PROFILES || []).length + " collab chains, " + _mem.length + " memory facts.\n- Recent memory: " + (_mem.slice(-3).join(" | ") || "(none)");
     }
     if (c.includes("contact") || c.includes("uplink")) {
       const cts = window.DEFAULT_CONTACTS || [];
@@ -8233,7 +8261,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     });
   }
 })();
-/* === v0.2.24 BETA: Live Deployment Detector === */
+/* === v0.2.33 BETA: Live Deployment Detector === */
 (function initLiveDeploymentDetector() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (window._jchLiveDeployDetectorInit) return;
@@ -8298,14 +8326,20 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const dRight = document.createElement("span"); dRight.className = "jch-banner-dot"; dRight.textContent = _c;
       btn.appendChild(dLeft); btn.appendChild(bTxt); btn.appendChild(dRight);
       btn.addEventListener("click", function () {
-        if (_isTest) { if (btn.parentNode) btn.parentNode.removeChild(btn); }
-        else window.location.reload();
+        if (_isTest) { if (btn.parentNode) btn.parentNode.removeChild(btn); return; }
+        try {
+          if (typeof caches !== "undefined" && caches && typeof caches.keys === "function") {
+            caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).finally(function () { window.location.reload(); });
+            return;
+          }
+        } catch (_ce) {}
+        window.location.reload();
       });
       document.body.appendChild(btn);
     } catch (_) {}
   }
   window._jchTestLiveUpdateAlert = function () {
-    _showLiveUpdateBanner((window.JCH_APP_VERSION || "v0.2.24 BETA") + " TEST", "🟡", "");
+    _showLiveUpdateBanner((window.JCH_APP_VERSION || "v0.2.33 BETA") + " TEST", "🟡", "");
   };
 
   function _checkLiveDeployment() {
@@ -8346,7 +8380,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     if (document.visibilityState === "visible") _checkLiveDeployment();
   });
 })();
-/* === v0.2.24 BETA: 2500ms Boot Watchdog Timer === */
+/* === v0.2.33 BETA: 2500ms Boot Watchdog Timer === */
 (function initBootWatchdog() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (window._jchBootWatchdogInit) return;
@@ -8373,7 +8407,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     }
   }, 2500);
 })();
-/* === v0.2.24 BETA: Deterministic 0%->100% Boot Progression & 2500ms Failsafe === */
+/* === v0.2.33 BETA: Deterministic 0%->100% Boot Progression & 2500ms Failsafe === */
 (function initDeterministicBootV92() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (window._jchBootV92Init) return;
@@ -8426,7 +8460,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     }
   };
 
-  // v0.2.24 BETA: Premature click-anywhere unlock removed so the full cinematic sequence completes uninterrupted.
+  // v0.2.33 BETA: Premature click-anywhere unlock removed so the full cinematic sequence completes uninterrupted.
 
   function _startDeterministicProg() {
     if (window._jchBootProgStarted) return;
@@ -8444,7 +8478,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       setTimeout(function () {
         if (!document.body || !document.body.classList.contains("boot-locked")) return;
         _setBootPct(pair[1], pair[2]);
-        /* v0.2.24 BETA: playBootStepBeep driven strictly once by runBootSequence() (zero double-beep collision) */
+        /* v0.2.33 BETA: playBootStepBeep driven strictly once by runBootSequence() (zero double-beep collision) */
         const _is007Mode = (typeof hubThemeMode !== "undefined" && hubThemeMode === "007");
         if (pair[1] === 92) {
           if (_is007Mode) {
@@ -8459,7 +8493,12 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
           const boZoom = document.getElementById("bootOverlay");
           if (boZoom) boZoom.classList.add("boot-zooming");
           const _appSh = document.querySelector(".app-shell");
-          if (_appSh) { _appSh.style.visibility = "visible"; _appSh.style.opacity = "0"; }
+          if (_appSh) {
+            if (_is007Mode) _appSh.style.display = "flex";
+            _appSh.style.visibility = "visible";
+            _appSh.style.opacity = "0";
+            void _appSh.offsetHeight;
+          }
           const _zoomTarget = document.querySelector(
             _is007Mode
               ? "#bootOverlay .qw-boot-watch-wrap"
@@ -8473,8 +8512,11 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
             const dy = (tRect.top + tRect.height / 2) - (bRect.top + bRect.height / 2);
             const targetScale = (tRect.width > 80 && bRect.width > 80) ? (tRect.width / bRect.width) : 1.25;
             _zoomTarget.style.animation = "none";
-            _zoomTarget.style.transition = "transform 0.85s cubic-bezier(0.22, 1, 0.36, 1)";
-            _zoomTarget.style.transform = "translate3d(" + dx.toFixed(1) + "px, " + dy.toFixed(1) + "px, 0) scale(" + targetScale.toFixed(3) + ")";
+            _zoomTarget.style.willChange = "transform";
+            requestAnimationFrame(function () {
+              _zoomTarget.style.transition = "transform 0.80s cubic-bezier(0.22, 1, 0.36, 1)";
+              _zoomTarget.style.transform = "translate3d(" + dx.toFixed(1) + "px, " + dy.toFixed(1) + "px, 0) scale(" + targetScale.toFixed(3) + ")";
+            });
           }
           if (_is007Mode) { try { if (typeof window.playGunEquipIntro === "function") window.playGunEquipIntro(); } catch (_) {} }
           else { try { if (typeof playSfx === "function") playSfx("poweron"); } catch (_) {} }
@@ -8491,7 +8533,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
                 setTimeout(function () { qw.classList.remove("qw-tv-power-on"); }, 380);
               }
             }, 240);
-          }, 860);
+          }, 820);
         }
       }, pair[0]);
     });
@@ -8508,7 +8550,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   }
 
   window._jchStartDeterministicBootProg = _startDeterministicProg;
-  // v0.2.24 BETA: Step 1 Standby — do NOT auto-start boot sequence until user taps #bootEngageBtn
+  // v0.2.33 BETA: Step 1 Standby — do NOT auto-start boot sequence until user taps #bootEngageBtn
   try {
     const bo0 = document.getElementById("bootOverlay");
     if (bo0 && document.documentElement.classList.contains("init-007")) bo0.classList.add("theme-007");
@@ -8524,3 +8566,821 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const tb = ev.target && ev.target.closest ? ev.target.closest("#testLiveUpdateAlertBtn") : null;
     if (tb && typeof window._jchTestLiveUpdateAlert === "function") window._jchTestLiveUpdateAlert();
   });
+
+
+/* === v0.2.33 BETA: Private Pre-Boot M4VRIK UI Poster Frame + START Button -> Instant Unmuted Video === */
+(function () {
+  "use strict";
+  window._jchBrandIntroPlaying = false;
+  let _m4Bound = false;
+  let _m4Dismissing = false;
+  function _syncSavedThemeUnderlay() {
+    try {
+      const saved = localStorage.getItem("jarvis_command_hub_theme_mode_v1");
+      const is007 = saved === "007";
+      if (document.body && document.body.classList) document.body.classList.toggle("theme-007", is007);
+      const boot = document.getElementById("bootOverlay");
+      if (boot && boot.classList) boot.classList.toggle("theme-007", is007);
+    } catch (_e) {}
+  }
+  function _silenceHubAudioForIntro() {
+    try { if (typeof stopCurrentVoice === "function") stopCurrentVoice(0.02); } catch (_e) {}
+    try { if (typeof stopAll007StaticAudio === "function") stopAll007StaticAudio(); } catch (_e) {}
+    try { isAmbientPlaying = false; } catch (_e) {}
+    try { if (typeof periodicStaticTimer !== "undefined" && periodicStaticTimer) { clearTimeout(periodicStaticTimer); periodicStaticTimer = null; } } catch (_e) {}
+    try {
+      document.querySelectorAll("audio").forEach(function (a) { if (a && a.id !== "m4vrikVideoIntro") { try { a.pause(); } catch (_e) {} } });
+    } catch (_e) {}
+    try {
+      const _t = (typeof ctx !== "undefined" && ctx) ? (ctx.currentTime || 0) : 0;
+      if (typeof ambientBus !== "undefined" && ambientBus && ambientBus.gain) {
+        if (typeof ambientBus.gain.cancelScheduledValues === "function") ambientBus.gain.cancelScheduledValues(_t);
+        if (typeof ambientBus.gain.linearRampToValueAtTime === "function") ambientBus.gain.linearRampToValueAtTime(0.0001, _t + 0.02);
+        else ambientBus.gain.value = 0.0001;
+      }
+      if (typeof sfxBus !== "undefined" && sfxBus && sfxBus.gain) {
+        if (typeof sfxBus.gain.cancelScheduledValues === "function") sfxBus.gain.cancelScheduledValues(_t);
+        if (typeof sfxBus.gain.linearRampToValueAtTime === "function") sfxBus.gain.linearRampToValueAtTime(0.0001, _t + 0.02);
+        else sfxBus.gain.value = 0.0001;
+      }
+    } catch (_e) {}
+    try {
+      if (typeof masterGain !== "undefined" && masterGain && masterGain.gain && typeof ctx !== "undefined" && ctx) {
+        const t = ctx.currentTime || 0;
+        if (typeof masterGain.gain.cancelScheduledValues === "function") masterGain.gain.cancelScheduledValues(t);
+        if (typeof masterGain.gain.linearRampToValueAtTime === "function") {
+          masterGain.gain.linearRampToValueAtTime(0.0001, t + 0.02);
+        } else {
+          masterGain.gain.value = 0.0001;
+        }
+      }
+      if (typeof ctx !== "undefined" && ctx && ctx.state === "running" && typeof ctx.suspend === "function") {
+        const sp = ctx.suspend();
+        if (sp && typeof sp.catch === "function") sp.catch(function () {});
+      }
+    } catch (_e) {}
+  }
+  function _exitM4Fullscreen() {
+    try { if (screen && screen.orientation && typeof screen.orientation.unlock === "function") screen.orientation.unlock(); } catch (_e) {}
+    try {
+      if (document.fullscreenElement && typeof document.exitFullscreen === "function") {
+        const p = document.exitFullscreen();
+        if (p && typeof p.catch === "function") p.catch(function () {});
+      }
+    } catch (_e) {}
+  }
+  function _revealBootOverlay() {
+    _syncSavedThemeUnderlay();
+    try {
+      const boot = document.getElementById("bootOverlay");
+      if (boot) {
+        boot.classList.remove("hidden", "is-hidden");
+        if (boot.style) boot.style.display = "";
+      }
+    } catch (_e) {}
+  }
+  window._m4EndHoldTimer = null;
+  window._m4StartHoldTimer = null;
+  let _m4IsSettingsReplay = false;
+  function _startUnmutedVideoNow(vid, startBtn) {
+    if (window._m4StartHoldTimer) { clearTimeout(window._m4StartHoldTimer); window._m4StartHoldTimer = null; }
+    if (window._m4StartHoldTimer) { clearTimeout(window._m4StartHoldTimer); window._m4StartHoldTimer = null; }
+    if (window._m4EndHoldTimer) { clearTimeout(window._m4EndHoldTimer); window._m4EndHoldTimer = null; }
+    if (startBtn && startBtn.style) startBtn.style.display = "none";
+    const _vTag = document.getElementById("m4vrikVersionTag");
+    if (_vTag && _vTag.style) _vTag.style.display = "none";
+    if (!vid) return;
+    let _holdSec = 1.5;
+    try {
+      const _raw = localStorage.getItem("jch_intro_hold_sec_v1");
+      if (_raw !== null && _raw !== "") {
+        const _parsed = parseFloat(_raw);
+        if (Number.isFinite(_parsed)) _holdSec = _parsed;
+      }
+    } catch (_e) {}
+    _holdSec = Math.max(0.0, Math.min(4.0, _holdSec));
+    try {
+      vid.muted = false;
+      vid.defaultMuted = false;
+      if (typeof vid.removeAttribute === "function") vid.removeAttribute("muted");
+      vid.volume = 1.0;
+      if (_holdSec <= 2.0) {
+        vid.currentTime = Math.max(0, 2.0 - _holdSec);
+        const p = vid.play && vid.play();
+        if (p && typeof p.catch === "function") p.catch(function () {});
+      } else {
+        vid.currentTime = 0;
+        if (typeof vid.pause === "function") vid.pause();
+        const _delayMs = Math.round((_holdSec - 2.0) * 1000);
+        window._m4StartHoldTimer = setTimeout(function () {
+          window._m4StartHoldTimer = null;
+          try {
+            const p = vid.play && vid.play();
+            if (p && typeof p.catch === "function") p.catch(function () {});
+          } catch (_e2) {}
+        }, _delayMs);
+      }
+    } catch (_e) {}
+  }
+  function _dismissM4Intro() {
+    if (window._m4EndHoldTimer) { clearTimeout(window._m4EndHoldTimer); window._m4EndHoldTimer = null; }
+    if (_m4Dismissing) return;
+    _m4Dismissing = true;
+    _syncSavedThemeUnderlay();
+    const ov = document.getElementById("m4vrikBrandIntro");
+    const vid = document.getElementById("m4vrikVideoIntro");
+    const startBtn = document.getElementById("m4vrikStartBtn");
+    const _vTag = document.getElementById("m4vrikVersionTag");
+    if (startBtn && startBtn.style) startBtn.style.display = "none";
+    if (_vTag && _vTag.style) _vTag.style.display = "none";
+    if (ov && ov.classList) ov.classList.remove("is-expanded");
+    if (vid) {
+      try { vid.pause(); } catch (_e) {}
+      try { vid.currentTime = 0; } catch (_e) {}
+    }
+    _exitM4Fullscreen();
+    const _returnToSettings = _m4IsSettingsReplay;
+    _m4IsSettingsReplay = false;
+    if (ov) {
+      if (!_returnToSettings) _revealBootOverlay();
+      ov.classList.add("is-hiding");
+      if (ov.style) ov.style.opacity = "0";
+      setTimeout(function () {
+        ov.classList.add("is-hidden");
+        ov.classList.remove("is-hiding");
+        if (ov.style) ov.style.display = "none";
+        window._jchBrandIntroPlaying = false;
+        _m4Dismissing = false;
+      }, 450);
+    } else {
+      window._jchBrandIntroPlaying = false;
+      _m4Dismissing = false;
+      if (!_returnToSettings) _revealBootOverlay();
+    }
+  }
+  function _bindM4Controls() {
+    if (_m4Bound) return;
+    _m4Bound = true;
+    const vid = document.getElementById("m4vrikVideoIntro");
+    const startBtn = document.getElementById("m4vrikStartBtn");
+    const skipBtn = document.getElementById("m4vrikSkipBtn");
+    if (vid && typeof vid.addEventListener === "function") {
+      vid.addEventListener("ended", function () {
+        if (window._m4EndHoldTimer) { clearTimeout(window._m4EndHoldTimer); window._m4EndHoldTimer = null; }
+        try { vid.pause(); vid.currentTime = Math.max(0, (vid.duration || 61.5) - 0.05); } catch (_e) {}
+        let _endSec = 2.0;
+        try { const _re = localStorage.getItem("jch_intro_end_hold_sec_v1"); if (_re !== null && _re !== "") { const _pe = parseFloat(_re); if (Number.isFinite(_pe)) _endSec = Math.max(0.0, Math.min(5.0, _pe)); } } catch (_e) {}
+        if (_endSec <= 0.05) { _dismissM4Intro(); }
+        else { window._m4EndHoldTimer = setTimeout(function () { window._m4EndHoldTimer = null; _dismissM4Intro(); }, Math.round(_endSec * 1000)); }
+      });
+      vid.addEventListener("timeupdate", function () {
+        const ov = document.getElementById("m4vrikBrandIntro");
+        if (!ov || ov.getAttribute("data-ratio") !== "dynamic-expand") return;
+        const _expSec = parseFloat(localStorage.getItem("jch_intro_expand_sec_v1") || "4.8") || 4.8;
+        const _dur = vid.duration || 61.5;
+        const _t = vid.currentTime || 0;
+        vid.style.transitionDuration = _expSec + "s";
+        if (_t >= 10.5 && _t < Math.max(12, _dur - (_expSec + 5.5))) {
+          ov.classList.add("is-expanded");
+        } else {
+          ov.classList.remove("is-expanded");
+        }
+      });
+      vid.addEventListener("error", _dismissM4Intro);
+    }
+    if (startBtn && typeof startBtn.addEventListener === "function") {
+      const _onStart = function (ev) {
+        if (window._m4SuppressStartClick) { window._m4SuppressStartClick = false; if (ev && typeof ev.preventDefault === "function") ev.preventDefault(); if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation(); return; }
+        if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+        try {
+          const _rp = localStorage.getItem("jch_intro_ratio_v1") || "original-16-9";
+          if (ov && typeof ov.setAttribute === "function") ov.setAttribute("data-ratio", _rp);
+          if (_rp === "fullscreen") {
+            if (ov && typeof ov.requestFullscreen === "function") { const fp = ov.requestFullscreen(); if (fp && typeof fp.catch === "function") fp.catch(function () {}); }
+            if (screen && screen.orientation && typeof screen.orientation.lock === "function") { const op = screen.orientation.lock("landscape"); if (op && typeof op.catch === "function") op.catch(function () {}); }
+          }
+        } catch (_e) {}
+        _startUnmutedVideoNow(vid, startBtn);
+      };
+      startBtn.addEventListener("pointerdown", _onStart);
+      startBtn.addEventListener("click", _onStart);
+    }
+    if (skipBtn && typeof skipBtn.addEventListener === "function") {
+      skipBtn.addEventListener("click", function (ev) {
+        if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+        _dismissM4Intro();
+      });
+    }
+  }
+  window.playM4vrikBrandIntro = function (fromUserGesture) {
+    const ov = document.getElementById("m4vrikBrandIntro");
+    const vid = document.getElementById("m4vrikVideoIntro");
+    const startBtn = document.getElementById("m4vrikStartBtn");
+    if (!ov || !vid) return;
+    _m4Dismissing = false;
+    window._jchBrandIntroPlaying = true;
+    _syncSavedThemeUnderlay();
+    _silenceHubAudioForIntro();
+    _bindM4Controls();
+    ov.classList.remove("is-hidden", "is-hiding");
+    if (ov.style) { ov.style.display = "flex"; ov.style.opacity = "1"; }
+    const _ratioPref = (function () { try { return localStorage.getItem("jch_intro_ratio_v1") || "original-16-9"; } catch (_e) { return "original-16-9"; } })();
+    const _isFsPref = _ratioPref === "fullscreen";
+    if (typeof ov.setAttribute === "function") ov.setAttribute("data-ratio", _ratioPref);
+    if (fromUserGesture) {
+      if (_isFsPref) {
+        try {
+          if (typeof ov.requestFullscreen === "function") {
+            const fp = ov.requestFullscreen();
+            if (fp && typeof fp.catch === "function") fp.catch(function () {});
+          }
+          if (screen && screen.orientation && typeof screen.orientation.lock === "function") {
+            const op = screen.orientation.lock("landscape");
+            if (op && typeof op.catch === "function") op.catch(function () {});
+          }
+        } catch (_e) {}
+      }
+      _startUnmutedVideoNow(vid, startBtn);
+    } else {
+      // Cold launch: show M4VRIK UI poster frame paused at 0 with clean START button below
+      try { vid.pause(); } catch (_e) {}
+      try { vid.currentTime = 0; } catch (_e) {}
+      if (startBtn && startBtn.style) startBtn.style.display = "";
+      const _vTagC = document.getElementById("m4vrikVersionTag"); if (_vTagC && _vTagC.style) _vTagC.style.display = "";
+    }
+  };
+  document.addEventListener("click", function (ev) {
+    const btn = ev && ev.target && ev.target.closest ? ev.target.closest("#replayM4vrikIntroBtn") : null;
+    if (btn) {
+      _m4IsSettingsReplay = true;
+      window.playM4vrikBrandIntro(true);
+    }
+  });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { window.playM4vrikBrandIntro(false); });
+  } else {
+    window.playM4vrikBrandIntro(false);
+  }
+})();
+
+/* === v0.2.33 BETA: M4VRIK UI Intro Ratio Presets Controller (jch_intro_ratio_v1) === */
+(function () {
+  "use strict";
+  const _KEY = "jch_intro_ratio_v1";
+  const _VALID = ["original-16-9", "ultrawide-21-9", "classic-4-3", "square-1-1", "fullscreen", "dynamic-expand", "custom-borders"];
+  function _getRatio() {
+    try {
+      const v = localStorage.getItem(_KEY);
+      if (v === "original-16-9") return "original-16-9"; return _VALID.indexOf(v) !== -1 ? v : "original-16-9";
+    } catch (_e) { return "original-16-9"; }
+  }
+  function _applyIntroRatio(ratio) {
+    const r = _VALID.indexOf(ratio) !== -1 ? ratio : "original-16-9";
+    try { localStorage.setItem(_KEY, r); } catch (_e) {}
+    const ov = document.getElementById("m4vrikBrandIntro");
+    const pv = document.getElementById("m4vrikRatioPreviewBox");
+    if (ov && typeof ov.setAttribute === "function") ov.setAttribute("data-ratio", r);
+    if (pv && typeof pv.setAttribute === "function") pv.setAttribute("data-ratio", r);
+    if (typeof document.querySelectorAll === "function") {
+      document.querySelectorAll("[data-intro-ratio]").forEach(function (btn) {
+        if (btn && btn.classList) btn.classList.toggle("is-active", btn.getAttribute("data-intro-ratio") === r);
+      });
+    }
+  }
+  window.applyM4vrikIntroRatio = _applyIntroRatio;
+  document.addEventListener("click", function (ev) {
+    const btn = ev && ev.target && ev.target.closest ? ev.target.closest("[data-intro-ratio]") : null;
+    if (btn) _applyIntroRatio(btn.getAttribute("data-intro-ratio"));
+  });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { _applyIntroRatio(_getRatio()); });
+  } else {
+    _applyIntroRatio(_getRatio());
+  }
+})();
+
+/* === v0.2.33 BETA: M4VRIK UI Intro Timing Sliders === */
+(function () {
+  "use strict";
+  function _bindSlider(id, valId, key, defVal) {
+    const el = document.getElementById(id);
+    const out = document.getElementById(valId);
+    if (!el) return;
+    let saved = defVal;
+    try { const raw = localStorage.getItem(key); if (raw !== null && raw !== "") saved = raw; } catch (_e) {}
+    el.value = String(saved);
+    if (out) out.textContent = String(saved) + "s";
+    el.addEventListener("input", function () {
+      try { localStorage.setItem(key, el.value); } catch (_e) {}
+      if (out) out.textContent = el.value + "s";
+    });
+  }
+  function _init() {
+    _bindSlider("introHoldDelaySlider", "introHoldDelayVal", "jch_intro_hold_sec_v1", "1.5");
+    _bindSlider("introExpandSpeedSlider", "introExpandSpeedVal", "jch_intro_expand_sec_v1", "4.8");
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", _init);
+  else _init();
+})();
+
+/* === v0.2.33 BETA: Universal Visual Layout Editor Mode (jch_hud_layout_v1) === */
+(function () {
+  "use strict";
+  const _KEY = "jch_hud_layout_v1";
+  let _selected = null;
+  let _dragState = null;
+
+  function _ori() { return (window.innerHeight >= window.innerWidth) ? "portrait" : "landscape"; }
+  function _loadAll() {
+    try { const raw = localStorage.getItem(_KEY); return raw ? JSON.parse(raw) : { portrait: {}, landscape: {} }; }
+    catch (_e) { return { portrait: {}, landscape: {} }; }
+  }
+  function _saveAll(obj) { try { localStorage.setItem(_KEY, JSON.stringify(obj)); } catch (_e) {} }
+  function _elKey(el) {
+    if (!el) return "";
+    if (el.id) return "#" + el.id;
+    const grid = document.getElementById("qw6TileGrid");
+    if (grid && el.classList && el.classList.contains("qw-side-tile")) {
+      const idx = Array.prototype.indexOf.call(grid.children, el);
+      if (idx >= 0) return ".qw-side-tile:" + idx;
+    }
+    return "";
+  }
+  function _applySaved() {
+    const all = _loadAll();
+    const map = all[_ori()] || {};
+    if (typeof map.curve === "number") {
+      document.documentElement.style.setProperty("--jch-dpad-curve", map.curve + "px");
+      const sl = document.getElementById("jchCurveRadiusSlider");
+      const vl = document.getElementById("jchCurveRadiusVal");
+      if (sl) sl.value = String(map.curve);
+      if (vl) vl.textContent = map.curve + "px";
+    }
+    Object.keys(map).forEach(function (k) {
+      if (k === "curve") return;
+      const d = map[k];
+      let el = null;
+      if (k.startsWith("#")) el = document.querySelector(k);
+      else if (k.startsWith(".qw-side-tile:")) {
+        const idx = parseInt(k.split(":")[1], 10);
+        const grid = document.getElementById("qw6TileGrid");
+        if (grid && grid.children[idx]) el = grid.children[idx];
+      }
+      if (!el || !d) return;
+      if (typeof d.x === "number" || typeof d.y === "number") {
+        el.style.transform = "translate3d(" + (d.x || 0) + "px, " + (d.y || 0) + "px, 0)";
+      }
+      if (typeof d.w === "number") el.style.width = d.w + "px";
+      if (typeof d.h === "number") el.style.height = d.h + "px";
+    });
+  }
+  function _hideBubbles() {
+    document.querySelectorAll(".jch-corner-bubble").forEach(function (b) { b.classList.remove("is-visible"); });
+  }
+  function _positionBubbles() {
+    if (!_selected || !document.body.classList.contains("jch-layout-editor-active")) { _hideBubbles(); return; }
+    const r = _selected.getBoundingClientRect();
+    const map = { nw: [r.left, r.top], ne: [r.right, r.top], sw: [r.left, r.bottom], se: [r.right, r.bottom] };
+    document.querySelectorAll(".jch-corner-bubble").forEach(function (b) {
+      const c = b.getAttribute("data-corner");
+      const pt = map[c];
+      if (!pt) return;
+      b.style.left = (pt[0] - 11) + "px";
+      b.style.top = (pt[1] - 11) + "px";
+      b.classList.add("is-visible");
+    });
+  }
+  function _selectEl(el) {
+    if (_selected) _selected.classList.remove("is-editor-selected");
+    _selected = el;
+    if (_selected) { _selected.classList.add("is-editor-selected"); _positionBubbles(); }
+    else _hideBubbles();
+  }
+  function _exitEditor() {
+    document.body.classList.remove("jch-layout-editor-active");
+    _selectEl(null);
+  }
+  document.addEventListener("click", function (ev) {
+    const t = ev && ev.target;
+    if (!t || !t.closest) return;
+    function _exportLayoutDefaultsJson() {
+      let _borders = { top: 12, right: 4, bottom: 12, left: 4 };
+      try { const _rb = localStorage.getItem("jch_intro_custom_borders_v1"); if (_rb) _borders = JSON.parse(_rb); } catch (_e) {}
+      const payload = Object.assign({}, _loadAll()[_ori()] || {}, {
+        introRatioPreset: (function () { try { return localStorage.getItem("jch_intro_ratio_v1") || "original-16-9"; } catch (_e) { return "original-16-9"; } })(),
+        introCustomBorders: _borders,
+        introStartHoldSec: parseFloat((function () { try { return localStorage.getItem("jch_intro_hold_sec_v1") || "1.5"; } catch (_e) { return "1.5"; } })()) || 1.5,
+        introEndHoldSec: parseFloat((function () { try { return localStorage.getItem("jch_intro_end_hold_sec_v1") || "2.0"; } catch (_e) { return "2.0"; } })()) || 2.0
+      });
+      const txt = JSON.stringify(payload, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(function () {});
+      }
+      if (typeof window.showToast === "function") window.showToast("Layout & border defaults copied (JSON)");
+      return txt;
+    }
+    function _resetAllLayoutAndBorders() {
+      const all = _loadAll(); all[_ori()] = {}; _saveAll(all);
+      try {
+        localStorage.setItem("jch_intro_custom_borders_v1", JSON.stringify({ top: 12, right: 4, bottom: 12, left: 4 }));
+        localStorage.setItem("jch_intro_ratio_v1", "original-16-9");
+      } catch (_e) {}
+      document.documentElement.style.setProperty("--jch-dpad-curve", "38px");
+      const sl = document.getElementById("jchCurveRadiusSlider");
+      const vl = document.getElementById("jchCurveRadiusVal");
+      if (sl) sl.value = "38";
+      if (vl) vl.textContent = "38px";
+      document.querySelectorAll(".qw-side-tile, #qwatchInteractiveWrap, #jarvisArcCenterpiece, #m4vrikVideoIntro").forEach(function (el) {
+        el.style.transform = ""; el.style.width = ""; el.style.height = "";
+      });
+      if (typeof window.applyM4vrikIntroRatio === "function") window.applyM4vrikIntroRatio("original-16-9");
+      _positionBubbles();
+      if (typeof window.showToast === "function") window.showToast("Layout & borders reset to defaults");
+    }
+    if (t.closest("#enterLayoutBorderEditorBtn")) {
+      const sp = document.getElementById("settingsLayoutEditorPage");
+      if (sp) { sp.classList.remove("open"); sp.setAttribute("aria-hidden", "true"); }
+      if (typeof window.closeSettings === "function") window.closeSettings();
+      else { const sm = document.getElementById("settingsModal"); if (sm) sm.classList.remove("open"); }
+      document.body.classList.add("jch-layout-editor-active");
+      _applySaved();
+      if (typeof window.showToast === "function") window.showToast("4-Corner Drag Editor active");
+      return;
+    }
+    if (t.closest("#doneLayoutEditorBtn")) { _exitEditor(); return; }
+    if (t.closest("#resetLayoutEditorBtn, #resetLayoutAndBordersPageBtn")) {
+      _resetAllLayoutAndBorders();
+      return;
+    }
+    if (t.closest("#copyLayoutDefaultsBtn, #copyLayoutDefaultsPageBtn")) {
+      _exportLayoutDefaultsJson();
+      return;
+    }
+    if (document.body.classList.contains("jch-layout-editor-active")) {
+      const editable = t.closest(".qw-side-tile, #qwatchInteractiveWrap, #jarvisArcCenterpiece, #m4vrikVideoIntro");
+      if (editable) { ev.preventDefault(); ev.stopPropagation(); _selectEl(editable); }
+    }
+  }, true);
+  document.addEventListener("input", function (ev) {
+    const t = ev && ev.target;
+    if (t && t.id === "jchCurveRadiusSlider") {
+      const v = parseInt(t.value, 10) || 38;
+      document.documentElement.style.setProperty("--jch-dpad-curve", v + "px");
+      const vl = document.getElementById("jchCurveRadiusVal");
+      if (vl) vl.textContent = v + "px";
+      const all = _loadAll(); all[_ori()] = all[_ori()] || {}; all[_ori()].curve = v; _saveAll(all);
+    }
+  });
+  document.addEventListener("pointerdown", function (ev) {
+    if (!document.body.classList.contains("jch-layout-editor-active")) return;
+    const t = ev.target;
+    if (t && t.classList && t.classList.contains("jch-corner-bubble") && _selected) {
+      ev.preventDefault(); ev.stopPropagation();
+      const r = _selected.getBoundingClientRect();
+      _dragState = { mode: "resize", corner: t.getAttribute("data-corner"), sx: ev.clientX, sy: ev.clientY, w: r.width, h: r.height };
+      return;
+    }
+    const editable = t && t.closest ? t.closest(".qw-side-tile, #qwatchInteractiveWrap, #jarvisArcCenterpiece, #m4vrikVideoIntro") : null;
+    if (editable) {
+      _selectEl(editable);
+      const k = _elKey(editable);
+      const cur = (_loadAll()[_ori()] || {})[k] || { x: 0, y: 0 };
+      _dragState = { mode: "move", sx: ev.clientX, sy: ev.clientY, x0: cur.x || 0, y0: cur.y || 0 };
+    }
+  }, true);
+  document.addEventListener("pointermove", function (ev) {
+    if (!_dragState || !_selected) return;
+    const dx = ev.clientX - _dragState.sx;
+    const dy = ev.clientY - _dragState.sy;
+    const k = _elKey(_selected);
+    const all = _loadAll(); all[_ori()] = all[_ori()] || {}; all[_ori()][k] = all[_ori()][k] || {};
+    if (_dragState.mode === "move") {
+      const nx = Math.round(_dragState.x0 + dx), ny = Math.round(_dragState.y0 + dy);
+      _selected.style.transform = "translate3d(" + nx + "px, " + ny + "px, 0)";
+      all[_ori()][k].x = nx; all[_ori()][k].y = ny;
+    } else if (_dragState.mode === "resize") {
+      const nw = Math.max(80, Math.round(_dragState.w + (_dragState.corner.includes("e") ? dx : -dx)));
+      const nh = Math.max(60, Math.round(_dragState.h + (_dragState.corner.includes("s") ? dy : -dy)));
+      _selected.style.width = nw + "px"; _selected.style.height = nh + "px";
+      all[_ori()][k].w = nw; all[_ori()][k].h = nh;
+    }
+    _saveAll(all);
+    _positionBubbles();
+  });
+  document.addEventListener("pointerup", function () { _dragState = null; });
+  document.addEventListener("pointercancel", function () { _dragState = null; });
+  document.addEventListener("touchstart", function (ev) {
+    if (!document.body.classList.contains("jch-layout-editor-active")) return;
+    const touch = ev.touches && ev.touches[0];
+    if (!touch) return;
+    const t = ev.target;
+    if (t && t.classList && t.classList.contains("jch-corner-bubble") && _selected) {
+      ev.preventDefault(); ev.stopPropagation();
+      const r = _selected.getBoundingClientRect();
+      _dragState = { mode: "resize", corner: t.getAttribute("data-corner"), sx: touch.clientX, sy: touch.clientY, w: r.width, h: r.height };
+      return;
+    }
+    const editable = t && t.closest ? t.closest(".qw-side-tile, #qwatchInteractiveWrap, #jarvisArcCenterpiece, #m4vrikVideoIntro") : null;
+    if (editable) {
+      ev.preventDefault();
+      _selectEl(editable);
+      const k = _elKey(editable);
+      const cur = (_loadAll()[_ori()] || {})[k] || { x: 0, y: 0 };
+      _dragState = { mode: "move", sx: touch.clientX, sy: touch.clientY, x0: cur.x || 0, y0: cur.y || 0 };
+    }
+  }, { passive: false });
+  document.addEventListener("touchmove", function (ev) {
+    if (!_dragState || !_selected) return;
+    const touch = ev.touches && ev.touches[0];
+    if (!touch) return;
+    ev.preventDefault();
+    const dx = touch.clientX - _dragState.sx;
+    const dy = touch.clientY - _dragState.sy;
+    const k = _elKey(_selected);
+    const all = _loadAll(); all[_ori()] = all[_ori()] || {}; all[_ori()][k] = all[_ori()][k] || {};
+    if (_dragState.mode === "move") {
+      const nx = Math.round(_dragState.x0 + dx), ny = Math.round(_dragState.y0 + dy);
+      _selected.style.transform = "translate3d(" + nx + "px, " + ny + "px, 0)";
+      all[_ori()][k].x = nx; all[_ori()][k].y = ny;
+    } else if (_dragState.mode === "resize") {
+      const nw = Math.max(80, Math.round(_dragState.w + (_dragState.corner.includes("e") ? dx : -dx)));
+      const nh = Math.max(60, Math.round(_dragState.h + (_dragState.corner.includes("s") ? dy : -dy)));
+      _selected.style.width = nw + "px"; _selected.style.height = nh + "px";
+      all[_ori()][k].w = nw; all[_ori()][k].h = nh;
+    }
+    _saveAll(all);
+    _positionBubbles();
+  }, { passive: false });
+  document.addEventListener("touchend", function () { _dragState = null; });
+  document.addEventListener("touchcancel", function () { _dragState = null; });
+  window.addEventListener("resize", function () { _applySaved(); _positionBubbles(); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", _applySaved);
+  else _applySaved();
+})();
+
+/* === v0.2.33 BETA: Long-Press #m4vrikBrandIntro Border/Timing Editor + Global playUiEvent() Router === */
+(function () {
+  "use strict";
+  const _BKEY = "jch_intro_custom_borders_v1";
+  const _DEF_B = { top: 12, right: 4, bottom: 12, left: 4 };
+  let _lpTimer = null;
+  let _snapshot = null;
+  let _wasPlaying = false;
+  let _bDrag = null;
+
+  function _readBorders() {
+    try {
+      const r = localStorage.getItem(_BKEY);
+      if (r) { const o = JSON.parse(r); if (o && typeof o.top === "number") return o; }
+    } catch (_e) {}
+    return { ..._DEF_B };
+  }
+  function _applyBorders(b) {
+    const ov = document.getElementById("m4vrikBrandIntro");
+    const vid = document.getElementById("m4vrikVideoIntro");
+    if (!ov || !vid) return;
+    const isPort = window.innerHeight >= window.innerWidth;
+    if (isPort && ov.getAttribute("data-ratio") === "custom-borders") {
+      vid.style.top = b.top + "%";
+      vid.style.right = b.right + "%";
+      vid.style.bottom = b.bottom + "%";
+      vid.style.left = b.left + "%";
+      vid.style.width = (100 - b.left - b.right) + "%";
+      vid.style.height = (100 - b.top - b.bottom) + "%";
+    } else {
+      vid.style.top = ""; vid.style.right = ""; vid.style.bottom = ""; vid.style.left = ""; vid.style.width = ""; vid.style.height = "";
+    }
+    const pts = {
+      tl: [b.left, b.top],
+      tr: [100 - b.right, b.top],
+      bl: [b.left, 100 - b.bottom],
+      br: [100 - b.right, 100 - b.bottom]
+    };
+    document.querySelectorAll(".m4vrik-border-bubble").forEach(function (el) {
+      const c = el.getAttribute("data-bcorner");
+      const pt = pts[c];
+      if (!pt) return;
+      el.style.left = "calc(" + pt[0] + "vw - 12px)";
+      el.style.top = "calc(" + pt[1] + "dvh - 12px)";
+    });
+  }
+  function _captureSnapshot() {
+    _snapshot = {
+      ratio: (function () { try { return localStorage.getItem("jch_intro_ratio_v1") || "original-16-9"; } catch (_e) { return "original-16-9"; } })(),
+      borders: _readBorders(),
+      startHold: (function () { try { return localStorage.getItem("jch_intro_hold_sec_v1") || "1.5"; } catch (_e) { return "1.5"; } })(),
+      endHold: (function () { try { return localStorage.getItem("jch_intro_end_hold_sec_v1") || "2.0"; } catch (_e) { return "2.0"; } })()
+    };
+  }
+  function _closeEditMode(restore) {
+    const ov = document.getElementById("m4vrikBrandIntro");
+    const vid = document.getElementById("m4vrikVideoIntro");
+    const pill = document.getElementById("m4vrikContextPill");
+    if (pill) pill.classList.remove("is-open");
+    if (ov) { ov.classList.remove("is-editing-borders", "is-editing-timing"); }
+    if (restore && _snapshot) {
+      try {
+        localStorage.setItem("jch_intro_ratio_v1", _snapshot.ratio);
+        localStorage.setItem(_BKEY, JSON.stringify(_snapshot.borders));
+        localStorage.setItem("jch_intro_hold_sec_v1", _snapshot.startHold);
+        localStorage.setItem("jch_intro_end_hold_sec_v1", _snapshot.endHold);
+      } catch (_e) {}
+      if (typeof window.applyM4vrikIntroRatio === "function") window.applyM4vrikIntroRatio(_snapshot.ratio);
+      _applyBorders(_snapshot.borders);
+    }
+    _snapshot = null;
+    if (_wasPlaying && vid && typeof vid.play === "function") {
+      try { const p = vid.play(); if (p && typeof p.catch === "function") p.catch(function () {}); } catch (_e) {}
+    }
+  }
+  function _syncPopSliders() {
+    const ps = document.getElementById("m4vrikPopStartSlider");
+    const pv = document.getElementById("m4vrikPopStartVal");
+    const pe = document.getElementById("m4vrikPopEndSlider");
+    const pev = document.getElementById("m4vrikPopEndVal");
+    let sv = "1.5", ev = "2.0";
+    try { sv = localStorage.getItem("jch_intro_hold_sec_v1") || "1.5"; ev = localStorage.getItem("jch_intro_end_hold_sec_v1") || "2.0"; } catch (_e) {}
+    if (ps) ps.value = sv; if (pv) pv.textContent = sv + "s";
+    if (pe) pe.value = ev; if (pev) pev.textContent = ev + "s";
+  }
+
+  document.addEventListener("pointerdown", function (ev) {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.classList && t.classList.contains("m4vrik-border-bubble")) {
+      ev.stopPropagation(); ev.preventDefault();
+      _bDrag = { corner: t.getAttribute("data-bcorner") };
+      return;
+    }
+    const ov = document.getElementById("m4vrikBrandIntro");
+    if (!ov || ov.classList.contains("is-hidden") || ov.style.display === "none") return;
+    if (!t.closest("#m4vrikBrandIntro")) return;
+    if (t.closest("#m4vrikContextPill, #m4vrikTimingPopover, #m4vrikEditBackBtn, #m4vrikEditDoneBtn, #m4vrikSkipBtn")) return;
+    if (_lpTimer) clearTimeout(_lpTimer);
+    _lpTimer = setTimeout(function () {
+      _lpTimer = null;
+      const vid = document.getElementById("m4vrikVideoIntro");
+      _wasPlaying = !!(vid && !vid.paused && !vid.ended);
+      if (vid && _wasPlaying) { try { vid.pause(); } catch (_e) {} }
+      const pill = document.getElementById("m4vrikContextPill");
+      window._m4SuppressStartClick = true;
+      try { if (window.getSelection && window.getSelection()) window.getSelection().removeAllRanges(); } catch (_e) {}
+      if (pill) pill.classList.add("is-open");
+    }, 450);
+  });
+    document.addEventListener("touchstart", function (ev) {
+    const t = ev && ev.target;
+    if (!t || !t.closest) return;
+    const ov = document.getElementById("m4vrikBrandIntro");
+    if (!ov || ov.classList.contains("is-hidden") || ov.style.display === "none") return;
+    if (!t.closest("#m4vrikBrandIntro")) return;
+    if (!t.closest("#m4vrikContextPill, #m4vrikTimingPopover, #m4vrikEditBackBtn, #m4vrikEditDoneBtn, #m4vrikStartBtn, #m4vrikSkipBtn")) {
+      if (typeof ev.preventDefault === "function") ev.preventDefault();
+    }
+    if (t.classList && t.classList.contains("m4vrik-border-bubble")) {
+      ev.stopPropagation();
+      if (typeof ev.preventDefault === "function") ev.preventDefault();
+      _bDrag = { corner: t.getAttribute("data-bcorner") };
+      return;
+    }
+    if (t.closest("#m4vrikStartBtn")) {
+      window._m4SuppressStartClick = false;
+      if (_lpTimer) clearTimeout(_lpTimer);
+      _lpTimer = setTimeout(function () {
+        _lpTimer = null;
+        window._m4SuppressStartClick = true;
+        const vid = document.getElementById("m4vrikVideoIntro");
+        _wasPlaying = !!(vid && !vid.paused && !vid.ended);
+        if (vid && _wasPlaying) { try { vid.pause(); } catch (_e) {} }
+        try { if (window.getSelection && window.getSelection()) window.getSelection().removeAllRanges(); } catch (_e) {}
+        const pill = document.getElementById("m4vrikContextPill");
+        if (pill) pill.classList.add("is-open");
+      }, 450);
+    }
+  }, { passive: false });
+  document.addEventListener("pointerup", function () { if (_lpTimer) { clearTimeout(_lpTimer); _lpTimer = null; } _bDrag = null; });
+  document.addEventListener("pointercancel", function () { if (_lpTimer) { clearTimeout(_lpTimer); _lpTimer = null; } _bDrag = null; });
+  function _applyBorderDragAt(cx, cy) {
+    const vw = window.innerWidth || 1, vh = window.innerHeight || 1;
+    const px = Math.max(0, Math.min(100, (cx / vw) * 100));
+    const py = Math.max(0, Math.min(100, (cy / vh) * 100));
+    const b = _readBorders();
+    if (_bDrag.corner === "tl") { b.left = Math.round(Math.min(45, px)); b.top = Math.round(Math.min(45, py)); }
+    if (_bDrag.corner === "tr") { b.right = Math.round(Math.min(45, 100 - px)); b.top = Math.round(Math.min(45, py)); }
+    if (_bDrag.corner === "bl") { b.left = Math.round(Math.min(45, px)); b.bottom = Math.round(Math.min(45, 100 - py)); }
+    if (_bDrag.corner === "br") { b.right = Math.round(Math.min(45, 100 - px)); b.bottom = Math.round(Math.min(45, 100 - py)); }
+    try { localStorage.setItem(_BKEY, JSON.stringify(b)); localStorage.setItem("jch_intro_ratio_v1", "custom-borders"); } catch (_e) {}
+    if (typeof window.applyM4vrikIntroRatio === "function") window.applyM4vrikIntroRatio("custom-borders");
+    _applyBorders(b);
+  }
+  document.addEventListener("touchmove", function (ev) {
+    if (!_bDrag) return;
+    const touch = ev.touches && ev.touches[0];
+    if (!touch) return;
+    if (typeof ev.preventDefault === "function") ev.preventDefault();
+    _applyBorderDragAt(touch.clientX, touch.clientY);
+  }, { passive: false });
+  document.addEventListener("touchend", function () { if (_lpTimer) { clearTimeout(_lpTimer); _lpTimer = null; } _bDrag = null; });
+  document.addEventListener("touchcancel", function () { if (_lpTimer) { clearTimeout(_lpTimer); _lpTimer = null; } _bDrag = null; });
+  document.addEventListener("pointermove", function (ev) {
+    if (!_bDrag) return;
+    const vw = window.innerWidth || 1, vh = window.innerHeight || 1;
+    const px = Math.max(0, Math.min(100, (ev.clientX / vw) * 100));
+    const py = Math.max(0, Math.min(100, (ev.clientY / vh) * 100));
+    const b = _readBorders();
+    if (_bDrag.corner === "tl") { b.left = Math.round(Math.min(45, px)); b.top = Math.round(Math.min(45, py)); }
+    if (_bDrag.corner === "tr") { b.right = Math.round(Math.min(45, 100 - px)); b.top = Math.round(Math.min(45, py)); }
+    if (_bDrag.corner === "bl") { b.left = Math.round(Math.min(45, px)); b.bottom = Math.round(Math.min(45, 100 - py)); }
+    if (_bDrag.corner === "br") { b.right = Math.round(Math.min(45, 100 - px)); b.bottom = Math.round(Math.min(45, 100 - py)); }
+    try { localStorage.setItem(_BKEY, JSON.stringify(b)); localStorage.setItem("jch_intro_ratio_v1", "custom-borders"); } catch (_e) {}
+    if (typeof window.applyM4vrikIntroRatio === "function") window.applyM4vrikIntroRatio("custom-borders");
+    _applyBorders(b);
+  });
+  document.addEventListener("click", function (ev) {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    const ov = document.getElementById("m4vrikBrandIntro");
+    const pill = document.getElementById("m4vrikContextPill");
+    if (t.closest("#m4vrikEditBordersBtn")) {
+      if (pill) pill.classList.remove("is-open");
+      _captureSnapshot();
+      if (ov) ov.classList.add("is-editing-borders");
+      _applyBorders(_readBorders());
+      return;
+    }
+    if (t.closest("#m4vrikEditTimingBtn")) {
+      if (pill) pill.classList.remove("is-open");
+      _captureSnapshot();
+      _syncPopSliders();
+      if (ov) ov.classList.add("is-editing-timing");
+      return;
+    }
+    if (t.closest("#m4vrikEditBackBtn")) { _closeEditMode(true); return; }
+    if (t.closest("#m4vrikEditDoneBtn")) { _closeEditMode(false); return; }
+    if (pill && pill.classList.contains("is-open") && !t.closest("#m4vrikContextPill")) {
+      pill.classList.remove("is-open");
+    }
+  });
+  document.addEventListener("input", function (ev) {
+    const t = ev.target;
+    if (!t) return;
+    if (t.id === "m4vrikPopStartSlider") {
+      try { localStorage.setItem("jch_intro_hold_sec_v1", t.value); } catch (_e) {}
+      const pv = document.getElementById("m4vrikPopStartVal"); if (pv) pv.textContent = t.value + "s";
+      const s2 = document.getElementById("introHoldDelaySlider"); const s2v = document.getElementById("introHoldDelayVal");
+      if (s2) s2.value = t.value; if (s2v) s2v.textContent = t.value + "s";
+    } else if (t.id === "m4vrikPopEndSlider") {
+      try { localStorage.setItem("jch_intro_end_hold_sec_v1", t.value); } catch (_e) {}
+      const pev = document.getElementById("m4vrikPopEndVal"); if (pev) pev.textContent = t.value + "s";
+    }
+  });
+  window.addEventListener("resize", function () { _applyBorders(_readBorders()); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { _applyBorders(_readBorders()); });
+  else _applyBorders(_readBorders());
+
+  // Global delegated UI click/tap router strictly through window.playUiEvent()
+  document.addEventListener("click", function (ev) {
+    const t = ev && ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest('input[type="range"], input[type="text"], input[type="number"], textarea')) return;
+    if (t.closest("#m4vrikBrandIntro") && !t.closest("#m4vrikEditBackBtn, #m4vrikEditDoneBtn, #m4vrikContextPill button")) {
+      if (window._jchBrandIntroPlaying) return;
+    }
+    const isBack = !!t.closest(".back-hub-btn, #closeModalBtn, #m4vrikEditBackBtn");
+    const isSelect = !!t.closest("button, .qw-side-tile, .settings-nav-card, .m4vrik-ratio-card, [data-open-kind], [data-open-subpage], [data-hub-theme-pick], [role='tab']");
+    if (isBack && !t.closest("[data-open-subpage], #replayM4vrikIntroBtn")) {
+      if (typeof window.playUiEvent === "function") window.playUiEvent("back");
+    } else if (isSelect) {
+      if (typeof window.playUiEvent === "function") window.playUiEvent("select");
+    }
+  }, true);
+})();
+
+/* === v0.2.33 BETA: #openIntroBorderEditorBtn + #m4vrikBrandIntro contextmenu lock === */
+(function () {
+  "use strict";
+  document.addEventListener("contextmenu", function (ev) {
+    if (ev && ev.target && ev.target.closest && ev.target.closest("#m4vrikBrandIntro")) {
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+  }, true);
+  document.addEventListener("click", function (ev) {
+    const btn = ev && ev.target && ev.target.closest ? ev.target.closest("#openIntroBorderEditorBtn, #openIntroBorderEditorFromLayoutBtn") : null;
+    if (btn && btn.id === "openIntroBorderEditorFromLayoutBtn") {
+      const sp = document.getElementById("settingsLayoutEditorPage");
+      if (sp) { sp.classList.remove("open"); sp.setAttribute("aria-hidden", "true"); }
+      if (typeof window.closeSettings === "function") window.closeSettings();
+    }
+    if (!btn) return;
+    const ov = document.getElementById("m4vrikBrandIntro");
+    const vid = document.getElementById("m4vrikVideoIntro");
+    if (!ov) return;
+    ov.classList.remove("is-hidden", "is-hiding");
+    if (ov.style) { ov.style.display = "flex"; ov.style.opacity = "1"; }
+    if (vid && typeof vid.pause === "function") { try { vid.pause(); } catch (_e) {} }
+    ov.classList.add("is-editing-borders");
+    const bBtn = document.getElementById("m4vrikEditBordersBtn");
+    if (bBtn && typeof bBtn.click === "function") bBtn.click();
+  });
+})();

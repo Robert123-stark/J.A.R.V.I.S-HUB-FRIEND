@@ -1,4 +1,4 @@
-/* === v0.2.24 BETA: 3D Q-Watch Geometry Helpers & Mesh Builders (moved from app.js) === */
+/* === v0.2.30 BETA: 3D Q-Watch Geometry Helpers & Mesh Builders (moved from app.js) === */
 
 /* Load order: data.js -> audio.js -> watch3d.js -> app.js */
 
@@ -29,7 +29,7 @@ function makeCylX(x0, x1, cy, cz, r, sides, color) {
 window.makeCylX = makeCylX;
 
 function makeBoreHoleX(x, cy, cz, r, sides, dirSign, boreCol, rimCol) {
-    // v0.2.24 BETA: Multi-ring beveled muzzle crown + chamfered shadow step + deep recessed rifled bore
+    // v0.2.30 BETA: Multi-ring beveled muzzle crown + chamfered shadow step + deep recessed rifled bore
     const out = [];
     const n = sides || 10;
     const ds = dirSign === 1 ? 1 : -1;
@@ -123,7 +123,7 @@ function makeRocketAmmoMesh3D(tipX, length, cy, cz) {
   }
 window.makeRocketAmmoMesh3D = makeRocketAmmoMesh3D;
 
-// v0.2.24 BETA: Single-source-of-truth dimensions, proportions & colors for seated rounds, reload rounds & ejected casings
+// v0.2.30 BETA: Single-source-of-truth dimensions, proportions & colors for seated rounds, reload rounds & ejected casings
 const MAGNUM_ROUND_SPEC = window.MAGNUM_ROUND_SPEC = { r: 0.034, rimR: 0.037, primerR: 0.015, noseR: 0.029, casingLen: 0.23, totalLen: 0.36, rimFrac: 0.16, rimCol: [202, 138, 4], brassCol: [234, 179, 8], primerCol: [212, 220, 228], copperCol: [218, 138, 72], tipCol: [36, 28, 24] };
 const GRENADE_SHELL_SPEC = window.GRENADE_SHELL_SPEC = { r: 0.052, rimR: 0.056, primerR: 0.022, noseR: 0.044, casingLen: 0.15, totalLen: 0.24, rimFrac: 0.16, bandStartFrac: 0.68, bandWidthFrac: 0.18, rimCol: [180, 83, 9], brassCol: [234, 179, 8], bandCol: [55, 65, 81], noseCol: [203, 213, 225], tipCol: [226, 232, 240] };
 
@@ -175,7 +175,7 @@ function makeShotgunShellMesh3D(tipX, length, cy, cz) {
   }
 window.makeShotgunShellMesh3D = makeShotgunShellMesh3D;
 
-/* J.A.R.V.I.S. Command Hub v0.2.24 BETA — 3D Q-Watch Renderer Module */
+/* J.A.R.V.I.S. Command Hub v0.2.30 BETA — 3D Q-Watch Renderer Module */
 
 // Exposes readiness hook; 3D weapon specs & smart rAF gating bound in app.js
 
@@ -184,7 +184,7 @@ window.JCH_WATCH3D_READY = true;
 
 
 
-/* === v0.2.24 BETA: Extracted All 12 Weapon Mesh Arrays & GUN_SPECS (from app.js) === */
+/* === v0.2.30 BETA: Extracted All 12 Weapon Mesh Arrays & GUN_SPECS (from app.js) === */
 
 function _makeDrumRecesses(x, cy, cz, rRing, rHole, dirSign) {
     const out = [];
@@ -196,7 +196,7 @@ function _makeDrumRecesses(x, cy, cz, rRing, rHole, dirSign) {
   }
 window._makeDrumRecesses = _makeDrumRecesses;
 
-// v0.2.24 BETA: Layered 3D ejection port cutaway (rim, dark recess, breech hood, feed ramp, live chamber round)
+// v0.2.30 BETA: Layered 3D ejection port cutaway (rim, dark recess, breech hood, feed ramp, live chamber round)
 function makeEjectionPortCutaway(x0, x1, y0, y1, zWall, opts) {
   const o = opts || {};
   const isShotgun = !!o.isShotgun;
@@ -223,7 +223,7 @@ function makeEjectionPortCutaway(x0, x1, y0, y1, zWall, opts) {
   const hoodX1 = x0 + (x1 - x0) * 0.30;
   out.push(...makeCylX(x0, hoodX1, cy, zWall + 0.0012, h * 0.30, 8, [207, 216, 224]).map(f => ({ ...f, isInnerBarrel: true, isEjectionPort: true, detailOverlay: true, isRightSideDetail: rightOnly, portLayer: "hood", depthBias: -0.012 })));
   // (d) Visible chambered round (mag > 0; empty dark bore when mag === 0)
-  // v0.2.24 BETA: Gun-specific chambered ammunition by caliber (9mm, 7.62x25, 7.62x39, 5.56, 5.7x28, 12g, 7.62x51)
+  // v0.2.30 BETA: Gun-specific chambered ammunition by caliber (9mm, 7.62x25, 7.62x39, 5.56, 5.7x28, 12g, 7.62x51)
   const cal = o.caliber || (isShotgun ? "12g" : "9mm");
   const rTag = { isChamberRound: true, isEjectionPort: true, isRightSideDetail: rightOnly, noStroke: true, caliber: cal, depthBias: -0.005 };
   const rX0 = x0 + (x1 - x0) * 0.14;
@@ -244,7 +244,7 @@ function makeEjectionPortCutaway(x0, x1, y0, y1, zWall, opts) {
     out.push(...makeCylX(xTipEnd, xNeckEnd, cy, zR, neckR, 8, [222, 168, 20]).map(f => ({ ...f, ...rTag })));
     out.push(...makeCylX(xNeckEnd, rX1, cy, zR, caseR, 8, [234, 179, 8]).map(f => ({ ...f, ...rTag })));
   } else {
-    // v0.2.24 BETA: True compact pistol/SMG cartridge (9mm, 7.62x25) — ~58% length, 65% straight brass (#d8b44c), 35% blunt rounded-ogive copper nose (#c96a38)
+    // v0.2.30 BETA: True compact pistol/SMG cartridge (9mm, 7.62x25) — ~58% length, 65% straight brass (#d8b44c), 35% blunt rounded-ogive copper nose (#c96a38)
     const pLen = rL * (cal === "7.62x25" ? 0.62 : 0.56);
     const pX1 = rX1 - rL * 0.08;
     const pX0 = pX1 - pLen;
@@ -270,7 +270,7 @@ const PP7_FACES = window.PP7_FACES = []
     // b) Original inner barrel + under-frame
     .concat(makeCylX(-0.60, -0.18, -0.11, 0, 0.028, 10, [136, 148, 158]).map(f => ({ ...f, isInnerBarrel: true, barrelTipX: -0.60, slideRestX: -0.58 })))
     .concat(makeBox(-0.14, 0.68, -0.008, 0.04, -0.072, 0.072, [22, 27, 36]))
-    // c) v0.2.24 BETA: Precision-aligned rectangular/beveled Walther PPK ejection port cutout (+Z right side; -Z left solid)
+    // c) v0.2.30 BETA: Precision-aligned rectangular/beveled Walther PPK ejection port cutout (+Z right side; -Z left solid)
     .concat(makeBox(-0.58, 0.80, -0.25, -0.01, -0.106, 0.083, [22, 27, 36]).map(f => ({ ...f, isSlidePart: true, doubleSided: false })))
     .concat(makeBox(-0.58, -0.14, -0.25, -0.01, 0.00, 0.106, [22, 27, 36]).map(f => ({ ...f, isSlidePart: true })))
     .concat(makeBox(0.24, 0.80, -0.25, -0.01, 0.00, 0.106, [22, 27, 36]).map(f => ({ ...f, isSlidePart: true, depthBias: 0 })))
@@ -280,7 +280,7 @@ const PP7_FACES = window.PP7_FACES = []
     .concat(makeBox(-0.52, -0.44, -0.34, -0.302, -0.024, 0.024, [162, 178, 198]).map(f => ({ ...f, isSlidePart: true })))
     .concat(makeBox(0.66, 0.78, -0.34, -0.302, -0.036, 0.036, [162, 178, 198]).map(f => ({ ...f, isSlidePart: true })))
     .concat((function () {
-      // v0.2.24 BETA: True 3D recessed Walther PPK ejection port pocket (z: 0.084..0.106)
+      // v0.2.30 BETA: True 3D recessed Walther PPK ejection port pocket (z: 0.084..0.106)
       // a) 4 inner 3D pocket walls (isSlidePart: true, z: 0.084..0.106, dark gunmetal [30,36,44])
       // b) Recessed gunmetal chamber floor (z=0.084) + dark-steel barrel breech cylinder
       // c) Stationary 3D brass 9mm chamber cartridge (z=0.094, hidden when mag<=0)
@@ -291,23 +291,23 @@ const PP7_FACES = window.PP7_FACES = []
       const pWallTag = { isSlidePart: true, isPocketWall: true, isEjectionPort: true, detailOverlay: false, noStroke: true, depthBias: 0, ...rOnly };
       const wc = [30, 36, 44];
       // a) 4 perpendicular interior pocket walls connecting outer slide (z=0.106) to floor (z=0.084)
-      out.push({ pts: [[-0.14, -0.235, 0.106], [0.24, -0.235, 0.106], [0.24, -0.235, 0.084], [-0.14, -0.235, 0.084]], base: wc, col: wc, ...pWallTag });
-      out.push({ pts: [[-0.14, -0.105, 0.084], [0.24, -0.105, 0.084], [0.24, -0.105, 0.106], [-0.14, -0.105, 0.106]], base: wc, col: wc, ...pWallTag });
-      out.push({ pts: [[-0.14, -0.235, 0.084], [-0.14, -0.105, 0.084], [-0.14, -0.105, 0.106], [-0.14, -0.235, 0.106]], base: wc, col: wc, ...pWallTag });
-      out.push({ pts: [[0.24, -0.235, 0.106], [0.24, -0.105, 0.106], [0.24, -0.105, 0.084], [0.24, -0.235, 0.084]], base: wc, col: wc, ...pWallTag });
+      out.push({ pts: [[-0.14, -0.235, 0.106], [0.24, -0.235, 0.106], [0.24, -0.235, 0.092], [-0.14, -0.235, 0.092]], base: wc, col: wc, ...pWallTag });
+      out.push({ pts: [[-0.14, -0.105, 0.092], [0.24, -0.105, 0.092], [0.24, -0.105, 0.106], [-0.14, -0.105, 0.106]], base: wc, col: wc, ...pWallTag });
+      out.push({ pts: [[-0.14, -0.235, 0.092], [-0.14, -0.105, 0.092], [-0.14, -0.105, 0.106], [-0.14, -0.235, 0.106]], base: wc, col: wc, ...pWallTag });
+      out.push({ pts: [[0.24, -0.235, 0.106], [0.24, -0.105, 0.106], [0.24, -0.105, 0.092], [0.24, -0.235, 0.092]], base: wc, col: wc, ...pWallTag });
       // b) Recessed dark gunmetal chamber floor (z=0.084) + dark-steel barrel breech cylinder
-      out.push({ pts: quadZ(-0.14, 0.24, -0.235, -0.105, 0.084), base: [26, 31, 38], col: [26, 31, 38], isSlidePart: false, isChamberWell: true, isEjectionPort: true, detailOverlay: true, noStroke: true, portLayer: "recess", depthBias: -0.002, ...rOnly });
-      out.push(...makeCylX(-0.14, 0.24, -0.170, 0.084, 0.058, 8, [38, 44, 54]).map(f => ({ ...f, isSlidePart: false, isChamberWell: true, isEjectionPort: true, detailOverlay: false, noStroke: true, portLayer: "recess", depthBias: -0.003, ...rOnly })));
+      out.push({ pts: quadZ(-0.14, 0.24, -0.235, -0.105, 0.092), base: [26, 31, 38], col: [26, 31, 38], isSlidePart: false, isChamberWell: true, isEjectionPort: true, detailOverlay: false, noStroke: true, portLayer: "recess", depthBias: -0.001, ...rOnly });
+      out.push(...makeCylX(-0.14, 0.24, -0.170, 0.072, 0.018, 8, [38, 44, 54]).map(f => ({ ...f, isSlidePart: false, isChamberWell: true, isEjectionPort: true, detailOverlay: false, noStroke: true, portLayer: "recess", depthBias: -0.0015, ...rOnly })));
       // c) Stationary 3D brass 9mm chamber cartridge (x: -0.09..0.16, y: -0.170, z: 0.094, depthBias: -0.006)
       const rTag = { isChamberRound: true, isSlidePart: false, isEjectionPort: true, detailOverlay: true, portLayer: "round", caliber: "9mm", depthBias: -0.006, ...rOnly };
-      const cy = -0.170, pX0 = -0.09, pX1 = 0.16, pLen = pX1 - pX0, cR = 0.028;
-      out.push(...makeCylX(pX0, pX0 + pLen * 0.18, cy, 0.094, cR * 0.72, 8, [164, 76, 34]).map(f => ({ ...f, ...rTag })));
-      out.push(...makeCylX(pX0 + pLen * 0.18, pX0 + pLen * 0.40, cy, 0.094, cR * 0.96, 8, [201, 106, 56]).map(f => ({ ...f, ...rTag })));
-      out.push(...makeCylX(pX0 + pLen * 0.40, pX1, cy, 0.094, cR, 8, [216, 180, 76]).map(f => ({ ...f, ...rTag })));
+      const cy = -0.170, pX0 = -0.09, pX1 = 0.16, pLen = pX1 - pX0, cR = 0.007;
+      out.push(...makeCylX(pX0, pX0 + pLen * 0.18, cy, 0.098, cR * 0.72, 8, [164, 76, 34]).map(f => ({ ...f, ...rTag })));
+      out.push(...makeCylX(pX0 + pLen * 0.18, pX0 + pLen * 0.40, cy, 0.098, cR * 0.96, 8, [201, 106, 56]).map(f => ({ ...f, ...rTag })));
+      out.push(...makeCylX(pX0 + pLen * 0.40, pX1, cy, 0.098, cR, 8, [216, 180, 76]).map(f => ({ ...f, ...rTag })));
       // d) Flush satin-steel dust cover (z=0.102, natural satin steel [148,158,170] + [126,136,148], noStroke: true)
       const hoodTag = { isSlidePart: true, isDustCover: true, isWeaponBolt: true, isBarrelHood: true, isEjectionPort: true, detailOverlay: false, noStroke: true, portLayer: "hood", depthBias: -0.003, ...rOnly };
-      out.push({ pts: quadZ(-0.138, 0.238, -0.233, -0.107, 0.102), base: [148, 158, 170], col: [148, 158, 170], ...hoodTag });
-      out.push({ pts: quadZ(-0.138, 0.238, -0.148, -0.107, 0.102), base: [126, 136, 148], col: [126, 136, 148], ...hoodTag });
+      out.push({ pts: quadZ(-0.138, 0.238, -0.233, -0.107, 0.108), base: [148, 158, 170], col: [148, 158, 170], ...hoodTag });
+      out.push({ pts: quadZ(-0.138, 0.238, -0.148, -0.107, 0.108), base: [126, 136, 148], col: [126, 136, 148], ...hoodTag });
       // Subtle dark extractor notch at rear edge
       out.push(...makeBox(0.24, 0.285, -0.184, -0.156, 0.106, 0.110, [28, 32, 38]).map(f => ({ ...f, isSlidePart: true, isEjectionPort: true, detailOverlay: true, noStroke: true, portLayer: "bolt", depthBias: -0.010, ...rOnly })));
       return out;
@@ -325,18 +325,18 @@ const PP7_FACES = window.PP7_FACES = []
 const KF7_FACES = window.KF7_FACES = [{"pts":[[1.521,-0.679,0.007],[1.627,-0.57,-0.112],[1.52,-0.679,-0.054]],"col":[54,54,54]},{"pts":[[1.63,-0.57,0.062],[1.627,-0.57,-0.112],[1.521,-0.679,0.007]],"col":[54,54,54]},{"pts":[[0.335,-0.642,-0.034],[1.521,-0.679,0.007],[1.52,-0.679,-0.054]],"col":[54,54,54]},{"pts":[[0.336,-0.642,0.027],[1.521,-0.679,0.007],[0.335,-0.642,-0.034]],"col":[54,54,54]},{"pts":[[1.63,-0.57,0.062],[0.336,-0.642,0.027],[0.337,-0.576,0.083]],"col":[54,54,54]},{"pts":[[1.521,-0.679,0.007],[0.336,-0.642,0.027],[1.63,-0.57,0.062]],"col":[54,54,54]},{"pts":[[0.334,-0.576,-0.091],[1.52,-0.679,-0.054],[1.627,-0.57,-0.112]],"col":[54,54,54]},{"pts":[[0.335,-0.642,-0.034],[1.52,-0.679,-0.054],[0.334,-0.576,-0.091]],"col":[54,54,54]},{"pts":[[-1.722,-0.411,0.113],[-1.724,-0.374,-0.005],[-1.723,-0.374,0.061]],"col":[54,54,54]},{"pts":[[-1.722,-0.468,0.113],[-1.724,-0.374,-0.005],[-1.722,-0.411,0.113]],"col":[54,54,54]},{"pts":[[-1.723,-0.511,0.061],[-1.724,-0.374,-0.005],[-1.722,-0.468,0.113]],"col":[54,54,54]},{"pts":[[-1.724,-0.511,-0.005],[-1.724,-0.374,-0.005],[-1.723,-0.511,0.061]],"col":[54,54,54]},{"pts":[[-1.725,-0.468,-0.053],[-1.724,-0.374,-0.005],[-1.724,-0.511,-0.005]],"col":[54,54,54]},{"pts":[[-1.725,-0.412,-0.053],[-1.724,-0.374,-0.005],[-1.725,-0.468,-0.053]],"col":[54,54,54]},{"pts":[[-0.77,-0.478,-0.007],[-0.378,-0.476,0.029],[-0.378,-0.476,-0.013]],"col":[54,54,54]},{"pts":[[-0.769,-0.478,0.036],[-0.378,-0.476,0.029],[-0.77,-0.478,-0.007]],"col":[54,54,54]},{"pts":[[-1.374,-0.481,0.045],[-1.03,-0.479,-0.003],[-1.374,-0.481,0.003]],"col":[54,54,54]},{"pts":[[-1.029,-0.479,0.04],[-1.03,-0.479,-0.003],[-1.374,-0.481,0.045]],"col":[54,54,54]},{"pts":[[-1.029,-0.436,0.078],[-1.374,-0.481,0.045],[-1.373,-0.438,0.083]],"col":[54,54,54]},{"pts":[[-1.029,-0.479,0.04],[-1.374,-0.481,0.045],[-1.029,-0.436,0.078]],"col":[54,54,54]},{"pts":[[-0.378,-0.476,0.029],[-0.769,-0.435,0.073],[-0.377,-0.433,0.067]],"col":[54,54,54]},{"pts":[[-0.769,-0.478,0.036],[-0.769,-0.435,0.073],[-0.378,-0.476,0.029]],"col":[54,54,54]},{"pts":[[-1.029,-0.436,0.078],[-1.373,-0.4,0.083],[-1.029,-0.399,0.078]],"col":[54,54,54]},{"pts":[[-1.373,-0.438,0.083],[-1.373,-0.4,0.083],[-1.029,-0.436,0.078]],"col":[54,54,54]},{"pts":[[-0.377,-0.433,0.067],[-0.769,-0.397,0.073],[-0.377,-0.395,0.067]],"col":[54,54,54]},{"pts":[[-0.769,-0.435,0.073],[-0.769,-0.397,0.073],[-0.377,-0.433,0.067]],"col":[54,54,54]},{"pts":[[-0.771,-0.435,-0.045],[-0.378,-0.476,-0.013],[-0.379,-0.433,-0.051]],"col":[54,54,54]},{"pts":[[-0.77,-0.478,-0.007],[-0.378,-0.476,-0.013],[-0.771,-0.435,-0.045]],"col":[54,54,54]},{"pts":[[-1.374,-0.481,0.003],[-1.031,-0.436,-0.04],[-1.375,-0.438,-0.035]],"col":[54,54,54]},{"pts":[[-1.03,-0.479,-0.003],[-1.031,-0.436,-0.04],[-1.374,-0.481,0.003]],"col":[54,54,54]},{"pts":[[-0.771,-0.435,-0.045],[-0.379,-0.395,-0.051],[-0.771,-0.397,-0.045]],"col":[54,54,54]},{"pts":[[-0.379,-0.433,-0.051],[-0.379,-0.395,-0.051],[-0.771,-0.435,-0.045]],"col":[54,54,54]},{"pts":[[-1.375,-0.438,-0.035],[-1.031,-0.399,-0.04],[-1.375,-0.4,-0.035]],"col":[54,54,54]},{"pts":[[-1.031,-0.436,-0.04],[-1.031,-0.399,-0.04],[-1.375,-0.438,-0.035]],"col":[54,54,54]},{"pts":[[-0.808,-0.591,-0.035],[-0.378,-0.551,-0.042],[-0.808,-0.554,-0.035]],"col":[54,54,54]},{"pts":[[-0.378,-0.589,-0.042],[-0.378,-0.551,-0.042],[-0.808,-0.591,-0.035]],"col":[54,54,54]},{"pts":[[-0.808,-0.591,-0.035],[-0.378,-0.622,-0.018],[-0.378,-0.589,-0.042]],"col":[54,54,54]},{"pts":[[-0.807,-0.624,-0.006],[-0.378,-0.622,-0.018],[-0.808,-0.591,-0.035]],"col":[54,54,54]},{"pts":[[-0.377,-0.589,0.057],[-0.806,-0.554,0.064],[-0.377,-0.551,0.057]],"col":[54,54,54]},{"pts":[[-0.806,-0.591,0.064],[-0.806,-0.554,0.064],[-0.377,-0.589,0.057]],"col":[54,54,54]},{"pts":[[-0.377,-0.589,0.057],[-0.806,-0.624,0.036],[-0.806,-0.591,0.064]],"col":[54,54,54]},{"pts":[[-0.377,-0.622,0.034],[-0.806,-0.624,0.036],[-0.377,-0.589,0.057]],"col":[54,54,54]},{"pts":[[-0.807,-0.624,-0.006],[-0.377,-0.622,0.034],[-0.378,-0.622,-0.018]],"col":[54,54,54]},{"pts":[[-0.806,-0.624,0.036],[-0.377,-0.622,0.034],[-0.807,-0.624,-0.006]],"col":[54,54,54]},{"pts":[[-0.769,-0.397,0.073],[-0.379,-0.395,-0.051],[-0.377,-0.395,0.067]],"col":[54,54,54]},{"pts":[[-0.771,-0.397,-0.045],[-0.379,-0.395,-0.051],[-0.769,-0.397,0.073]],"col":[54,54,54]},{"pts":[[-1.373,-0.4,0.083],[-1.031,-0.399,-0.04],[-1.029,-0.399,0.078]],"col":[54,54,54]},{"pts":[[-1.375,-0.4,-0.035],[-1.031,-0.399,-0.04],[-1.373,-0.4,0.083]],"col":[54,54,54]},{"pts":[[-0.806,-0.554,0.064],[-0.378,-0.551,-0.042],[-0.377,-0.551,0.057]],"col":[54,54,54]},{"pts":[[-0.808,-0.554,-0.035],[-0.378,-0.551,-0.042],[-0.806,-0.554,0.064]],"col":[54,54,54]},{"pts":[[1.63,-0.57,0.062],[0.336,-0.378,0.083],[1.629,-0.371,0.062]],"col":[39,39,39]},{"pts":[[0.337,-0.576,0.083],[0.336,-0.378,0.083],[1.63,-0.57,0.062]],"col":[39,39,39]},{"pts":[[-0.378,-0.622,-0.018],[-0.376,-0.579,0.095],[-0.377,-0.622,0.034]],"col":[39,39,39]},{"pts":[[-0.379,-0.58,-0.079],[-0.376,-0.579,0.095],[-0.378,-0.622,-0.018]],"col":[39,39,39]},{"pts":[[-0.376,-0.579,0.095],[-0.38,-0.381,-0.08],[-0.377,-0.381,0.095]],"col":[39,39,39]},{"pts":[[-0.379,-0.58,-0.079],[-0.38,-0.381,-0.08],[-0.376,-0.579,0.095]],"col":[39,39,39]},{"pts":[[0.334,-0.576,-0.091],[1.626,-0.371,-0.113],[0.333,-0.378,-0.091]],"col":[39,39,39]},{"pts":[[1.627,-0.57,-0.112],[1.626,-0.371,-0.113],[0.334,-0.576,-0.091]],"col":[39,39,39]},{"pts":[[0.336,-0.378,0.083],[1.626,-0.371,-0.113],[1.629,-0.371,0.062]],"col":[39,39,39]},{"pts":[[0.333,-0.378,-0.091],[1.626,-0.371,-0.113],[0.336,-0.378,0.083]],"col":[39,39,39]},{"pts":[[-1.724,-0.374,-0.005],[-1.374,-0.372,0.055],[-1.723,-0.374,0.061]],"col":[30,30,30]},{"pts":[[-1.375,-0.372,-0.011],[-1.374,-0.372,0.055],[-1.724,-0.374,-0.005]],"col":[30,30,30]},{"pts":[[-1.723,-0.374,0.061],[-1.373,-0.41,0.107],[-1.722,-0.411,0.113]],"col":[30,30,30]},{"pts":[[-1.374,-0.372,0.055],[-1.373,-0.41,0.107],[-1.723,-0.374,0.061]],"col":[30,30,30]},{"pts":[[-1.722,-0.411,0.113],[-1.373,-0.466,0.107],[-1.722,-0.468,0.113]],"col":[30,30,30]},{"pts":[[-1.373,-0.41,0.107],[-1.373,-0.466,0.107],[-1.722,-0.411,0.113]],"col":[30,30,30]},{"pts":[[-1.722,-0.468,0.113],[-1.373,-0.509,0.055],[-1.723,-0.511,0.061]],"col":[30,30,30]},{"pts":[[-1.373,-0.466,0.107],[-1.373,-0.509,0.055],[-1.722,-0.468,0.113]],"col":[30,30,30]},{"pts":[[-1.723,-0.511,0.061],[-1.374,-0.509,-0.011],[-1.724,-0.511,-0.005]],"col":[30,30,30]},{"pts":[[-1.373,-0.509,0.055],[-1.374,-0.509,-0.011],[-1.723,-0.511,0.061]],"col":[30,30,30]},{"pts":[[-1.724,-0.511,-0.005],[-1.375,-0.466,-0.058],[-1.725,-0.468,-0.053]],"col":[30,30,30]},{"pts":[[-1.374,-0.509,-0.011],[-1.375,-0.466,-0.058],[-1.724,-0.511,-0.005]],"col":[30,30,30]},{"pts":[[-1.725,-0.468,-0.053],[-1.376,-0.41,-0.058],[-1.725,-0.412,-0.053]],"col":[30,30,30]},{"pts":[[-1.375,-0.466,-0.058],[-1.376,-0.41,-0.058],[-1.725,-0.468,-0.053]],"col":[30,30,30]},{"pts":[[-1.725,-0.412,-0.053],[-1.375,-0.372,-0.011],[-1.724,-0.374,-0.005]],"col":[30,30,30]},{"pts":[[-1.376,-0.41,-0.058],[-1.375,-0.372,-0.011],[-1.725,-0.412,-0.053]],"col":[30,30,30]},{"pts":[[-1.029,-0.479,0.04],[-0.77,-0.478,-0.007],[-1.03,-0.479,-0.003]],"col":[30,30,30]},{"pts":[[-0.769,-0.478,0.036],[-0.77,-0.478,-0.007],[-1.029,-0.479,0.04]],"col":[30,30,30]},{"pts":[[-0.769,-0.478,0.036],[-1.029,-0.436,0.078],[-0.769,-0.435,0.073]],"col":[30,30,30]},{"pts":[[-1.029,-0.479,0.04],[-1.029,-0.436,0.078],[-0.769,-0.478,0.036]],"col":[30,30,30]},{"pts":[[-0.769,-0.435,0.073],[-1.029,-0.399,0.078],[-0.769,-0.397,0.073]],"col":[30,30,30]},{"pts":[[-1.029,-0.436,0.078],[-1.029,-0.399,0.078],[-0.769,-0.435,0.073]],"col":[30,30,30]},{"pts":[[-1.03,-0.479,-0.003],[-0.771,-0.435,-0.045],[-1.031,-0.436,-0.04]],"col":[30,30,30]},{"pts":[[-0.77,-0.478,-0.007],[-0.771,-0.435,-0.045],[-1.03,-0.479,-0.003]],"col":[30,30,30]},{"pts":[[-1.031,-0.436,-0.04],[-0.771,-0.397,-0.045],[-1.031,-0.399,-0.04]],"col":[30,30,30]},{"pts":[[-0.771,-0.435,-0.045],[-0.771,-0.397,-0.045],[-1.031,-0.436,-0.04]],"col":[30,30,30]},{"pts":[[-1.029,-0.399,0.078],[-0.771,-0.397,-0.045],[-0.769,-0.397,0.073]],"col":[30,30,30]},{"pts":[[-1.031,-0.399,-0.04],[-0.771,-0.397,-0.045],[-1.029,-0.399,0.078]],"col":[30,30,30]},{"pts":[[0.114,0.381,0.058],[0.309,0.698,-0.063],[0.311,0.699,0.055]],"col":[21,31,22]},{"pts":[[0.112,0.381,-0.06],[0.309,0.698,-0.063],[0.114,0.381,0.058]],"col":[21,31,22]},{"pts":[[0.309,0.698,-0.063],[0.638,0.374,0.049],[0.311,0.699,0.055]],"col":[21,31,22]},{"pts":[[0.636,0.374,-0.069],[0.638,0.374,0.049],[0.309,0.698,-0.063]],"col":[21,31,22]},{"pts":[[0.636,0.374,-0.069],[0.815,0.002,0.047],[0.638,0.374,0.049]],"col":[21,31,22]},{"pts":[[0.813,0.002,-0.071],[0.815,0.002,0.047],[0.636,0.374,-0.069]],"col":[21,31,22]},{"pts":[[0.813,0.002,-0.071],[0.854,-0.375,0.046],[0.815,0.002,0.047]],"col":[21,31,22]},{"pts":[[0.852,-0.375,-0.072],[0.854,-0.375,0.046],[0.813,0.002,-0.071]],"col":[21,31,22]},{"pts":[[0.112,0.381,-0.06],[0.636,0.374,-0.069],[0.309,0.698,-0.063]],"col":[21,31,22]},{"pts":[[0.35,0.137,-0.064],[0.636,0.374,-0.069],[0.112,0.381,-0.06]],"col":[21,31,22]},{"pts":[[0.35,0.137,-0.064],[0.813,0.002,-0.071],[0.636,0.374,-0.069]],"col":[21,31,22]},{"pts":[[0.459,-0.118,-0.065],[0.813,0.002,-0.071],[0.35,0.137,-0.064]],"col":[21,31,22]},{"pts":[[0.459,-0.118,-0.065],[0.852,-0.375,-0.072],[0.813,0.002,-0.071]],"col":[21,31,22]},{"pts":[[0.48,-0.377,-0.065],[0.852,-0.375,-0.072],[0.459,-0.118,-0.065]],"col":[21,31,22]},{"pts":[[0.461,-0.117,0.053],[0.48,-0.377,-0.065],[0.459,-0.118,-0.065]],"col":[21,31,22]},{"pts":[[0.482,-0.377,0.053],[0.48,-0.377,-0.065],[0.461,-0.117,0.053]],"col":[21,31,22]},{"pts":[[0.459,-0.118,-0.065],[0.352,0.137,0.054],[0.461,-0.117,0.053]],"col":[21,31,22]},{"pts":[[0.35,0.137,-0.064],[0.352,0.137,0.054],[0.459,-0.118,-0.065]],"col":[21,31,22]},{"pts":[[0.35,0.137,-0.064],[0.114,0.381,0.058],[0.352,0.137,0.054]],"col":[21,31,22]},{"pts":[[0.112,0.381,-0.06],[0.114,0.381,0.058],[0.35,0.137,-0.064]],"col":[21,31,22]},{"pts":[[0.352,0.137,0.054],[0.311,0.699,0.055],[0.638,0.374,0.049]],"col":[21,31,22]},{"pts":[[0.114,0.381,0.058],[0.311,0.699,0.055],[0.352,0.137,0.054]],"col":[21,31,22]},{"pts":[[0.461,-0.117,0.053],[0.638,0.374,0.049],[0.815,0.002,0.047]],"col":[21,31,22]},{"pts":[[0.352,0.137,0.054],[0.638,0.374,0.049],[0.461,-0.117,0.053]],"col":[21,31,22]},{"pts":[[0.482,-0.377,0.053],[0.815,0.002,0.047],[0.854,-0.375,0.046]],"col":[21,31,22]},{"pts":[[0.461,-0.117,0.053],[0.815,0.002,0.047],[0.482,-0.377,0.053]],"col":[21,31,22]},{"pts":[[1.305,-0.222,-0.079],[1.608,-0.372,-0.084],[1.565,-0.263,-0.083]],"col":[105,73,47]},{"pts":[[1.306,-0.373,-0.079],[1.608,-0.372,-0.084],[1.305,-0.222,-0.079]],"col":[105,73,47]},{"pts":[[1.305,-0.222,-0.079],[1.723,0.172,-0.086],[1.487,0.237,-0.082]],"col":[105,73,47]},{"pts":[[1.565,-0.263,-0.083],[1.723,0.172,-0.086],[1.305,-0.222,-0.079]],"col":[105,73,47]},{"pts":[[1.567,-0.263,0.035],[1.308,-0.373,0.039],[1.307,-0.222,0.039]],"col":[105,73,47]},{"pts":[[1.61,-0.371,0.034],[1.308,-0.373,0.039],[1.567,-0.263,0.035]],"col":[105,73,47]},{"pts":[[1.489,0.237,0.036],[1.567,-0.263,0.035],[1.307,-0.222,0.039]],"col":[105,73,47]},{"pts":[[1.725,0.172,0.032],[1.567,-0.263,0.035],[1.489,0.237,0.036]],"col":[105,73,47]},{"pts":[[1.608,-0.372,-0.084],[1.567,-0.263,0.035],[1.565,-0.263,-0.083]],"col":[105,73,47]},{"pts":[[1.61,-0.371,0.034],[1.567,-0.263,0.035],[1.608,-0.372,-0.084]],"col":[105,73,47]},{"pts":[[1.565,-0.263,-0.083],[1.725,0.172,0.032],[1.723,0.172,-0.086]],"col":[105,73,47]},{"pts":[[1.567,-0.263,0.035],[1.725,0.172,0.032],[1.565,-0.263,-0.083]],"col":[105,73,47]},{"pts":[[1.489,0.237,0.036],[1.723,0.172,-0.086],[1.725,0.172,0.032]],"col":[105,73,47]},{"pts":[[1.487,0.237,-0.082],[1.723,0.172,-0.086],[1.489,0.237,0.036]],"col":[105,73,47]},{"pts":[[1.305,-0.222,-0.079],[1.489,0.237,0.036],[1.307,-0.222,0.039]],"col":[105,73,47]},{"pts":[[1.487,0.237,-0.082],[1.489,0.237,0.036],[1.305,-0.222,-0.079]],"col":[105,73,47]},{"pts":[[1.306,-0.373,-0.079],[1.307,-0.222,0.039],[1.308,-0.373,0.039]],"col":[105,73,47]},{"pts":[[1.305,-0.222,-0.079],[1.307,-0.222,0.039],[1.306,-0.373,-0.079]],"col":[105,73,47]},{"pts":[[-0.378,-0.622,-0.018],[0.336,-0.642,0.027],[0.335,-0.642,-0.034]],"col":[105,73,47]},{"pts":[[-0.377,-0.622,0.034],[0.336,-0.642,0.027],[-0.378,-0.622,-0.018]],"col":[105,73,47]},{"pts":[[0.337,-0.576,0.083],[-0.377,-0.622,0.034],[-0.376,-0.579,0.095]],"col":[105,73,47]},{"pts":[[0.336,-0.642,0.027],[-0.377,-0.622,0.034],[0.337,-0.576,0.083]],"col":[105,73,47]},{"pts":[[0.337,-0.576,0.083],[-0.377,-0.381,0.095],[0.336,-0.378,0.083]],"col":[105,73,47]},{"pts":[[-0.376,-0.579,0.095],[-0.377,-0.381,0.095],[0.337,-0.576,0.083]],"col":[105,73,47]},{"pts":[[-0.379,-0.58,-0.079],[0.335,-0.642,-0.034],[0.334,-0.576,-0.091]],"col":[105,73,47]},{"pts":[[-0.378,-0.622,-0.018],[0.335,-0.642,-0.034],[-0.379,-0.58,-0.079]],"col":[105,73,47]},{"pts":[[-0.379,-0.58,-0.079],[0.333,-0.378,-0.091],[-0.38,-0.381,-0.08]],"col":[105,73,47]},{"pts":[[0.334,-0.576,-0.091],[0.333,-0.378,-0.091],[-0.379,-0.58,-0.079]],"col":[105,73,47]},{"pts":[[-0.377,-0.381,0.095],[0.333,-0.378,-0.091],[0.336,-0.378,0.083]],"col":[105,73,47]},{"pts":[[-0.38,-0.381,-0.08],[0.333,-0.378,-0.091],[-0.377,-0.381,0.095]],"col":[105,73,47]},{"pts":[[-1.538,-0.642,0.062],[-1.539,-0.699,-0.008],[-1.538,-0.698,0.063]],"col":[38,38,38]},{"pts":[[-1.539,-0.642,-0.008],[-1.539,-0.699,-0.008],[-1.538,-0.642,0.062]],"col":[38,38,38]},{"pts":[[-1.538,-0.642,0.062],[-1.538,-0.698,0.063],[-1.539,-0.699,-0.008]],"col":[38,38,38]},{"pts":[[-1.539,-0.642,-0.008],[-1.538,-0.642,0.062],[-1.539,-0.699,-0.008]],"col":[38,38,38]},{"pts":[[-1.477,-0.656,0.024],[-1.539,-0.5,0.058],[-1.411,-0.5,0.056]],"col":[38,38,38]},{"pts":[[-1.538,-0.656,0.025],[-1.539,-0.5,0.058],[-1.477,-0.656,0.024]],"col":[38,38,38]},{"pts":[[-1.412,-0.5,-0.006],[-1.538,-0.656,0.025],[-1.477,-0.656,0.024]],"col":[38,38,38]},{"pts":[[-1.54,-0.5,-0.004],[-1.538,-0.656,0.025],[-1.412,-0.5,-0.006]],"col":[38,38,38]},{"pts":[[-0.873,-0.623,0.014],[-0.808,-0.464,0.013],[-0.982,-0.464,0.015]],"col":[38,38,38]},{"pts":[[-0.807,-0.623,0.013],[-0.808,-0.464,0.013],[-0.873,-0.623,0.014]],"col":[38,38,38]},{"pts":[[-0.873,-0.623,0.014],[-0.982,-0.464,0.015],[-0.808,-0.464,0.013]],"col":[38,38,38]},{"pts":[[-0.807,-0.623,0.013],[-0.873,-0.623,0.014],[-0.808,-0.464,0.013]],"col":[38,38,38]},{"pts":[[0.981,-0.375,-0.017],[1.306,-0.222,-0.022],[0.98,-0.224,-0.017]],"col":[36,36,36]},{"pts":[[1.307,-0.373,-0.022],[1.306,-0.222,-0.022],[0.981,-0.375,-0.017]],"col":[36,36,36]},{"pts":[[0.981,-0.375,-0.017],[0.98,-0.224,-0.017],[1.306,-0.222,-0.022]],"col":[36,36,36]},{"pts":[[1.307,-0.373,-0.022],[0.981,-0.375,-0.017],[1.306,-0.222,-0.022]],"col":[36,36,36]},{"pts":[[1.626,-0.371,-0.113],[1.63,-0.57,0.062],[1.629,-0.371,0.062]],"col":[0,0,0]},{"pts":[[1.627,-0.57,-0.112],[1.63,-0.57,0.062],[1.626,-0.371,-0.113]],"col":[0,0,0]},{"pts":[[-1.374,-0.509,-0.011],[-1.376,-0.41,-0.058],[-1.375,-0.466,-0.058]],"col":[0,0,0]},{"pts":[[-1.373,-0.509,0.055],[-1.376,-0.41,-0.058],[-1.374,-0.509,-0.011]],"col":[0,0,0]},{"pts":[[-1.373,-0.466,0.107],[-1.376,-0.41,-0.058],[-1.373,-0.509,0.055]],"col":[0,0,0]},{"pts":[[-1.373,-0.41,0.107],[-1.376,-0.41,-0.058],[-1.373,-0.466,0.107]],"col":[0,0,0]},{"pts":[[-1.374,-0.372,0.055],[-1.376,-0.41,-0.058],[-1.373,-0.41,0.107]],"col":[0,0,0]},{"pts":[[-1.375,-0.372,-0.011],[-1.376,-0.41,-0.058],[-1.374,-0.372,0.055]],"col":[0,0,0]},{"pts":[[-0.806,-0.591,0.064],[-0.808,-0.554,-0.035],[-0.806,-0.554,0.064]],"col":[0,0,0]},{"pts":[[-0.808,-0.591,-0.035],[-0.808,-0.554,-0.035],[-0.806,-0.591,0.064]],"col":[0,0,0]},{"pts":[[-0.806,-0.624,0.036],[-0.808,-0.591,-0.035],[-0.806,-0.591,0.064]],"col":[0,0,0]},{"pts":[[-0.807,-0.624,-0.006],[-0.808,-0.591,-0.035],[-0.806,-0.624,0.036]],"col":[0,0,0]}];
 
 const DD44_FACES = window.DD44_FACES = []
-    // v0.2.24 BETA: Restored exact original v0.1.58 classic DD44 Dostovei colors + 7.62x25mm port & stainless dust cover
+    // v0.2.30 BETA: Restored exact original v0.1.58 classic DD44 Dostovei colors + 7.62x25mm port & stainless dust cover
     .concat(makeCylX(-1.30, -1.202, -0.18, 0, 0.068, 6, [72, 80, 86]).map(f => ({ ...f, isSlidePart: true })))
     .concat(makeCylX(-1.10, -0.28, -0.18, 0, 0.034, 10, [148, 160, 170]).map(f => ({ ...f, isInnerBarrel: true, barrelTipX: -1.10, slideRestX: -1.10 })))
     .concat(makeBoreHoleX(-1.302, -0.18, 0, 0.048, 10, -1).map(f => ({ ...f, isSlidePart: true })))
-    // v0.2.24 BETA: Split DD44 outer slide cleanly around contoured rounded-top port opening (x:-0.78..-0.28)
-    .concat(makeBox(-1.20, 0.82, -0.32, -0.024, -0.115, 0.00, [202, 212, 218]).map(f => ({ ...f, isSlidePart: true })))
-    .concat(makeBox(-1.20, -0.782, -0.32, -0.024, 0.00, 0.115, [202, 212, 218]).map(f => ({ ...f, isSlidePart: true })))
-    .concat(makeBox(-0.278, 0.82, -0.32, -0.024, 0.00, 0.115, [202, 212, 218]).map(f => ({ ...f, isSlidePart: true, depthBias: -0.022 })))
-    .concat(makeBox(-0.782, -0.278, -0.133, -0.024, 0.00, 0.115, [202, 212, 218]).map(f => ({ ...f, isSlidePart: true })))
+    // v0.2.30 BETA: Split DD44 outer slide cleanly around contoured rounded-top port opening (x:-0.78..-0.28)
+    .concat(makeBox(-1.20, 0.82, -0.32, -0.024, -0.115, 0.091, [202, 212, 218]).map(f => ({ ...f, isSlidePart: true, doubleSided: false })))
+    .concat(makeBox(-1.20, -0.082, -0.32, -0.024, 0.00, 0.115, [202, 212, 218]).map(f => ({ ...f, isSlidePart: true })))
+    .concat(makeBox(0.382, 0.82, -0.32, -0.024, 0.00, 0.115, [202, 212, 218]).map(f => ({ ...f, isSlidePart: true, depthBias: -0.022 })))
+    .concat(makeBox(-0.082, 0.382, -0.133, -0.024, 0.00, 0.115, [202, 212, 218]).map(f => ({ ...f, isSlidePart: true })))
     .concat(makeBox(-1.16, 0.78, -0.365, -0.322, -0.095, 0.095, [220, 228, 232]).map(f => ({ ...f, isSlidePart: true })))
     .concat((function () {
-      // v0.2.24 BETA: True 3D recessed DD44 Dostovei ejection port pocket (x:-0.78..-0.28, y:-0.32..-0.135, z:0.092..0.115)
+      // v0.2.30 BETA: True 3D recessed DD44 Dostovei ejection port pocket (x:-0.78..-0.28, y:-0.32..-0.135, z:0.092..0.115)
       // a) 4 inner 3D pocket walls (isSlidePart:true, isPocketWall:true, dark gunmetal [30,36,44])
       // b) Recessed gunmetal chamber floor (z=0.092) + curved dark-steel barrel breech cylinder ([38,44,54])
       // c) Stationary 7.62x25 brass chamber cartridge (z=0.102, !isSlidePart, hidden when mag<=0)
@@ -347,23 +347,23 @@ const DD44_FACES = window.DD44_FACES = []
       const pWallTag = { isSlidePart: true, isPocketWall: true, isEjectionPort: true, detailOverlay: false, noStroke: true, depthBias: 0, ...rOnly };
       const wc = [30, 36, 44];
       // a) 4 perpendicular interior pocket walls connecting outer slide (z=0.115) down to floor (z=0.092)
-      out.push({ pts: [[-0.78, -0.32, 0.115], [-0.28, -0.32, 0.115], [-0.28, -0.32, 0.092], [-0.78, -0.32, 0.092]], base: wc, col: wc, ...pWallTag });
-      out.push({ pts: [[-0.78, -0.135, 0.092], [-0.28, -0.135, 0.092], [-0.28, -0.135, 0.115], [-0.78, -0.135, 0.115]], base: wc, col: wc, ...pWallTag });
-      out.push({ pts: [[-0.78, -0.32, 0.092], [-0.78, -0.135, 0.092], [-0.78, -0.135, 0.115], [-0.78, -0.32, 0.115]], base: wc, col: wc, ...pWallTag });
-      out.push({ pts: [[-0.28, -0.32, 0.115], [-0.28, -0.135, 0.115], [-0.28, -0.135, 0.092], [-0.28, -0.32, 0.092]], base: wc, col: wc, ...pWallTag });
-      // b) Recessed dark gunmetal chamber floor (z=0.092) + curved dark-steel barrel breech cylinder ([38,44,54])
-      out.push({ pts: quadZ(-0.78, -0.28, -0.32, -0.135, 0.092), base: [26, 31, 38], col: [26, 31, 38], isSlidePart: false, isChamberWell: true, isEjectionPort: true, detailOverlay: true, noStroke: true, portLayer: "recess", depthBias: -0.002, ...rOnly });
-      out.push(...makeCylX(-0.78, -0.28, -0.2275, 0.092, 0.062, 8, [38, 44, 54]).map(f => ({ ...f, isSlidePart: false, isChamberWell: true, isEjectionPort: true, detailOverlay: false, noStroke: true, portLayer: "recess", depthBias: -0.003, ...rOnly })));
-      // c) Stationary 7.62x25 brass chamber cartridge (z=0.102, !isSlidePart, hidden when mag<=0)
+      out.push({ pts: [[-0.08, -0.32, 0.115], [0.38, -0.32, 0.115], [0.38, -0.32, 0.100], [-0.08, -0.32, 0.100]], base: wc, col: wc, ...pWallTag });
+      out.push({ pts: [[-0.08, -0.135, 0.100], [0.38, -0.135, 0.100], [0.38, -0.135, 0.115], [-0.08, -0.135, 0.115]], base: wc, col: wc, ...pWallTag });
+      out.push({ pts: [[-0.08, -0.32, 0.100], [-0.08, -0.135, 0.100], [-0.08, -0.135, 0.115], [-0.08, -0.32, 0.115]], base: wc, col: wc, ...pWallTag });
+      out.push({ pts: [[0.38, -0.32, 0.115], [0.38, -0.135, 0.115], [0.38, -0.135, 0.100], [0.38, -0.32, 0.100]], base: wc, col: wc, ...pWallTag });
+      // b) Recessed dark gunmetal chamber floor (z=0.100) + curved dark-steel barrel breech cylinder ([38,44,54])
+      out.push({ pts: quadZ(-0.08, 0.38, -0.32, -0.135, 0.100), base: [26, 31, 38], col: [26, 31, 38], isSlidePart: false, isChamberWell: true, isEjectionPort: true, detailOverlay: false, noStroke: true, portLayer: "recess", depthBias: -0.001, ...rOnly });
+      out.push(...makeCylX(-0.08, 0.38, -0.2275, 0.080, 0.018, 8, [38, 44, 54]).map(f => ({ ...f, isSlidePart: false, isChamberWell: true, isEjectionPort: true, detailOverlay: false, noStroke: true, portLayer: "recess", depthBias: -0.0015, ...rOnly })));
+      // c) Stationary 7.62x25 brass chamber cartridge (z=0.106, !isSlidePart, hidden when mag<=0)
       const rTag = { isChamberRound: true, isSlidePart: false, isEjectionPort: true, detailOverlay: true, portLayer: "round", caliber: "7.62x25", depthBias: -0.006, ...rOnly };
-      const cy = -0.2275, pLen = 0.25, pX1 = -0.34, pX0 = pX1 - pLen, cR = 0.032;
-      out.push(...makeCylX(pX0, pX0 + pLen * 0.14, cy, 0.102, cR * 0.68, 8, [164, 76, 34]).map(f => ({ ...f, ...rTag })));
-      out.push(...makeCylX(pX0 + pLen * 0.14, pX0 + pLen * 0.35, cy, 0.102, cR * 0.95, 8, [201, 106, 56]).map(f => ({ ...f, ...rTag })));
-      out.push(...makeCylX(pX0 + pLen * 0.35, pX1, cy, 0.102, cR, 8, [216, 180, 76]).map(f => ({ ...f, ...rTag })));
-      // d) Flush satin-steel dust cover (z=0.111, natural satin steel [148,158,170]/[126,136,148], noStroke:true, isSlidePart:true)
-      const hoodTag = { isSlidePart: true, isDustCover: true, isWeaponBolt: true, isBarrelHood: true, isEjectionPort: true, detailOverlay: true, noStroke: true, portLayer: "hood", depthBias: -0.008, ...rOnly };
-      out.push({ pts: quadZ(-0.778, -0.282, -0.318, -0.137, 0.111), base: [148, 158, 170], col: [148, 158, 170], ...hoodTag });
-      out.push({ pts: quadZ(-0.778, -0.282, -0.175, -0.137, 0.111), base: [126, 136, 148], col: [126, 136, 148], ...hoodTag });
+      const cy = -0.2275, pLen = 0.25, pX1 = 0.30, pX0 = pX1 - pLen, cR = 0.008;
+      out.push(...makeCylX(pX0, pX0 + pLen * 0.14, cy, 0.106, cR * 0.68, 8, [164, 76, 34]).map(f => ({ ...f, ...rTag })));
+      out.push(...makeCylX(pX0 + pLen * 0.14, pX0 + pLen * 0.35, cy, 0.106, cR * 0.95, 8, [201, 106, 56]).map(f => ({ ...f, ...rTag })));
+      out.push(...makeCylX(pX0 + pLen * 0.35, pX1, cy, 0.106, cR, 8, [216, 180, 76]).map(f => ({ ...f, ...rTag })));
+      // d) Proud satin-steel dust cover (z=0.117, natural satin steel [148,158,170]/[126,136,148], noStroke:true, isSlidePart:true)
+      const hoodTag = { isSlidePart: true, isDustCover: true, isWeaponBolt: true, isBarrelHood: true, isEjectionPort: true, detailOverlay: false, noStroke: true, portLayer: "hood", depthBias: -0.003, ...rOnly };
+      out.push({ pts: quadZ(-0.078, 0.378, -0.318, -0.137, 0.117), base: [148, 158, 170], col: [148, 158, 170], ...hoodTag });
+      out.push({ pts: quadZ(-0.078, 0.378, -0.175, -0.137, 0.117), base: [126, 136, 148], col: [126, 136, 148], ...hoodTag });
       return out;
     })())
     .concat(makeBox(-1.12, -1.00, -0.44, -0.367, -0.028, 0.028, [34, 40, 44]).map(f => ({ ...f, isSlidePart: true })))
@@ -374,7 +374,7 @@ const DD44_FACES = window.DD44_FACES = []
     .concat(makeBox(0.22, 0.62, 0.85, 0.90, -0.070, 0.070, [24, 28, 36]).map(f => ({ ...f, isPistolMagazine: true, isPistolMagShaft: true, pts: f.pts.map(([x,y,z]) => [x + (y - 0.14)*0.27, y, z]) })));
 
 const COUGAR_FACES = window.COUGAR_FACES = []
-    // v0.2.24 BETA: Authentic brushed gunmetal / satin steel Cougar Magnum (.357)
+    // v0.2.30 BETA: Authentic brushed gunmetal / satin steel Cougar Magnum (.357)
     .concat(makeBox(-1.90, -0.25, -0.26, -0.04, -0.07, 0.07, [107, 117, 128])) // main barrel (#6b7580)
     .concat(makeBoreHoleX(-1.902, -0.15, 0, 0.050, 10, -1, [10, 12, 16], [151, 162, 175]))
     // Tubular under-barrel ejector rod housing (~65% forward, >= 0.002 clearance below barrel) + beveled cap + side ejector button
@@ -411,8 +411,8 @@ const COUGAR_FACES = window.COUGAR_FACES = []
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
         const cy = -0.04 + Math.cos(a) * 0.105, cz = Math.sin(a) * 0.105;
-        const rTag = { isMagnumCylinder: true, isMagnumChamberRound: true, chamberIdx: i, detailOverlay: true, isCylinderRearCap: true };
-        const fTag = { isMagnumCylinder: true, isMagnumChamberRound: true, chamberIdx: i, detailOverlay: true, isCylinderFrontCap: true };
+        const rTag = { isMagnumCylinder: true, isMagnumChamberRound: true, chamberIdx: i, detailOverlay: false, isCylinderRearCap: true };
+        const fTag = { isMagnumCylinder: true, isMagnumChamberRound: true, chamberIdx: i, detailOverlay: false, isCylinderFrontCap: true };
         out.push(...makeDiscX(0.292, cy, cz, S.rimR, 8, 1, S.rimCol).map(f => ({ ...f, ...rTag })));
         out.push(...makeDiscX(0.296, cy, cz, S.primerR, 6, 1, S.primerCol).map(f => ({ ...f, ...rTag, isCylinderPrimer: true, isCylinderLivePrimer: true })));
         out.push(...makeDiscX(0.296, cy, cz, S.primerR, 6, 1, [38, 30, 26]).map(f => ({ ...f, ...rTag, isCylinderPrimer: true, isCylinderSpentPrimer: true })));
@@ -424,7 +424,7 @@ const COUGAR_FACES = window.COUGAR_FACES = []
     // Recoil shield & top strap bridge
     .concat(makeBox(0.28, 0.66, -0.18, 0.22, -0.088, 0.088, [107, 117, 128]))
     .concat(makeBox(0.30, 0.70, 0.222, 0.258, -0.088, 0.088, [85, 94, 104]))
-    // v0.2.24 BETA: Restored exact v0.1.54 Cougar Magnum contoured wood grip handle (>= 0.002 clearance below tang)
+    // v0.2.30 BETA: Restored exact v0.1.54 Cougar Magnum contoured wood grip handle (>= 0.002 clearance below tang)
     .concat(makeBox(0.34, 0.37, 0.26, 0.90, -0.062, 0.062, [172, 182, 190]).map(f => ({ ...f, pts: f.pts.map(([x,y,z]) => [x + (y - 0.18)*0.42, y, z]) })))
     .concat(makeBox(0.71, 0.74, 0.26, 0.90, -0.062, 0.062, [172, 182, 190]).map(f => ({ ...f, pts: f.pts.map(([x,y,z]) => [x + (y - 0.18)*0.42, y, z]) })))
     .concat(makeBox(0.372, 0.708, 0.27, 0.90, -0.072, 0.072, [120, 78, 36]).map(f => ({ ...f, pts: f.pts.map(([x,y,z]) => [x + (y - 0.18)*0.42, y, z]) })))
@@ -445,7 +445,7 @@ const PHANTOM_FACES = window.PHANTOM_FACES = []
     .concat(makeBoreHoleX(-1.122, -0.15, 0, 0.036, 10, -1))
     .concat(makeCylX(-0.92, -0.32, -0.15, 0, 0.088, 8, [52, 58, 66]))
     .concat([-0.82, -0.66, -0.50].flatMap(vx => makeCylX(vx, vx + 0.04, -0.15, 0, 0.093, 8, [26, 30, 36])))
-    // v0.2.24 BETA: Split Phantom upper receiver around open port window (x:-0.14..0.28, y:-0.225..-0.095, z>0)
+    // v0.2.30 BETA: Split Phantom upper receiver around open port window (x:-0.14..0.28, y:-0.225..-0.095, z>0)
     .concat(makeBox(-0.34, 0.88, -0.25, -0.05, -0.115, 0.00, [66, 72, 80]))
     .concat(makeBox(-0.34, -0.142, -0.25, -0.05, 0.00, 0.115, [66, 72, 80]))
     .concat(makeBox(0.282, 0.88, -0.25, -0.05, 0.00, 0.115, [66, 72, 80]).map(f => ({ ...f, depthBias: -0.024 })))
@@ -494,7 +494,7 @@ const SNIPER_FACES = window.SNIPER_FACES = []
     .concat(makeBox(0.04, 0.46, -0.095, 0.14, 0.00, 0.092, [58, 66, 74]))
     .concat(makeBox(0.04, 0.46, -0.20, -0.095, 0.00, 0.062, [100, 112, 124]).map(f => ({ ...f, isSniperRaceway: true, noStroke: true, depthBias: -0.002 })))
     .concat(makeBox(0.46, 0.58, -0.20, 0.14, 0.00, 0.092, [58, 66, 74]).map(f => ({ ...f, isSniperRearBridge: true, depthBias: -0.024 })))
-    // v0.2.24 BETA Item 11: Continuous single-hull lofted Sniper Rifle stock (collar -> wrist -> Monte Carlo cheekpiece -> buttpad)
+    // v0.2.30 BETA Item 11: Continuous single-hull lofted Sniper Rifle stock (collar -> wrist -> Monte Carlo cheekpiece -> buttpad)
     .concat(makeBox(0.52, 0.60, -0.18, 0.14, -0.086, 0.086, [62, 70, 78]))
     .concat(makeBox(0.58, 0.82, -0.14, 0.20, -0.078, 0.078, [96, 62, 36]).map(f => ({ ...f, pts: f.pts.map(([x,y,z]) => [x, y + (x - 0.58) * 0.14, z]) })))
     .concat(makeBox(0.80, 1.42, -0.18, 0.24, -0.084, 0.084, [106, 66, 38]).map(f => ({ ...f, pts: f.pts.map(([x,y,z]) => [x, y + (x - 0.80) * 0.08, z]) })))
@@ -535,8 +535,8 @@ const GRENADE_FACES = window.GRENADE_FACES = []
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
         const cy = -0.02 + Math.cos(a) * 0.175, cz = Math.sin(a) * 0.175;
-        const rTag = { isGrenadeFront: true, isGrenadeDrum: true, isDrumChamberRound: true, chamberIdx: i, detailOverlay: true, isCylinderRearCap: true };
-        const fTag = { isGrenadeFront: true, isGrenadeDrum: true, isDrumChamberRound: true, chamberIdx: i, detailOverlay: true, isCylinderFrontCap: true };
+        const rTag = { isGrenadeFront: true, isGrenadeDrum: true, isDrumChamberRound: true, chamberIdx: i, detailOverlay: false, isCylinderRearCap: true };
+        const fTag = { isGrenadeFront: true, isGrenadeDrum: true, isDrumChamberRound: true, chamberIdx: i, detailOverlay: false, isCylinderFrontCap: true };
         out.push(...makeDiscX(0.351, cy, cz, S.rimR, 8, 1, S.rimCol).map(f => ({ ...f, ...rTag })));
         out.push(...makeDiscX(0.355, cy, cz, S.primerR, 6, 1, S.primerCol).map(f => ({ ...f, ...rTag, isCylinderPrimer: true, isCylinderLivePrimer: true })));
         out.push(...makeDiscX(0.355, cy, cz, S.primerR, 6, 1, [34, 38, 44]).map(f => ({ ...f, ...rTag, isCylinderPrimer: true, isCylinderSpentPrimer: true })));
@@ -588,8 +588,8 @@ const LASER_FACES = window.LASER_FACES = []
 
 const GUN_SPECS = window.GUN_SPECS = [
     { nameHtml: "PP7<br>(SILENCED)", short: "PP7", title: "PP7 (SILENCED)", magMax: 7, resMax: 47, mag: 7, res: 47, ejectX: 0.05, ejectY: -0.170, ejectZ: 0.112, faces: PP7_FACES, tipX: -2.142, tipY: -0.11, ammoType: "pistol", isAuto: false, sfx: "pp7", scale: 54 },
-    { nameHtml: "KF7<br>SOVIET", short: "KF7", title: "KF7 SOVIET", magMax: 30, resMax: 182, mag: 30, res: 182, ejectX: 0.66, ejectY: -0.570, ejectZ: 0.095, faces: KF7_FACES, tipX: -1.726, tipY: -0.44, ammoType: "rifle", isAuto: true, sfx: "ak", scale: 51 },
-    { nameHtml: "DD44<br>DOSTOVEI", short: "DD44", title: "DD44 DOSTOVEI", magMax: 8, resMax: 92, mag: 8, res: 92, ejectX: -0.53, ejectY: -0.224, ejectZ: 0.120, faces: DD44_FACES, tipX: -1.302, tipY: -0.18, ammoType: "pistol", isAuto: false, sfx: "dd44", scale: 58 },
+    { nameHtml: "KF7<br>SOVIET", short: "KF7", title: "KF7 SOVIET", magMax: 30, resMax: 182, mag: 30, res: 182, ejectX: 0.29, ejectY: -0.570, ejectZ: 0.095, faces: KF7_FACES, tipX: -1.726, tipY: -0.44, ammoType: "rifle", isAuto: true, sfx: "ak", scale: 51 },
+    { nameHtml: "DD44<br>DOSTOVEI", short: "DD44", title: "DD44 DOSTOVEI", magMax: 8, resMax: 92, mag: 8, res: 92, ejectX: 0.15, ejectY: -0.224, ejectZ: 0.120, faces: DD44_FACES, tipX: -1.302, tipY: -0.18, ammoType: "pistol", isAuto: false, sfx: "dd44", scale: 58 },
     { nameHtml: "COUGAR<br>MAGNUM", short: "MAGNUM", title: "COUGAR MAGNUM", magMax: 6, resMax: 48, mag: 6, res: 48, loadedChambers: [true, true, true, true, true, true], ejectX: 0.02, ejectY: 0.06, ejectZ: 0.34, faces: COUGAR_FACES, tipX: -1.902, tipY: -0.15, ammoType: "magnum", isAuto: false, sfx: "cougar", scale: 52 },
     { nameHtml: "KLOBB", short: "KLOBB", title: "KLOBB", magMax: 20, resMax: 100, mag: 20, res: 100, ejectX: 0.12, ejectY: -0.365, ejectZ: 0.266, faces: KLOBB_FACES, tipX: -1.277, tipY: -0.344, ammoType: "pistol", isAuto: true, sfx: "klobb", scale: 56 },
     { nameHtml: "PHANTOM", short: "PHNTM", title: "PHANTOM", magMax: 50, resMax: 100, mag: 50, res: 100, ejectX: 0.07, ejectY: -0.160, ejectZ: 0.122, faces: PHANTOM_FACES, tipX: -1.122, tipY: -0.15, ammoType: "pistol", isAuto: true, sfx: "ak", scale: 52 },
@@ -601,7 +601,7 @@ const GUN_SPECS = window.GUN_SPECS = [
     { nameHtml: "MILITARY<br>LASER", short: "LASER", title: "MILITARY LASER", magMax: 999, resMax: 999, mag: 999, res: 999, faces: LASER_FACES, tipX: -1.822, tipY: -0.05, ammoType: "laser", isAuto: true, infinite: true, sfx: "laser", scale: 50 }
   ];
 
-// v0.2.24 BETA: Geometry sanitizer (removes internal coplanar opposite-normal caps <= 0.002, subdivides large quads > 0.16)
+// v0.2.30 BETA: Geometry sanitizer (removes internal coplanar opposite-normal caps <= 0.002, subdivides large quads > 0.16)
 function sanitizeWeaponMesh(faces) {
   if (!Array.isArray(faces)) return faces;
   const MAX_EDGE = 0.16;
@@ -644,7 +644,7 @@ if (Array.isArray(window.GUN_SPECS)) {
 
 
 
-/* === v0.2.24 BETA: Extracted 3D Engine Modules (moved from app.js) === */
+/* === v0.2.30 BETA: Extracted 3D Engine Modules (moved from app.js) === */
 
 const AMMO_SVGS = window.AMMO_SVGS = {
     pistol: '<svg viewBox="0 0 12 22" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pTipG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8b1e1e"/><stop offset="40%" stop-color="#ff6b6b"/><stop offset="100%" stop-color="#6e1414"/></linearGradient><linearGradient id="pCaseG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8a6016"/><stop offset="38%" stop-color="#fae090"/><stop offset="100%" stop-color="#6e4b10"/></linearGradient></defs><path d="M6 1.5 C3.4 1.5 2.4 4.2 2.4 8.2 L9.6 8.2 C9.6 4.2 8.6 1.5 6 1.5 Z" fill="url(#pTipG)"/><rect x="2.1" y="8.2" width="7.8" height="10.4" rx="0.4" fill="url(#pCaseG)"/><rect x="2.6" y="18.6" width="6.8" height="1.1" fill="#5e400c"/><rect x="1.8" y="19.7" width="8.4" height="1.4" rx="0.3" fill="url(#pCaseG)"/></svg>',
@@ -690,7 +690,7 @@ window._jchLastMuzzleTipFn = function (gSpec) {
   "use strict";
   const _casings = [];
   const MAX_CASINGS = 10;
-  // v0.2.24 BETA: Clear all active smoke puffs, casings, projectiles & tracers on weapon switch
+  // v0.2.30 BETA: Clear all active smoke puffs, casings, projectiles & tracers on weapon switch
   window.clearWeaponVfx = function () { _casings.length = 0; };
 
   const _SHELL_DIMS = {
@@ -787,7 +787,7 @@ window._jchLastMuzzleTipFn = function (gSpec) {
     }
 
     if (isGrenade && !forceReload) {
-      // v0.2.24 BETA Item 3: Barrel-aligned 40mm grenade trajectory w/ z3d & extended arc
+      // v0.2.30 BETA Item 3: Barrel-aligned 40mm grenade trajectory w/ z3d & extended arc
       const _grTipX = (gSpec && typeof gSpec.tipX === "number") ? gSpec.tipX : -2.062;
       const _grTipY = (gSpec && typeof gSpec.tipY === "number") ? gSpec.tipY : -0.09;
       const pGF = proj3d(_grTipX, _grTipY, 0);
@@ -813,7 +813,7 @@ window._jchLastMuzzleTipFn = function (gSpec) {
     }
 
     if (isGrenade && forceReload) {
-      // v0.2.24 BETA: Chamber-aligned 40mm shell ejection from each swung-out drum bore along rear +X axis
+      // v0.2.30 BETA: Chamber-aligned 40mm shell ejection from each swung-out drum bore along rear +X axis
       const dim = _SHELL_DIMS.grenade;
       const gCnt = Math.max(1, Math.min(6, (opts && opts.count) || 1));
       const baseGrA = window._jchGrenadeDrumAngle || 0;
@@ -851,7 +851,7 @@ window._jchLastMuzzleTipFn = function (gSpec) {
       return gCnt;
     }
 
-    // v0.2.24 BETA Section 7: True 3D right-side outward normal + exact open ejection ports
+    // v0.2.30 BETA Section 7: True 3D right-side outward normal + exact open ejection ports
     const r0 = proj3d(0, 0, 0);
     const r1 = proj3d(0, 0, 1);
     const rdx = r1.x - r0.x, rdy = r1.y - r0.y, rdz = r1.z - r0.z;
@@ -868,7 +868,7 @@ window._jchLastMuzzleTipFn = function (gSpec) {
     let shellType = "pistol";
     let isBottomChute = false;
     if (isCougar && forceReload) {
-      // v0.2.24 BETA: Chamber-aligned .357 brass ejection from each swung-out cylinder bore along rear +X axis
+      // v0.2.30 BETA: Chamber-aligned .357 brass ejection from each swung-out cylinder bore along rear +X axis
       const dim = _SHELL_DIMS.magnum;
       const count = Math.max(1, Math.min(6, (opts && opts.count) || 1));
       const baseMgA = window._jchMagnumCylAngle || 0;
@@ -1159,7 +1159,7 @@ window._jchLastMuzzleTipFn = function (gSpec) {
         c.life -= (Number.isFinite(c.decay) ? c.decay : 0.025) * step;
         if (!Number.isFinite(c.x) || !Number.isFinite(c.y) || c.life <= 0 || c.y > H + 32 || c.x < -80 || c.x > W + 80) {
           if (c.kind === "projectile" && c.projType === "grenade" && Number.isFinite(c.x) && Number.isFinite(c.y)) {
-            // v0.2.24 BETA: Grenade detonation fireball + smoke burst + explosion sound
+            // v0.2.30 BETA: Grenade detonation fireball + smoke burst + explosion sound
             const ex = Math.max(24, Math.min(W - 24, c.x));
             const ey = Math.max(24, Math.min(H - 18, c.y));
             const ez = Number.isFinite(c.z3d) ? c.z3d : 0;
@@ -1248,7 +1248,7 @@ window._jchLastMuzzleTipFn = function (gSpec) {
     try { localStorage.setItem(k, JSON.stringify(obj || {})); } catch (_) {}
   }
 
-  // v0.2.24 BETA: Single source of truth for per-weapon scale persistence (jch_gun_scale_map_v1)
+  // v0.2.30 BETA: Single source of truth for per-weapon scale persistence (jch_gun_scale_map_v1)
   window.getGunScaleMap = function () {
     return loadJson(SCALE_KEY);
   };

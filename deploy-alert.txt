@@ -1,12 +1,1 @@
-🟡 Friend Hub Live (Bugs Patched): v0.2.24 BETA 🟡
-
-===== FILE: BUILD_REPORT.md =====
-# J.A.R.V.I.S. Command Hub — Build Report (`v0.2.24 BETA`, Friend Hub (Public))
-
-- **Release:** `v0.2.24 BETA` (Bugs Patched)
-- **Edition:** Friend Hub (Public)
-- **Base Version:** `v0.2.22 BETA` (`v0.2.23` not present in Drive)
-- **Smoke Test:** `18/18 SMOKE_TEST_PASS` (`JCH_PATCHED=1`)
-- **CSS Dead-Code Gate:** `39/39` live `#id`s (`0` dead)
-- **Package Rule #12:** Strictly `12` flat root files + `128` `assets/` = `140` entries (`0` `.github/`, `.git/`, or `JARVIS_CODE_BUNDLE.txt`)
-- **Changes:** Built from `v0.2.22 BETA` (`v0.2.23` not in Drive). Tightened `isRightSideDetail` culling to `cosY < 0.35`, sealed PP7 core slide body `-0.106..0.083`, set PP7 `isBarrelHood` `detailOverlay: false` + `depthBias: -0.003`, and updated `makeEjectionPortCutaway()` to flush dark gunmetal bevel `[68, 76, 86]` (`depthBias: -0.003`, `noStroke: true`, KF7 `zWall = 0.0825`).
+🟢 Friend Hub Live: v0.2.33 BETA 🟢

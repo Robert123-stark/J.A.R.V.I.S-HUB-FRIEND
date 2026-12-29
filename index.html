@@ -11,10 +11,39 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23050b14'/%3E%3Ccircle cx='64' cy='64' r='46' fill='none' stroke='%2300e5ff' stroke-width='4' stroke-dasharray='18 10' opacity='0.55'/%3E%3Ccircle cx='64' cy='64' r='34' fill='none' stroke='%2300e5ff' stroke-width='5'/%3E%3Ccircle cx='64' cy='64' r='16' fill='%237ceeff'/%3E%3Ccircle cx='64' cy='64' r='9' fill='%23ffffff'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23050b14'/%3E%3Ccircle cx='64' cy='64' r='46' fill='none' stroke='%2300e5ff' stroke-width='4' stroke-dasharray='18 10' opacity='0.55'/%3E%3Ccircle cx='64' cy='64' r='34' fill='none' stroke='%2300e5ff' stroke-width='5'/%3E%3Ccircle cx='64' cy='64' r='16' fill='%237ceeff'/%3E%3Ccircle cx='64' cy='64' r='9' fill='%23ffffff'/%3E%3C/svg%3E">
 <title>Jarvis Command Hub</title>
-<link rel="stylesheet" href="./styles.css?v=0.2.24">
+<link rel="stylesheet" href="./styles.css?v=0.2.33">
 <script>(function(){try{var t=localStorage.getItem("jarvis_command_hub_theme_mode_v1");if(t==="007")document.documentElement.classList.add("init-007");var _bo0=document.getElementById("bootOverlay");if(_bo0)_bo0.classList.add("theme-007");}catch(_){}})();</script>
 </head>
 <body class="crt-enabled boot-locked">
+  <!-- v0.2.33 BETA: Private Pre-Boot M4VRIK UI Poster Frame + START Button Below Video (#000000) -->
+  <div id="m4vrikBrandIntro" role="dialog" aria-label="M4VRIK UI Intro">
+    <video id="m4vrikVideoIntro" src="assets/video/m4vrik_ui_intro.mp4" poster="assets/video/m4vrik_ui_poster.jpg" playsinline webkit-playsinline preload="auto"></video>
+    <button id="m4vrikStartBtn" type="button">START</button>
+    <div id="m4vrikVersionTag" class="m4vrik-version-tag" data-app-version>v0.2.33 BETA</div>
+    <button type="button" id="m4vrikSkipBtn" aria-label="Skip intro">Skip Intro &rarr;</button>
+    <button type="button" id="m4vrikEditBackBtn" class="back-hub-btn m4vrik-edit-hdr-btn" aria-label="Back">&larr; Back</button>
+    <button type="button" id="m4vrikEditDoneBtn" class="back-hub-btn m4vrik-edit-hdr-btn" aria-label="Done">&#10003; Done</button>
+    <div id="m4vrikContextPill" class="m4vrik-context-pill" role="menu" aria-label="Intro Video Options">
+      <button type="button" id="m4vrikEditBordersBtn" role="menuitem">Edit Borders</button>
+      <button type="button" id="m4vrikEditTimingBtn" role="menuitem">Timing</button>
+    </div>
+    <div id="m4vrikTimingPopover" class="m4vrik-timing-popover" role="dialog" aria-label="Intro Timing">
+      <div class="m4vrik-timing-row">
+        <label for="m4vrikPopStartSlider"><span>Start Delay</span><span id="m4vrikPopStartVal">1.5s</span></label>
+        <input type="range" id="m4vrikPopStartSlider" min="0" max="4" step="0.1" value="1.5">
+      </div>
+      <div class="m4vrik-timing-row">
+        <label for="m4vrikPopEndSlider"><span>End Name Hold</span><span id="m4vrikPopEndVal">2.0s</span></label>
+        <input type="range" id="m4vrikPopEndSlider" min="0" max="5" step="0.1" value="2.0">
+      </div>
+    </div>
+    <div class="m4vrik-border-bubble top-left" data-bcorner="tl" aria-hidden="true"></div>
+    <div class="m4vrik-border-bubble top-right" data-bcorner="tr" aria-hidden="true"></div>
+    <div class="m4vrik-border-bubble bottom-left" data-bcorner="bl" aria-hidden="true"></div>
+    <div class="m4vrik-border-bubble bottom-right" data-bcorner="br" aria-hidden="true"></div>
+
+  </div>
+
 <script>(function(){try{if(document.documentElement.classList.contains("init-007")){document.body.classList.add("theme-007");document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("bootOverlay");if(b)b.classList.add("theme-007");});}}catch(_){}})();</script>
   <div class="crt-overlay" id="crtOverlay" aria-hidden="true"><div class="crt-sweep"></div></div>
   <div class="crt-glitch-line" id="crtGlitchLine" aria-hidden="true"></div>
@@ -26,10 +55,9 @@
 
   <!-- Cinematic STARK INDUSTRIES ~3s Boot-Up Overlay -->
   <div class="boot-overlay" id="bootOverlay" role="dialog" aria-label="Jarvis Command Hub Boot Sequence">
-    <div class="boot-beam" aria-hidden="true"></div>
     <div class="boot-core">
       <div class="boot-qwatch-bars" aria-hidden="true">
-        <div class="qw-top-bar"><span>&#9679; Q-WATCH <span data-app-version>v0.2.24 BETA</span></span><span>HEALTH / ARMOR</span></div>
+        <div class="qw-top-bar"><span>&#9679; Q-WATCH <span data-app-version>v0.2.33 BETA</span></span><span>HEALTH / ARMOR</span></div>
         <svg class="qw-arc-svg" viewBox="0 0 560 560" fill="none" aria-hidden="true" style="position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:min(98vw, 560px); height:min(98vw, 560px); pointer-events:none; z-index:1;">
           <!-- LEFT 8-segment curved arc: Red (top) -> Red-Orange -> Orange -> Yellow (bottom) — NO overlapping masks! -->
           <path d="M 162 48 A 256 256 0 0 0 112 86"  stroke="#ff1e00" stroke-width="20" class="qw-arc-health"/>
@@ -161,7 +189,7 @@
         <span class="boot-pct" id="bootPct">0%</span>
       </div>
       <button type="button" class="boot-engage-btn" id="bootEngageBtn">ENGAGE HUD</button>
-      <div class="boot-version-tag" data-app-version>v0.2.24 BETA</div>
+      <div class="boot-version-tag" data-app-version>v0.2.33 BETA</div>
     </div>
   </div>
   <div class="app-shell">
@@ -300,7 +328,7 @@
           <canvas id="pp7Canvas3D" width="352" height="300" aria-hidden="true"></canvas>
           <div class="qw-crt-hud-text" aria-hidden="true">
             <div class="qw-hud-top">
-              <strong>Q WATCH <span data-app-version>v0.2.24 BETA</span></strong>
+              <strong>Q WATCH <span data-app-version>v0.2.33 BETA</span></strong>
               <span>MISSION STATUS: <em class="qw-pulse-inc">INCOMPLETE</em></span>
               <div class="qw-hud-mid-inline"><span id="qwAbortBtn" role="button">ABORT:</span><span id="qwAbortCancelBtn" role="button">CANCEL</span><span id="qwAbortConfirmBtn" role="button">CONFIRM</span></div>
             </div>
@@ -349,7 +377,7 @@
               <circle cx="130" cy="130" r="14" fill="#38bdf8"/>
             </g>
           </svg>
-          <div class="jarvis-arc-label">J.A.R.V.I.S. CORE &middot; <span data-app-version>v0.2.24 BETA</span></div>
+          <div class="jarvis-arc-label">J.A.R.V.I.S. CORE &middot; <span data-app-version>v0.2.33 BETA</span></div>
         </div>
         <div class="qw-6tile-grid" id="qw6TileGrid" aria-label="6 Hub Tiles">
           <button type="button" class="qw-side-tile mod-style" data-open-kind="kpi-open" data-open-id="kpi-open">
@@ -536,6 +564,11 @@
       </div>
       <div class="detail-body">
         <div class="settings-nav-grid">
+          <button type="button" class="settings-nav-card settings-nav-card-full" data-open-subpage="settingsLayoutEditorPage"><strong>Edit Mode &amp; Border Editor</strong><span>Drag &amp; resize Q-Watch, 6 Hub tiles, D-pad curve, intro video borders &amp; timing.</span></button>
+          <button type="button" class="settings-nav-card" data-open-subpage="subpageM4vrikIntro">
+            <strong>M4VRIK UI Intro</strong>
+            <span>5 intro video aspect ratios, live preview, HUD branding &amp; M4VRIK UI controls.</span>
+          </button>
           <button type="button" class="settings-nav-card" data-open-subpage="subpageTheme">
             <strong>Theme &amp; Sound Map</strong>
             <span>Switch between 007 Q-Watch and J.A.R.V.I.S. Stark intro, music, distortion &amp; tile click SFX.</span>
@@ -573,6 +606,79 @@
   </div>
 
   <!-- FULL-SCREEN SETTINGS SUBPAGES (100dvh) -->
+  <!-- v0.2.33 BETA: Consolidated M4VRIK UI Intro & Branding Settings Subpage (Private Only) -->
+  <div class="settings-subpage" id="settingsLayoutEditorPage" role="dialog" aria-label="Layout &amp; Border Editor" aria-hidden="true">
+    <div class="settings-subpage-head detail-head">
+      <span class="tag">LAYOUT &amp; BORDER EDITOR</span>
+      <button type="button" class="back-hub-btn" data-close-subpage="settingsLayoutEditorPage" aria-label="Back">&larr; Back</button>
+    </div>
+    <div class="settings-subpage-body">
+      <div class="settings-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+        <span class="settings-row-title">Interactive 4-Corner Drag Editor</span>
+        <span class="settings-row-sub">Drag and resize the Q-Watch, 6 Hub tiles, Stark centerpiece, and D-pad curve using touch or mouse corner bubbles, or fine-tune intro video borders &amp; timing.</span>
+      </div>
+      <div class="layout-editor-actions" style="display:flex; flex-direction:column; gap:10px; margin-top:4px;">
+        <button type="button" class="btn primary" id="enterLayoutBorderEditorBtn" style="width:100%; justify-content:center; padding:12px 16px;">Enter Interactive 4-Corner Drag Editor</button>
+        <button type="button" class="back-hub-btn" id="openIntroBorderEditorFromLayoutBtn" style="width:100%; justify-content:center; padding:11px 16px;">Edit Intro Video Borders &amp; Timing</button>
+        <button type="button" class="btn" id="copyLayoutDefaultsPageBtn" style="width:100%; justify-content:center; padding:11px 16px;">Copy Current Layout Defaults (JSON)</button>
+        <button type="button" class="btn" id="resetLayoutAndBordersPageBtn" style="width:100%; justify-content:center; padding:11px 16px;">Reset Layout &amp; Borders to Default</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-subpage" id="subpageM4vrikIntro" role="dialog" aria-label="M4VRIK UI Intro Settings">
+    <div class="settings-subpage-head">
+      <span class="tag">M4VRIK UI INTRO</span>
+      <button type="button" class="back-hub-btn" data-close-subpage="subpageM4vrikIntro">&larr; Back</button>
+    </div>
+    <div class="settings-subpage-body">
+      <div class="m4vrik-preview-wrap">
+        <div id="m4vrikRatioPreviewBox" data-ratio="original-16-9">
+          <img src="assets/video/m4vrik_ui_poster.jpg" alt="M4VRIK UI Intro Preview" loading="lazy">
+        </div>
+      </div>
+      <div class="m4vrik-ratio-grid">
+        <button type="button" class="m4vrik-ratio-card" data-intro-ratio="original-16-9"><strong>16:9 Original</strong><span>Standard widescreen</span></button>
+        <button type="button" class="m4vrik-ratio-card" data-intro-ratio="ultrawide-21-9"><strong>21:9 Ultrawide Theater</strong><span>Panoramic cinema frame</span></button>
+        <button type="button" class="m4vrik-ratio-card" data-intro-ratio="classic-4-3"><strong>4:3 Classic CRT</strong><span>Vintage broadcast ratio</span></button>
+        <button type="button" class="m4vrik-ratio-card" data-intro-ratio="square-1-1"><strong>1:1 Square Center</strong><span>Balanced centered box</span></button>
+        <button type="button" class="m4vrik-ratio-card" data-intro-ratio="fullscreen"><strong>Full Screen (Uncropped)</strong><span>Native landscape expand</span></button>
+        <button type="button" class="m4vrik-ratio-card" data-intro-ratio="dynamic-expand"><strong>Dynamic Expand</strong><span>16:9 &rarr; Full Screen &rarr; Revert</span></button>
+        <button type="button" class="m4vrik-ratio-card" data-intro-ratio="custom-borders"><strong>Custom Borders</strong><span>Long-press corner drag</span></button>
+      </div>
+            <div class="m4vrik-timing-sliders">
+        <div class="m4vrik-timing-row">
+          <label for="introHoldDelaySlider"><span>Hold Delay (s)</span><span id="introHoldDelayVal">1.5s</span></label>
+          <input type="range" id="introHoldDelaySlider" min="0" max="5" step="0.5" value="1.5">
+        </div>
+        <div class="m4vrik-timing-row">
+          <label for="introExpandSpeedSlider"><span>Expand Speed (s)</span><span id="introExpandSpeedVal">4.8s</span></label>
+          <input type="range" id="introExpandSpeedSlider" min="1" max="12" step="0.5" value="4.8">
+        </div>
+      </div>
+      <div style="margin:12px 0;">
+        <button type="button" class="back-hub-btn" id="replayM4vrikIntroBtn" style="width:100%; justify-content:center;">Play M4VRIK UI Intro</button>
+        <button type="button" class="back-hub-btn" id="openIntroBorderEditorBtn" style="width:100%; justify-content:center; margin-top:8px;">Edit Video Borders &amp; Timing</button>
+      </div>
+      <div class="brand-edit-box" style="border-top:1px solid rgba(255,255,255,0.06);">
+        <div style="font-family:var(--font-mono); font-size:0.65rem; color:var(--cyan-soft); letter-spacing:0.08em; text-transform:uppercase;">HUD Branding</div>
+        <div class="brand-edit-row">
+          <input type="text" id="brandAssistantInput" maxlength="24" placeholder="J.A.R.V.I.S." aria-label="Assistant display name">
+          <input type="text" id="brandUserInput" maxlength="24" placeholder="M4VRIK" aria-label="User callsign">
+          <button type="button" class="btn primary sm" id="saveBrandingBtn">Apply</button>
+        </div>
+      </div>
+      <div class="custom-color-box" id="jchBackupBox" style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
+        <span style="font-family:var(--font-mono); font-size:0.70rem; color:var(--muted);">Hub Data Backup (JSON)</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn primary sm" id="exportHubBackupBtn">Export Hub Backup</button>
+          <button type="button" class="btn sm" id="importHubBackupBtn">Import Hub Backup</button>
+          <input type="file" id="importHubBackupFile" accept=".json,application/json" style="display:none;">
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="settings-subpage" id="subpageTheme" role="dialog" aria-label="Theme and Sound Map">
     <div class="settings-subpage-head">
       <span class="tag">THEME &amp; SOUND MAP</span>
@@ -715,14 +821,6 @@
         <div class="cslider-row"><span>Glow FX</span><input type="range" id="themeGlow" class="audio-slider" min="40" max="150" value="100"><strong id="themeGlowVal">100%</strong></div>
         <div style="display:flex; justify-content:flex-end;"><button type="button" class="btn ghost sm" id="resetThemeBtn">Reset to Arc Cyan</button></div>
       </div>
-      <div class="brand-edit-box" style="border-top:1px solid rgba(255,255,255,0.06);">
-        <div style="font-family:var(--font-mono); font-size:0.65rem; color:var(--cyan-soft); letter-spacing:0.08em; text-transform:uppercase;">HUD Branding</div>
-        <div class="brand-edit-row">
-          <input type="text" id="brandAssistantInput" maxlength="24" placeholder="J.A.R.V.I.S." aria-label="Assistant display name">
-          <input type="text" id="brandUserInput" maxlength="24" placeholder="M4VRIK" aria-label="User callsign">
-          <button type="button" class="btn primary sm" id="saveBrandingBtn">Apply</button>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -771,7 +869,7 @@
         </div>
       </div>
 
-      <!-- v0.2.24 BETA: 3D Gun Auto-Rotation Toggle & 2-Level Weapon Settings Trigger -->
+      <!-- v0.2.33 BETA: 3D Gun Auto-Rotation Toggle & 2-Level Weapon Settings Trigger -->
       <div class="custom-color-box" style="margin-top:12px;">
         <div class="cslider-row" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <label for="qwSubSpinToggle" style="font-family:var(--font-mono);font-size:0.78rem;font-weight:700;letter-spacing:0.06em;color:var(--accent);cursor:pointer;">3D Gun Auto-Rotation</label>
@@ -782,18 +880,10 @@
           <span style="color:var(--accent);">12 Weapons &#8250;</span>
         </button>
       </div>
-      <div class="custom-color-box" id="jchBackupBox" style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
-        <span style="font-family:var(--font-mono); font-size:0.70rem; color:var(--muted);">Hub Data Backup (JSON)</span>
-        <div style="display:flex; gap:8px;">
-          <button type="button" class="btn primary sm" id="exportHubBackupBtn">Export Hub Backup</button>
-          <button type="button" class="btn sm" id="importHubBackupBtn">Import Hub Backup</button>
-          <input type="file" id="importHubBackupFile" accept=".json,application/json" style="display:none;">
-        </div>
-      </div>
     </div>
   </div>
 
-    <!-- v0.2.24 BETA: Level 1 Full-Screen Weapon Settings List -->
+    <!-- v0.2.33 BETA: Level 1 Full-Screen Weapon Settings List -->
     <div class="settings-subpage" id="subpageWeaponList" aria-hidden="true">
       <div class="settings-subpage-head">
         <span class="tag">WEAPON SETTINGS</span>
@@ -807,7 +897,7 @@
       </div>
     </div>
 
-    <!-- v0.2.24 BETA: Level 2 Full-Screen Weapon Detail w/ Live Octagonal 3D Preview -->
+    <!-- v0.2.33 BETA: Level 2 Full-Screen Weapon Detail w/ Live Octagonal 3D Preview -->
     <div class="settings-subpage" id="subpageWeaponDetail" aria-hidden="true">
       <div class="settings-subpage-head">
         <span class="tag" id="qwWeaponDetailTitle">WEAPON</span>
@@ -1005,12 +1095,22 @@
     <div class="ff-lb-hint" id="ffLbHint">Tap photo for full-screen zoom (98vw &times; 94dvh)</div>
   </div>
 </div>
-  <script src="./data.js?v=0.2.24"></script>
-  <script src="./audio.js?v=0.2.24"></script>
-  <script src="./watch3d.js?v=0.2.24"></script>
-  <script src="./collabs.js?v=0.2.24"></script>
-  <script src="./qwatch-ui.js?v=0.2.24"></script>
-  <script src="./app.js?v=0.2.24"></script>
+  <script src="./data.js?v=0.2.33"></script>
+  <script src="./audio.js?v=0.2.33"></script>
+  <script src="./watch3d.js?v=0.2.33"></script>
+  <script src="./collabs.js?v=0.2.33"></script>
+  <script src="./qwatch-ui.js?v=0.2.33"></script>
+  <script src="./app.js?v=0.2.33"></script>
 
+  <div id="jchHudEditorBar" role="toolbar" aria-label="Visual Layout Editor">
+    <label>Curve <input type="range" id="jchCurveRadiusSlider" min="12" max="56" step="1" value="38"><span id="jchCurveRadiusVal">38px</span></label>
+    <button type="button" class="btn sm" id="copyLayoutDefaultsBtn">Copy Defaults</button>
+    <button type="button" class="btn sm" id="resetLayoutEditorBtn">Reset</button>
+    <button type="button" class="btn primary sm" id="doneLayoutEditorBtn">Done</button>
+  </div>
+  <div class="jch-corner-bubble nw" data-corner="nw" aria-hidden="true"></div>
+  <div class="jch-corner-bubble ne" data-corner="ne" aria-hidden="true"></div>
+  <div class="jch-corner-bubble sw" data-corner="sw" aria-hidden="true"></div>
+  <div class="jch-corner-bubble se" data-corner="se" aria-hidden="true"></div>
 </body>
 </html>
