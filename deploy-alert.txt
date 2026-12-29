@@ -1,21 +1,12 @@
-🟢 Friend Hub Live (Clean Pass): v0.2.13 BETA 🟢
+🟡 Friend Hub Live (Bugs Patched): v0.2.24 BETA 🟡
 
-# BUILD_REPORT.md — J.A.R.V.I.S. Command Hub `v0.2.13 BETA`
+===== FILE: BUILD_REPORT.md =====
+# J.A.R.V.I.S. Command Hub — Build Report (`v0.2.24 BETA`, Friend Hub (Public))
 
-## Status Badge
-- **Release State:** 🟢 Clean Pass (`18/18 SMOKE_TEST_PASS`, Rule #12 Zip-Ban Verified)
-
-## Scope Check
-- **Status:** OPTIMAL (2/2 surgical tasks completed cleanly)
-
-## Task-by-Task Scorecard
-1. `[DONE]` **Strip `.github/` From Staging & Both `update.zip` Archives (Rule #12):** Excluded `.github/` from both `v0.2.13` and `public_v0.2.13` staging directories (fixing `GITHUB_TOKEN` `git push` rejection), updated `smoke-test.js` Test 18 to ban `.github/`, `.git/`, and `JARVIS_CODE_BUNDLE.txt`, and documented the strict `12` flat root files + `128` `assets/` rule in `ARCHITECTURE.md`.
-2. `[DONE]` **Verify `v0.2.12` Features, Bump to `v0.2.13 BETA` & Deploy:** Confirmed `JCH_THEME_PROFILES`, `playUiEvent`, `deploy_alert_007.mp3`, `deploy_alert_jarvis.mp3`, `playDeployUpdateAlert`, and `BUILD_REPORT` intact; bumped all `0.2.12` → `0.2.13` strings & `?v=0.2.13` cache-busters; passed `node --check` (`7/7`) and `smoke-test.js` (`18/18`); built and verified `140`-entry `update.zip` archives (`testzip() is None`, `0` banned entries); synced `JARVIS_CODE_BUNDLE_LIVE`; and deployed to both Rule #14 drop folders.
-
-## Bugs & Dead Code Caught
-- **Auto-Deploy Fix:** Removed `.github/` from `update.zip` so GitHub Actions `git push origin main` succeeds with standard `GITHUB_TOKEN` permissions.
-- **Dead-Code Gate:** `38/38` CSS `#id` selectors live (`0` dead).
-- **Asset Manifest:** `128/128` assets verified (`73` collabs + `33` pokemon + `18` audio + `1` root + `3` badges).
-
-## Open Follow-Ups
-- None. Both auto-deploy pipelines ready for clean `v0.2.13 BETA` push.
+- **Release:** `v0.2.24 BETA` (Bugs Patched)
+- **Edition:** Friend Hub (Public)
+- **Base Version:** `v0.2.22 BETA` (`v0.2.23` not present in Drive)
+- **Smoke Test:** `18/18 SMOKE_TEST_PASS` (`JCH_PATCHED=1`)
+- **CSS Dead-Code Gate:** `39/39` live `#id`s (`0` dead)
+- **Package Rule #12:** Strictly `12` flat root files + `128` `assets/` = `140` entries (`0` `.github/`, `.git/`, or `JARVIS_CODE_BUNDLE.txt`)
+- **Changes:** Built from `v0.2.22 BETA` (`v0.2.23` not in Drive). Tightened `isRightSideDetail` culling to `cosY < 0.35`, sealed PP7 core slide body `-0.106..0.083`, set PP7 `isBarrelHood` `detailOverlay: false` + `depthBias: -0.003`, and updated `makeEjectionPortCutaway()` to flush dark gunmetal bevel `[68, 76, 86]` (`depthBias: -0.003`, `noStroke: true`, KF7 `zWall = 0.0825`).
