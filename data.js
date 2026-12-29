@@ -1,6 +1,6 @@
-/* J.A.R.V.I.S. Command Hub v0.2.35 BETA — Data & Version Module */
+/* J.A.R.V.I.S. Command Hub v0.2.36 BETA — Data & Version Module */
 
-window.JCH_APP_VERSION = "v0.2.35 BETA";
+window.JCH_APP_VERSION = "v0.2.36 BETA";
 
 window.JCH_STORAGE_KEY_COLLABS = "jch_ff_collabs_v55";
 
@@ -113,7 +113,7 @@ window.JCH_STORAGE_KEY_OWNED = "jch_collab_owned_v28";
 
   const db = document.getElementById("detailBody");
   if (db) {
-    /* v0.2.35: MutationObserver removed — invoked deterministically inside openDetail("collab-chain", "wendys") */
+    /* v0.2.36: MutationObserver removed — invoked deterministically inside openDetail("collab-chain", "wendys") */
   }
   window._ensureWendysHolidayTile = _ensureWendysHolidayTile;
   window._WENDYS_HOLIDAY_BOX_DATA_V44C = WENDYS_HOLIDAY_BOX_DATA;
@@ -122,7 +122,7 @@ window.JCH_STORAGE_KEY_OWNED = "jch_collab_owned_v28";
 
 
 
-/* === v0.2.35 BETA: Extracted Static Data Constants (moved from app.js) === */
+/* === v0.2.36 BETA: Extracted Static Data Constants (moved from app.js) === */
 
 window.SCHEDULES = [
     {
@@ -738,7 +738,7 @@ window.DEFAULT_COLLABS = [
 
 
 
-/* === v0.2.35 BETA: Extracted Heavy Data & Base64 Image Payloads (from app.js) === */
+/* === v0.2.36 BETA: Extracted Heavy Data & Base64 Image Payloads (from app.js) === */
 
 window.FF_CHAIN_PROFILES = [
     {
@@ -1004,7 +1004,7 @@ window.HOME_ALONE_DATA = [
 ];
 
 
-// v0.2.35 BETA: Single-Source-of-Truth Theme & Audio Profile Registry
+// v0.2.36 BETA: Single-Source-of-Truth Theme & Audio Profile Registry
 window.JCH_THEME_PROFILES = {
   "007": {
     ambient: "bond-watch",
