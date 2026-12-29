@@ -8748,7 +8748,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         const _rTu = ov && ov.getAttribute("data-ratio"); if (_rTu !== "dynamic-expand" && _rTu !== "ambient-glow") return;
         const _expSec = parseFloat(localStorage.getItem("jch_intro_expand_sec_v1") || "7.3") || 7.3;
         const _trigSec = parseFloat(localStorage.getItem("jch_intro_expand_trig_v1") || "10.7") || 10.7;
-        const _riTrig = parseFloat(localStorage.getItem("jch_intro_rollin_trig_v1") || "0.0") || 0.0;
+        const _riTrig = parseFloat(localStorage.getItem("jch_intro_rollin_trig_v1") || "50.0") || 50.0;
         const _riSpeed = parseFloat(localStorage.getItem("jch_intro_rollin_speed_v1") || "7.3") || 7.3;
         const _dur = vid.duration || 61.5;
         const _t = vid.currentTime || 0;
@@ -8756,7 +8756,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         if (_vf && _vf.style) { _vf.style.setProperty("--m4-exp-dur", _expSec + "s"); _vf.style.setProperty("--m4-rollin-dur", _riSpeed + "s"); }
         ov.style.setProperty("--m4-exp-dur", _expSec + "s");
         ov.style.setProperty("--m4-rollin-dur", _riSpeed + "s");
-        const _rollInAt = _riTrig > 0 ? Math.max(_trigSec + 0.5, _dur - _riTrig) : Math.max(_trigSec + 2.0, _dur - (_riSpeed + 5.0));
+        const _rollInAt = (_riTrig > _trigSec) ? _riTrig : Math.max(_trigSec + 2.0, _dur - (_riSpeed + 4.0));
         if (_t >= _trigSec && _t < _rollInAt) {
           ov.classList.add("is-expanded");
         } else {
@@ -8958,7 +8958,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     _bindSlider("introHoldDelaySlider", "introHoldDelayVal", "jch_intro_hold_sec_v1", "1.5");
     _bindSlider("introExpandSpeedSlider", "introExpandSpeedVal", "jch_intro_expand_sec_v1", "7.3");
     _bindSlider("introExpandTrigSlider", "introExpandTrigVal", "jch_intro_expand_trig_v1", "10.7");
-    _bindSlider("introRollInTrigSlider", "introRollInTrigVal", "jch_intro_rollin_trig_v1", "0.0");
+    _bindSlider("introRollInTrigSlider", "introRollInTrigVal", "jch_intro_rollin_trig_v1", "50.0");
     _bindSlider("introRollInSpeedSlider", "introRollInSpeedVal", "jch_intro_rollin_speed_v1", "7.3");
     _syncExpVar();
   }
@@ -9500,25 +9500,49 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const pv = document.getElementById("m4vrikPreviewVideo");
     if (pv) { try { pv.pause(); } catch (_e) {} }
   }
+  function _syncPvScrub(pv) {
+    const ro = document.getElementById("m4vrikPreviewTimeReadout");
+    const sc = document.getElementById("m4vrikPreviewScrubSlider");
+    const dur = (pv && pv.duration && isFinite(pv.duration)) ? pv.duration : 61.5;
+    const cur = (pv && pv.currentTime && isFinite(pv.currentTime)) ? pv.currentTime : 0;
+    if (ro) ro.textContent = cur.toFixed(1) + "s / " + dur.toFixed(1) + "s";
+    if (sc) {
+      sc.max = dur.toFixed(1);
+      if (document.activeElement !== sc) sc.value = cur.toFixed(1);
+    }
+  }
+  function _evalPvExpand(pv) {
+    const box = document.getElementById("m4vrikRatioPreviewBox");
+    const _rPv = box && box.getAttribute("data-ratio");
+    if (_rPv !== "dynamic-expand" && _rPv !== "ambient-glow") { if (box) box.classList.remove("is-expanded"); return; }
+    const _expSec = parseFloat(localStorage.getItem("jch_intro_expand_sec_v1") || "7.3") || 7.3;
+    const _riTrig = parseFloat(localStorage.getItem("jch_intro_rollin_trig_v1") || "50.0") || 50.0;
+    const _riSpeed = parseFloat(localStorage.getItem("jch_intro_rollin_speed_v1") || "7.3") || 7.3;
+    const _dur = (pv && pv.duration && isFinite(pv.duration)) ? pv.duration : 61.5;
+    const _t = (pv && pv.currentTime && isFinite(pv.currentTime)) ? pv.currentTime : 0;
+    const _tr = parseFloat(localStorage.getItem("jch_intro_expand_trig_v1") || "10.7") || 10.7;
+    const _pf = document.getElementById("m4vrikPreviewFrame");
+    if (_pf && _pf.style) { _pf.style.setProperty("--m4-exp-dur", _expSec + "s"); _pf.style.setProperty("--m4-rollin-dur", _riSpeed + "s"); }
+    const _rollInAt = (_riTrig > _tr) ? _riTrig : Math.max(_tr + 2.0, _dur - (_riSpeed + 4.0));
+    if (_t >= _tr && _t < _rollInAt) box.classList.add("is-expanded");
+    else box.classList.remove("is-expanded");
+  }
   function _bindPv() {
     const pv = document.getElementById("m4vrikPreviewVideo");
     if (!pv || pv.dataset.v35Bound) return;
     pv.dataset.v35Bound = "1";
-    pv.addEventListener("timeupdate", function () {
-      const box = document.getElementById("m4vrikRatioPreviewBox");
-      const _rPv = box && box.getAttribute("data-ratio"); if (_rPv !== "dynamic-expand" && _rPv !== "ambient-glow") { if (box) box.classList.remove("is-expanded"); return; }
-      const _expSec = parseFloat(localStorage.getItem("jch_intro_expand_sec_v1") || "7.3") || 7.3;
-      const _riTrig = parseFloat(localStorage.getItem("jch_intro_rollin_trig_v1") || "0.0") || 0.0;
-      const _riSpeed = parseFloat(localStorage.getItem("jch_intro_rollin_speed_v1") || "7.3") || 7.3;
-      const _dur = pv.duration || 61.5;
-      const _t = pv.currentTime || 0;
-      const _tr = parseFloat(localStorage.getItem("jch_intro_expand_trig_v1") || "10.7") || 10.7;
-      const _pf = document.getElementById("m4vrikPreviewFrame");
-      if (_pf && _pf.style) { _pf.style.setProperty("--m4-exp-dur", _expSec + "s"); _pf.style.setProperty("--m4-rollin-dur", _riSpeed + "s"); }
-      const _rollInAt = _riTrig > 0 ? Math.max(_tr + 0.5, _dur - _riTrig) : Math.max(_tr + 2.0, _dur - (_riSpeed + 5.0));
-      if (_t >= _tr && _t < _rollInAt) box.classList.add("is-expanded");
-      else box.classList.remove("is-expanded");
-    });
+    pv.addEventListener("loadedmetadata", function () { _syncPvScrub(pv); _evalPvExpand(pv); });
+    pv.addEventListener("timeupdate", function () { _syncPvScrub(pv); _evalPvExpand(pv); });
+    const sc = document.getElementById("m4vrikPreviewScrubSlider");
+    if (sc && !sc.dataset.v54Bound) {
+      sc.dataset.v54Bound = "1";
+      sc.addEventListener("input", function () {
+        const v = parseFloat(sc.value) || 0;
+        try { pv.currentTime = v; } catch (_e) {}
+        _syncPvScrub(pv);
+        _evalPvExpand(pv);
+      });
+    }
   }
   document.addEventListener("click", function (ev) {
     const t = ev && ev.target;

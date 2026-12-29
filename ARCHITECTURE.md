@@ -399,3 +399,5 @@ On every release:
 - Bound `#m4vrikAmbientCanvas` and its zero-data `32x18` `requestAnimationFrame` sampler strictly to `data-ratio="ambient-glow"`, and updated both `timeupdate` listeners to expand/roll-in for both `dynamic-expand` and `ambient-glow`.
 - Kept `custom-borders` (`object-fit: fill !important;`) and both Roll-In sliders untouched.
 - Updated `smoke-test.js` Gate 18 assertions (`ambient-glow`, `#m4vrikAmbientCanvas`, `scale(1.25)`) and bumped `window.JCH_APP_VERSION = "v0.2.54 BETA"` & `?v=0.2.54`.
+
+- **v0.2.54 BETA (In-Place IMAX + Full Screen Cover + Live Scrubber):** Renamed `dynamic-expand` card to `IMAX` (`Replay IMAX`) with pure `#000000` `scale(1)` -> `scale(1.65)` and zero ambient film; fixed `fullscreen` (`#m4vrikVideoIntro` and `#m4vrikPreviewVideo`) to edge-to-edge `object-fit: cover !important;`; kept `ambient-glow` and `custom-borders` intact; added `#m4vrikPreviewTimeReadout` + `#m4vrikPreviewScrubSlider`; expanded `#introExpandTrigSlider` and `#introRollInTrigSlider` to full `0.0s`–`61.5s` (Roll-In default `50.0s` forward timestamp).

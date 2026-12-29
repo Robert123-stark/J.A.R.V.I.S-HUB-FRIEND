@@ -618,7 +618,8 @@
             <video id="m4vrikPreviewVideo" src="assets/video/m4vrik_ui_intro.mp4" poster="assets/video/m4vrik_ui_poster.jpg" muted playsinline webkit-playsinline loop preload="auto"></video>
           </div>
         </div>
-        <button type="button" class="btn sm" id="m4vrikPreviewReplayBtn">Replay Dynamic Expand</button>
+        <div class="m4vrik-preview-scrub" style="width:100%; display:flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:0.70rem; color:var(--cyan-soft);"><span id="m4vrikPreviewTimeReadout" style="min-width:86px;">0.0s / 61.5s</span><input type="range" id="m4vrikPreviewScrubSlider" min="0" max="61.5" step="0.1" value="8.5" style="flex:1;" aria-label="Preview video timeline scrubber"></div>
+        <button type="button" class="btn sm" id="m4vrikPreviewReplayBtn">Replay IMAX</button>
       </div>
       <div class="m4vrik-ratio-grid">
         <button type="button" class="m4vrik-ratio-card" data-intro-ratio="original-16-9"><strong>16:9 Original</strong><span>Standard widescreen</span></button>
@@ -626,7 +627,7 @@
         <button type="button" class="m4vrik-ratio-card" data-intro-ratio="classic-4-3"><strong>4:3 Classic CRT</strong><span>Vintage broadcast ratio</span></button>
         <button type="button" class="m4vrik-ratio-card" data-intro-ratio="square-1-1"><strong>1:1 Square Center</strong><span>Balanced centered box</span></button>
         <button type="button" class="m4vrik-ratio-card" data-intro-ratio="fullscreen"><strong>Full Screen (Edge-to-Edge)</strong><span>Full viewport edge-to-edge</span></button>
-        <button type="button" class="m4vrik-ratio-card" data-intro-ratio="dynamic-expand"><strong>Dynamic Expand</strong><span>16:9 &rarr; Full Screen &rarr; Revert</span></button>
+        <button type="button" class="m4vrik-ratio-card" data-intro-ratio="dynamic-expand"><strong>IMAX</strong><span>16:9 &rarr; Full Screen &rarr; Revert</span></button>
         <button type="button" class="m4vrik-ratio-card" data-intro-ratio="ambient-glow"><strong>Ambient Glow</strong><span>16:9 + Live Border Glow</span></button>
         <button type="button" class="m4vrik-ratio-card" data-intro-ratio="custom-borders"><strong>Custom Borders</strong><span>Long-press corner drag</span></button>
       </div>
@@ -641,11 +642,11 @@
         </div>
         <div class="m4vrik-timing-row">
           <label for="introExpandTrigSlider"><span>IMAX Trigger (s)</span><span id="introExpandTrigVal">10.7s</span></label>
-          <input type="range" id="introExpandTrigSlider" min="8.0" max="14.0" step="0.1" value="10.7">
+          <input type="range" id="introExpandTrigSlider" min="0.0" max="61.5" step="0.1" value="10.7">
         </div>
         <div class="m4vrik-timing-row">
-          <label for="introRollInTrigSlider"><span>Roll-In Start Time (s)</span><span id="introRollInTrigVal">0.0s</span></label>
-          <input type="range" id="introRollInTrigSlider" min="0.0" max="30.0" step="0.1" value="0.0">
+          <label for="introRollInTrigSlider"><span>Roll-In Start Time (s)</span><span id="introRollInTrigVal">50.0s</span></label>
+          <input type="range" id="introRollInTrigSlider" min="0.0" max="61.5" step="0.1" value="50.0">
         </div>
         <div class="m4vrik-timing-row">
           <label for="introRollInSpeedSlider"><span>Roll-In Speed (s)</span><span id="introRollInSpeedVal">7.3s</span></label>
