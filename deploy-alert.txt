@@ -1,2 +1,2 @@
-🟢 Friend Hub Live: v0.2.70 BETA 🟢
-Batch Split noted (4 coupled key-vault/contact/rule tasks executed in 1 cohesive pass)
+🟢 Friend Hub Live: v0.2.71 BETA 🟢
+Batch Split noted (4 coupled API/bundle tasks executed in 1 cohesive pass)
