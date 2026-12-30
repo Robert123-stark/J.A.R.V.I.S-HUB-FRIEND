@@ -1,6 +1,6 @@
-/* J.A.R.V.I.S. Command Hub v0.2.58 BETA — Data & Version Module */
+/* J.A.R.V.I.S. Command Hub v0.2.59 BETA — Data & Version Module */
 
-window.JCH_APP_VERSION = "v0.2.58 BETA";
+window.JCH_APP_VERSION = "v0.2.59 BETA";
 
 window.JCH_STORAGE_KEY_COLLABS = "jch_ff_collabs_v55";
 
@@ -122,7 +122,7 @@ window.JCH_STORAGE_KEY_OWNED = "jch_collab_owned_v28";
 
 
 
-/* === v0.2.58 BETA: Extracted Static Data Constants (moved from app.js) === */
+/* === v0.2.59 BETA: Extracted Static Data Constants (moved from app.js) === */
 
 window.SCHEDULES = [
     {
@@ -738,7 +738,7 @@ window.DEFAULT_COLLABS = [
 
 
 
-/* === v0.2.58 BETA: Extracted Heavy Data & Base64 Image Payloads (from app.js) === */
+/* === v0.2.59 BETA: Extracted Heavy Data & Base64 Image Payloads (from app.js) === */
 
 window.FF_CHAIN_PROFILES = [
     {
@@ -1004,7 +1004,7 @@ window.HOME_ALONE_DATA = [
 ];
 
 
-// v0.2.58 BETA: Single-Source-of-Truth Theme & Audio Profile Registry
+// v0.2.59 BETA: Single-Source-of-Truth Theme & Audio Profile Registry
 window.JCH_THEME_PROFILES = {
   "007": {
     ambient: "bond-watch",
