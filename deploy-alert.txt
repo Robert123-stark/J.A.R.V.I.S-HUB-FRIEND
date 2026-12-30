@@ -1,1 +1,2 @@
-🟢 Friend Hub Live: v0.2.66 BETA 🟢
+🟢 Friend Hub Live: v0.2.67 BETA 🟢
+Batch Split noted (5 coupled contact/badge tasks executed in 1 cohesive pass)
