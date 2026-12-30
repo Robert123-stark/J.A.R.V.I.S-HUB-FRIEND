@@ -416,8 +416,8 @@ const COUGAR_FACES = window.COUGAR_FACES = []
         out.push(...makeDiscX(0.292, cy, cz, S.rimR, 8, 1, S.rimCol).map(f => ({ ...f, ...rTag })));
         out.push(...makeDiscX(0.296, cy, cz, S.primerR, 6, 1, S.primerCol).map(f => ({ ...f, ...rTag, isCylinderPrimer: true, isCylinderLivePrimer: true })));
         out.push(...makeDiscX(0.296, cy, cz, S.primerR, 6, 1, [38, 30, 26]).map(f => ({ ...f, ...rTag, isCylinderPrimer: true, isCylinderSpentPrimer: true })));
-        out.push(...makeDiscX(-0.237, cy, cz, S.noseR, 8, -1, S.copperCol).map(f => ({ ...f, ...fTag, isCylinderFrontRecessed: true })));
-        out.push(...makeDiscX(-0.2375, cy, cz, S.primerR, 6, -1, S.tipCol).map(f => ({ ...f, ...fTag, isCylinderPrimer: true, isCylinderFrontRecessed: true })));
+        out.push(...makeDiscX(-0.236, cy, cz, S.noseR, 8, -1, S.copperCol).map(f => ({ ...f, ...fTag, isCylinderFrontRecessed: true })));
+        out.push(...makeDiscX(-0.2365, cy, cz, S.primerR, 6, -1, S.tipCol).map(f => ({ ...f, ...fTag, isCylinderPrimer: true, isCylinderFrontRecessed: true })));
       }
       return out;
     })())
@@ -540,8 +540,8 @@ const GRENADE_FACES = window.GRENADE_FACES = []
         out.push(...makeDiscX(0.351, cy, cz, S.rimR, 8, 1, S.rimCol).map(f => ({ ...f, ...rTag })));
         out.push(...makeDiscX(0.355, cy, cz, S.primerR, 6, 1, S.primerCol).map(f => ({ ...f, ...rTag, isCylinderPrimer: true, isCylinderLivePrimer: true })));
         out.push(...makeDiscX(0.355, cy, cz, S.primerR, 6, 1, [34, 38, 44]).map(f => ({ ...f, ...rTag, isCylinderPrimer: true, isCylinderSpentPrimer: true })));
-        out.push(...makeDiscX(-0.562, cy, cz, S.noseR, 8, -1, S.noseCol).map(f => ({ ...f, ...fTag, isCylinderFrontRecessed: true })));
-        out.push(...makeDiscX(-0.5625, cy, cz, S.primerR, 6, -1, S.tipCol).map(f => ({ ...f, ...fTag, isCylinderPrimer: true, isCylinderFrontRecessed: true })));
+        out.push(...makeDiscX(-0.560, cy, cz, S.noseR, 8, -1, S.noseCol).map(f => ({ ...f, ...fTag, isCylinderFrontRecessed: true })));
+        out.push(...makeDiscX(-0.5605, cy, cz, S.primerR, 6, -1, S.tipCol).map(f => ({ ...f, ...fTag, isCylinderPrimer: true, isCylinderFrontRecessed: true })));
       }
       return out;
     })())
@@ -804,7 +804,7 @@ window._jchLastMuzzleTipFn = function (gSpec) {
       _pushItem({
         kind: "projectile", projType: "grenade",
         x: gx0, y: gy0, z3d: pGF.z,
-        vx: vx, vy: vy, vz: guz * 0.05, g: 0.11, bounceCount: 0,
+        vx: vx, vy: vy, vz: guz * 0.05, g: 0.155, bounceCount: 0,
         projScale: Math.max(0.4, (scale / 48) * pGF.p),
         rot: Math.atan2(vy, vx), pitch3d: pitch3d, vr: 0,
         life: 1, decay: 0.014, emitTick: 0
@@ -892,7 +892,7 @@ window._jchLastMuzzleTipFn = function (gSpec) {
           y: Math.max(40, Math.min(260, bore.y)), z3d: bore.z,
           vx: bUx * (1.28 + i * 0.05),
           vy: bUy * 1.10 - 0.30,
-          g: 0.085,
+          g: 0.155,
           w: mgW, h: mgH,
           rot: Math.atan2(bUy, bUx), vrot: (Math.random() - 0.5) * 0.22,
           pitch3d: pitch3d, vpitch: (Math.random() - 0.5) * 0.16,
@@ -935,7 +935,7 @@ window._jchLastMuzzleTipFn = function (gSpec) {
         vx: isBottomChute ? (rUx * 0.30) : (rUx * 1.55),
         vy: isBottomChute ? 2.15 : (rUy * 1.55 - 1.75),
         vz: isBottomChute ? (rUz * 0.05) : (rUz * 0.14),
-        g: 0.085,
+        g: 0.155,
         w: dim.casingLen * scale * pRaw.p, h: dim.diam * scale * pRaw.p,
         rot: gunAngle, vrot: (Math.random() - 0.5) * 0.24,
         pitch3d: pitch3d, vpitch: (Math.random() - 0.5) * 0.16,

@@ -1,2 +1,2 @@
-🟢 Friend Hub Live: v0.2.76 BETA 🟢
-Batch Split noted (4 coupled timeline editor tasks executed in 1 cohesive pass)
+🟢 Friend Hub Live: v0.2.77 BETA 🟢
+Batch Split noted (4 coupled Intros gallery + 3D weapon fix tasks executed in 1 cohesive pass)
