@@ -1,2 +1,2 @@
-🟢 Friend Hub Live: v0.2.72 BETA 🟢
-Batch Split noted (5 coupled contact/AI/audio tasks executed in 1 cohesive pass)
+🟢 Friend Hub Live: v0.2.73 BETA 🟢
+Batch Split noted (4 coupled free-tier AI Studio tasks executed in 1 cohesive pass)
