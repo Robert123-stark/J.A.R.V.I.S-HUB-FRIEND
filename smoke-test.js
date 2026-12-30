@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * J.A.R.V.I.S. Command Hub — Automated Node VM Regression Test Suite (v0.2.67 BETA)
+ * J.A.R.V.I.S. Command Hub — Automated Node VM Regression Test Suite (v0.2.68 BETA)
  * Loads data.js -> audio.js -> watch3d.js -> collabs.js -> qwatch-ui.js -> app.js
  * and verifies boot, weapon fire/reload, all 6 hub tiles, McDonald's collab-chain back,
  * and dual-theme switching.
@@ -329,7 +329,7 @@ assert.strictEqual(missingDataImgs, 0, `Missing ${missingDataImgs} image(s) refe
 assert.ok(checkedDataImgs > 0, "Expected >0 image paths in data.js arrays");
 console.log(`PASS 10/10 audio+assets+data: 128/128 assets (73+33+18+1+3), ${checkedDataImgs}/${checkedDataImgs} data.js img paths OK, playBadgeSound('spider') & playPp7Shot() safe pre-decode`);
 
-// 11. TDC chamber helper & firing-pin-aligned reload plan assertions (v0.2.67 BETA)
+// 11. TDC chamber helper & firing-pin-aligned reload plan assertions (v0.2.68 BETA)
 assert.strictEqual(typeof sandbox.getTdcChamberSlot, "function", "window.getTdcChamberSlot must be a function");
 assert.strictEqual(sandbox.getTdcChamberSlot(0), 3, "getTdcChamberSlot(0) must return slot 3 (12 o'clock TDC)");
 assert.strictEqual(sandbox.getTdcChamberSlot(Math.PI / 3), 2, "getTdcChamberSlot(60deg CCW) must return slot 2");
@@ -353,7 +353,7 @@ if (typeof sandbox.clearWeaponReloadTimers === "function") sandbox.clearWeaponRe
 sandbox._jchMagnumReloadState = null; sandbox._jchReloadUntil = 0; sandbox._jchWeaponCycleUntil = 0;
 console.log("PASS 11/11 tdc+reload: getTdcChamberSlot(0)===3, fired slot 3='spent', reload plan aligned strictly to TDC slot");
 
-// 12. Master v0.2.67 BETA gates: post-shot hold stamp, reload spam guard, bolt-cycle lockout, pure MP3 spin, geometry audit
+// 12. Master v0.2.68 BETA gates: post-shot hold stamp, reload spam guard, bolt-cycle lockout, pure MP3 spin, geometry audit
 assert.strictEqual(typeof sandbox.isWeaponBoltCycling, "function", "window.isWeaponBoltCycling must be a function");
 assert.strictEqual(typeof sandbox.sanitizeWeaponMesh, "function", "window.sanitizeWeaponMesh must be a function");
 sandbox.setQwatchGunIndex(0);
@@ -433,7 +433,7 @@ const _kf7Occluders = _kf7.faces.filter(f => {
   const xs = f.pts.map(p => p[0]), ys = f.pts.map(p => p[1]), zs = f.pts.map(p => p[2]);
   return Math.max(...xs) >= 0.04 && Math.min(...xs) <= 0.54 && Math.max(...ys) >= -0.630 && Math.min(...ys) <= -0.505 && Math.max(...zs) >= 0.086;
 });
-// v0.2.67 BETA: Zero KF7 outer/cover quads inside open port window (x:0.06..0.52, y:-0.620..-0.515, z>0.05)
+// v0.2.68 BETA: Zero KF7 outer/cover quads inside open port window (x:0.06..0.52, y:-0.620..-0.515, z>0.05)
 const _kf7WinOccluders = _kf7.faces.filter(f => {
   if (!f || f.detailOverlay || f.isEjectionPort || f.isWeaponBolt || f.isDustCover || f.isKf7Magazine || f.isChamberRound) return false;
   const xs = f.pts.map(p => p[0]), ys = f.pts.map(p => p[1]), zs = f.pts.map(p => p[2]);
@@ -450,7 +450,7 @@ assert.strictEqual(_kf7WinOccluders.length, 0, `Found ${_kf7WinOccluders.length}
   }
   assert.ok(g.faces.some(f => f && f.isDustCover === true), `${title} must have isDustCover: true stainless faces`);
 });
-// v0.2.67 BETA extra assertions: depthBias order, noStroke flags, RC-P90 clean top mag bed & +Y belly port
+// v0.2.68 BETA extra assertions: depthBias order, noStroke flags, RC-P90 clean top mag bed & +Y belly port
 const _pp7 = sandbox.GUN_SPECS.find(x => x.title === "PP7 (SILENCED)");
 assert.ok(_pp7.faces.filter(f => f && f.isSilencer).every(f => f.noStroke === true), "PP7 silencer faces must have noStroke: true");
 assert.ok(sandbox.GUN_SPECS.find(x => x.title === "PP7 (SILENCED)").faces.filter(f => f && f.isBarrelHood === true).every(f => f.noStroke === true && (f.base[0] === 148 || f.base[0] === 126)), "PP7 satin-steel dust cover must have noStroke: true (zero bright sticker outline)");
@@ -473,7 +473,7 @@ const _p90Floating = _p90.faces.filter(f => f && f.col && f.col[0] === 54 && f.c
 assert.strictEqual(_p90Floating.length, 0, "RC-P90 must have 0 floating top boxes above mag channel");
 const _p90PortYs = _p90.faces.filter(f => f && f.isChamberRound).flatMap(f => f.pts.map(p => p[1]));
 assert.ok(Math.min(..._p90PortYs) >= 0.11, "RC-P90 ejection port must sit strictly on +Y underside belly chute");
-// v0.2.67 BETA extra checks:
+// v0.2.68 BETA extra checks:
 // 1. All vertices across all 12 weapons are finite numbers
 sandbox.GUN_SPECS.forEach(g => {
   g.faces.forEach(f => {
@@ -555,7 +555,7 @@ assert.ok(_kf7.faces.some(f => f && f.isKf7RearWall === true && f.depthBias === 
   assert.ok(fs.existsSync(path.join(dir, b)), `Missing contact badge image: ${b}`);
 });
 
-// v0.2.67 BETA: keyboard_tapping.mp3 >5KB + calibrated 512x512 contact badges >5KB
+// v0.2.68 BETA: keyboard_tapping.mp3 >5KB + calibrated 512x512 contact badges >5KB
 const _ktPath = path.join(dir, "assets/audio/keyboard_tapping.mp3");
 assert.ok(fs.existsSync(_ktPath) && fs.statSync(_ktPath).size > 5000, "keyboard_tapping.mp3 must exist and be >5KB");
 assert.ok(audioSrc.includes('keyboard_tapping: "assets/audio/keyboard_tapping.mp3"'), "audio.js must register keyboard_tapping in JCH_AUDIO");
@@ -575,7 +575,7 @@ assert.ok(typeof sandbox.jchImportFullCollabProfile === "function", "collabs.js 
 assert.ok(appSrc.includes("if (face.isBarrelHood === true && (_isPp7Sil || _isDd44) && _slideTravel > 0.18) return null;"), "PP7 & DD44 dust covers must hide once _slideTravel > 0.18");
 assert.ok(_quiSrc16.includes("_schedAutoDeadboltCycle("), "qwatch-ui.js must run unified post-mag deadbolt cycle");
 assert.ok(!appSrc.includes("lx += _slideTravel * 0.85;"), "PP7 & DD44 must slide 1:1 via isSlidePart: true (zero 0.85x extra offset)");
-// v0.2.67 BETA: PP7 oval() +Z outward winding (ux*vy - uy*vx > 0) & KF7 internal bolt has no detailOverlay override
+// v0.2.68 BETA: PP7 oval() +Z outward winding (ux*vy - uy*vx > 0) & KF7 internal bolt has no detailOverlay override
 const _pp7Dcs = _pp7.faces.filter(f => f && f.isDustCover === true && f.isBarrelHood === true && f.pts.length === 4);
 assert.ok(_pp7Dcs.length >= 2, "PP7 must have >=2 brushed stainless dust cover quads");
 _pp7Dcs.forEach(f => {
@@ -725,11 +725,11 @@ console.log("PASS 17/17 v0.2.56-stark-boot-unlock+webgl-z-sign+kf7-0.36-76ms: AL
     assert.ok(appSrc.includes("M4VRIK UI") && typeof sandbox.playM4vrikBrandIntro === "function" && appSrc.includes("window._jchBrandIntroPlaying") && _html18.includes('poster="assets/video/m4vrik_ui_poster.jpg"') && fs.existsSync(path.join(dir, "assets/video/m4vrik_ui_poster.jpg")) && _html18.includes('id="m4vrikStartBtn"') && !_html18.includes("m4vrikTapSoundPill") && !_css18.includes("m4vrikTapSoundPill") && !appSrc.includes("m4vrikTapSoundPill") && !_html18.includes("TAP FOR SOUND") && !appSrc.includes("TAP FOR SOUND") && _css18.includes("transition: opacity 0.45s") && appSrc.includes("_syncSavedThemeUnderlay") && fs.readFileSync(path.join(dir, "qwatch-ui.js"), "utf8").includes("window._jchBrandIntroPlaying"), "Private build must define window.playM4vrikBrandIntro with uncropped contain, 0.45s crossfade & saved theme sync and window._jchBrandIntroPlaying audio gate");
     assert.ok(_css18.includes("top: max(14px, env(safe-area-inset-top));") && _css18.includes("right: max(14px, env(safe-area-inset-right));") && _css18.includes("z-index: 1000005;"), "#m4vrikSkipBtn must be positioned top-right clearing notch");
   } else {
-    // v0.2.67 BETA: Explicit user override — BOTH Private and Public include full M4VRIK UI video intro & #subpageM4vrikIntro
-    // v0.2.67 BETA: Both Private and Public include assets/video/m4vrik_ui_intro.mp4
+    // v0.2.68 BETA: Explicit user override — BOTH Private and Public include full M4VRIK UI video intro & #subpageM4vrikIntro
+    // v0.2.68 BETA: Both Private and Public include assets/video/m4vrik_ui_intro.mp4
   }
   
-  // v0.2.67 BETA checks: bore doubleSided:false, PP7 pocket depthBias:0, KF7 internal bolt maxZ<=0.070 depthBias:0, 007 .boot-beam hidden
+  // v0.2.68 BETA checks: bore doubleSided:false, PP7 pocket depthBias:0, KF7 internal bolt maxZ<=0.070 depthBias:0, 007 .boot-beam hidden
   const _w3_22 = fs.readFileSync(path.join(dir, "watch3d.js"), "utf8");
   assert.ok(_w3_22.includes("isMuzzleBore: true, doubleSided: false") && _w3_22.includes("isMuzzleCrown: true, doubleSided: false"), "makeBoreHoleX must use doubleSided: false");
   assert.ok(_w3_22.includes("isPocketWall: true, isEjectionPort: true, detailOverlay: false, noStroke: true, depthBias: 0"), "PP7 isPocketWall must use depthBias: 0");
@@ -748,7 +748,7 @@ console.log("PASS 17/17 v0.2.56-stark-boot-unlock+webgl-z-sign+kf7-0.36-76ms: AL
       assert.ok(!_html18.includes(_rid) && !_css18.includes(_rid) && !appSrc.includes(_rid), "Public build must remove video setting ID: " + _rid);
     }
   }
-    // v0.2.67 BETA assertions: DD44 chamber over mag (ejectX=0.15), KF7 port over mag (ejectX=0.29), caches.delete reload
+    // v0.2.68 BETA assertions: DD44 chamber over mag (ejectX=0.15), KF7 port over mag (ejectX=0.29), caches.delete reload
   assert.ok(appSrc.includes("caches.delete(k)"), "_showLiveUpdateBanner must clear caches before reload");
   assert.strictEqual(sandbox.GUN_SPECS.find(g => g.short === "DD44").ejectX, 0.15, "DD44 ejectX must sit at 0.15 over magazine");
   assert.strictEqual(sandbox.GUN_SPECS.find(g => g.short === "KF7").ejectX, 0.29, "KF7 ejectX must sit at 0.29 over magazine");
@@ -757,13 +757,13 @@ console.log("PASS 17/17 v0.2.56-stark-boot-unlock+webgl-z-sign+kf7-0.36-76ms: AL
   console.log(`PASS 18/18 dead-code-gate+boot-wait+uplinks-audio: ${_cssIds18.size}/${_cssIds18.size} CSS #ids live (0 dead), 0 boot auto-dismiss timers, AudioBuffer double-tick OK`);
 }
 
-// ── v0.2.67 BETA: Synced deploy-alert.txt generator + Tap-to-Boot order assertions ──
+// ── v0.2.68 BETA: Synced deploy-alert.txt generator + Tap-to-Boot order assertions ──
 {
   assert.ok(appSrc.includes("./deploy-alert.txt?t="), "initLiveDeploymentDetector must fetch ./deploy-alert.txt?t=");
   assert.ok(appSrc.includes("Step 1 Standby — do NOT auto-start boot sequence"), "Boot must wait in Standby until #bootEngageBtn tap");
   const _dataSrcAlert = fs.readFileSync(path.join(dir, "data.js"), "utf8");
   const _verMatch = _dataSrcAlert.match(/window\.JCH_APP_VERSION\s*=\s*["']([^"']+)["']/);
-  const _verStr = _verMatch ? _verMatch[1] : "v0.2.67 BETA";
+  const _verStr = _verMatch ? _verMatch[1] : "v0.2.68 BETA";
   const _isPub = (process.env.JCH_EDITION === "public") || dir.includes("public_");
   const _hubName = _isPub ? "Friend Hub" : "Personal Hub";
   const _patched = process.env.JCH_PATCHED === "1";
