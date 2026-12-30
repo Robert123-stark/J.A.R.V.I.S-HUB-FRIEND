@@ -1,4 +1,4 @@
-/* J.A.R.V.I.S. Command Hub v0.2.78 BETA — Consolidated Stylesheet */
+/* J.A.R.V.I.S. Command Hub v0.2.79 BETA — Consolidated Stylesheet */
 
 :root {
     --bg: #060a11;
@@ -5092,7 +5092,7 @@ body.theme-007 #qwatchHubLayout,
 .pkbox-name { font-size: 0.70rem; font-weight: 700; color: var(--text); }
 .pkbox-badge { font-family: var(--font-mono); font-size: 0.55rem; font-weight: 700; color: var(--muted); }
 .pkbox-card.is-owned .pkbox-badge { color: #4ef56e; }
-/* v0.2.78 BETA: Duplicate screen-2 canvas rule removed */
+/* v0.2.79 BETA: Duplicate screen-2 canvas rule removed */
 
 .ff-owned-item, .m26-card, .pkbox-card { cursor: default !important; }
 button.ff-owned-badge, button.m26-sbadge, button.pkbox-badge {
@@ -5325,7 +5325,7 @@ body.theme-007 .toolbar-row { order: 6 !important; }
 .qw-center-watch-wrap[data-qw-screen="2"] .qw-crt-screen-panel[data-screen="2"] { display: flex !important;  }
 
 .qw-center-watch-wrap[data-qw-screen="0"] #pp7Canvas3D { opacity: 1 !important; }
-/* v0.2.78 BETA: Duplicate screen-2 canvas rule removed */
+/* v0.2.79 BETA: Duplicate screen-2 canvas rule removed */
 
 .ff-item-thumb,
 .m26-card img,
@@ -6009,7 +6009,7 @@ body.theme-007 .hud-header .brand-sub {
     margin: 0 0 12px 0 !important;
   }
 
-  /* v0.2.78 BETA: orphaned qwTvPowerOnInner fragment removed */
+  /* v0.2.79 BETA: orphaned qwTvPowerOnInner fragment removed */
   body.theme-007 #mainContent,
   body.theme-007 #mainContent {
     display: flex !important;
@@ -6040,7 +6040,7 @@ body.theme-007 .hud-header .brand-sub {
   body.theme-007 #sortModeBanner,
   body.theme-007 #sortModeBanner { order: 4 !important; }
 
-  /* === v0.2.78 BETA: Item 19 remove bottom Search Bar + Item 4 long-press drag/swap styling === */
+  /* === v0.2.79 BETA: Item 19 remove bottom Search Bar + Item 4 long-press drag/swap styling === */
   .toolbar-row {
     display: none !important;
   }
@@ -6056,7 +6056,7 @@ body.theme-007 .hud-header .brand-sub {
     box-shadow: 0 12px 28px rgba(78, 245, 110, 0.32) !important;
   }
 
-/* === v0.2.78 BETA: Persistent Open Folder Header, Explicit Close/Minimize Button, Instant Shelf Highlight & 60fps Perf === */
+/* === v0.2.79 BETA: Persistent Open Folder Header, Explicit Close/Minimize Button, Instant Shelf Highlight & 60fps Perf === */
 
 #detailBody .jch-open-folder-title {
   font-family: var(--font-mono);
@@ -6092,7 +6092,7 @@ body.theme-007 #detailBody .jch-open-folder-title {
   will-change: transform;
 }
 
-/* === v0.2.78 BETA: Unmistakable Instant Display Shelf Status & Active Flash Ring === */
+/* === v0.2.79 BETA: Unmistakable Instant Display Shelf Status & Active Flash Ring === */
 .jch-shelf-slot.is-owned {
   opacity: 1 !important;
   filter: none !important;
@@ -6118,7 +6118,7 @@ body.theme-007 #detailBody .jch-open-folder-title {
   transition: transform 0.16s ease, box-shadow 0.16s ease !important;
 }
 
-/* === v0.2.78 BETA: Pattern A (folderPath) Sticky Top Nav Bar & Strict Single-Node View === */
+/* === v0.2.79 BETA: Pattern A (folderPath) Sticky Top Nav Bar & Strict Single-Node View === */
 
 #detailBody .ff-subtile.is-folder-hidden {
   display: none !important;
@@ -6140,7 +6140,7 @@ body.theme-007 #detailBody .jch-open-folder-title {
   display: none !important;
 }
 
-/* === v0.2.78 BETA: Strict Single-Node Folder Isolation & Non-Cropping Master Shelf === */
+/* === v0.2.79 BETA: Strict Single-Node Folder Isolation & Non-Cropping Master Shelf === */
 #detailBody.jch-in-folder .ff-subtile.is-folder-hidden,
 #detailBody.jch-in-folder > .ff-subtile-list > .ff-subtile:not(.is-folder-active):not(.is-folder-ancestor) {
   display: none !important;
@@ -6186,7 +6186,7 @@ body.theme-007 #detailBody .jch-open-folder-title {
   padding: 3px;
 }
 
-/* === v0.2.78 BETA: Wrap Master Display Shelf (Zero Horizontal Scrolling) === */
+/* === v0.2.79 BETA: Wrap Master Display Shelf (Zero Horizontal Scrolling) === */
 #detailBody .jch-shelf-rows {
   display: flex;
   flex-direction: column;
@@ -6226,25 +6226,25 @@ body.theme-007 #detailBody .jch-open-folder-title {
   object-position: center !important;
 }
 
-/* === v0.2.78 BETA: Blank Skipped Row Spacer Between Shelf Categories === */
+/* === v0.2.79 BETA: Blank Skipped Row Spacer Between Shelf Categories === */
 .jch-shelf-spacer { height: 20px; width: 100%; flex: 0 0 20px; }
 
-/* === v0.2.78 BETA: Zero shadow / filter on #pp7Canvas3D === */
+/* === v0.2.79 BETA: Zero shadow / filter on #pp7Canvas3D === */
 #pp7Canvas3D { box-shadow: none !important; filter: none !important; }
 
-/* === v0.2.78 BETA: Hide SKIP slots on both Display Shelf & Master Display Shelf === */
+/* === v0.2.79 BETA: Hide SKIP slots on both Display Shelf & Master Display Shelf === */
 .jch-shelf-slot.is-skip {
   display: none !important;
 }
 
-/* === v0.2.78 BETA: Interactive Tap-to-Reload Ammo Counter === */
+/* === v0.2.79 BETA: Interactive Tap-to-Reload Ammo Counter === */
 .qw-ammo-readout {
   pointer-events: auto !important;
   cursor: pointer !important;
   z-index: 10 !important;
 }
 
-/* === v0.2.78 BETA: Standardized NEED / OWNED / SKIP Pill Buttons === */
+/* === v0.2.79 BETA: Standardized NEED / OWNED / SKIP Pill Buttons === */
 .ff-owned-badge,
 .m26-sbadge,
 .pkbox-badge,
@@ -6286,14 +6286,14 @@ body.theme-007 #detailBody .jch-open-folder-title {
   color: #fca5a5 !important;
 }
 
-/* === v0.2.78 BETA: Strict 2x3 6-Tile Grid === */
+/* === v0.2.79 BETA: Strict 2x3 6-Tile Grid === */
 #qwatchHubLayout .qw-6tile-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
-/* === v0.2.78 BETA: Mobile Touch Responsiveness & Placeholder Slabs === */
+/* === v0.2.79 BETA: Mobile Touch Responsiveness & Placeholder Slabs === */
 .qw-side-tile,
 .qw-ammo-readout,
 .ff-owned-badge,
@@ -6311,7 +6311,7 @@ body.theme-007 #detailBody .jch-open-folder-title {
   z-index: 12 !important;
 }
 
-/* === v0.2.78 BETA: 3-Screen Q-Watch & 4 Clickable CRT Sub-Menus === */
+/* === v0.2.79 BETA: 3-Screen Q-Watch & 4 Clickable CRT Sub-Menus === */
 .qw-center-watch-wrap[data-qw-screen="1"] .qw-crt-screen-panel[data-screen="1"],
 .qw-center-watch-wrap[data-qw-screen="2"] .qw-crt-screen-panel[data-screen="2"] {
   display: flex !important;
@@ -6324,7 +6324,7 @@ body.theme-007 #detailBody .jch-open-folder-title {
   color: #9effa7; font-family: var(--font-mono); font-size: 0.62rem; font-weight: 700; cursor: pointer;
 }
 
-/* === v0.2.78 BETA: Canonical Single-Path Styles === */
+/* === v0.2.79 BETA: Canonical Single-Path Styles === */
 .qw-hub-layout {
   display: flex;
   flex-direction: column;
@@ -6448,7 +6448,7 @@ body.theme-007 #jarvisArcCenterpiece { display: none !important; }
   background: rgba(51, 65, 85, 0.35);
   color: #94a3b8;
   text-decoration: line-through;
-}/* === v0.2.78 BETA: Canonical body.theme-007 Variables === */
+}/* === v0.2.79 BETA: Canonical body.theme-007 Variables === */
 body.theme-007 {
   --bg-0: #040b06;
   --bg-1: #08160c;
@@ -6456,7 +6456,7 @@ body.theme-007 {
   --accent-rgb: 78, 245, 110;
 }
 
-/* === v0.2.78 BETA: Locked 6-Tile Grid (2-col mobile, 3-col desktop, both themes) === */
+/* === v0.2.79 BETA: Locked 6-Tile Grid (2-col mobile, 3-col desktop, both themes) === */
 body.theme-007 #qw6TileGrid,
 body.theme-jarvis #qw6TileGrid,
 .qw-6tile-grid {
@@ -6483,7 +6483,7 @@ body.theme-jarvis [data-open-kind="gmail-unified"] {
   opacity: 1 !important;
 }
 
-/* ══ v0.2.78 BETA: High-Contrast Gmail Safeguard Action Links & Full-Area Total Inbox Clickability ══ */
+/* ══ v0.2.79 BETA: High-Contrast Gmail Safeguard Action Links & Full-Area Total Inbox Clickability ══ */
 #detailModal[data-active-kind="safeguard"] .email-link-row,
 #detailModal[data-active-kind="gmail-unified"] .email-link-row,
 #detailModal[data-active-kind="total-inbox-safeguard"] .email-link-row {
@@ -6540,7 +6540,7 @@ body.theme-jarvis [data-open-kind="gmail-unified"] {
   pointer-events: none !important;
 }
 
-/* ══ v0.2.78 BETA: Silky-Smooth 60fps Q-Watch GPU FLIP Zoom & Seamless Handoff ══ */
+/* ══ v0.2.79 BETA: Silky-Smooth 60fps Q-Watch GPU FLIP Zoom & Seamless Handoff ══ */
 .app-shell {
   transition: none;
   will-change: opacity, transform;
@@ -6554,16 +6554,16 @@ body.boot-locked .app-shell {
 #bootOverlay {
   isolation: isolate;
 }
-/* v0.2.78 BETA Part A2: redundant #bootOverlay::after removed */
-/* v0.2.78 BETA: keep #bootOverlay opaque during zoom */
-/* v0.2.78 BETA: keep #bootOverlay::after opaque during zoom */
+/* v0.2.79 BETA Part A2: redundant #bootOverlay::after removed */
+/* v0.2.79 BETA: keep #bootOverlay opaque during zoom */
+/* v0.2.79 BETA: keep #bootOverlay::after opaque during zoom */
 
 #qwBootWatchWrap {
   will-change: transform;
   backface-visibility: hidden;
 }
 
-/* v0.2.78 BETA: Zero-flash pre-paint cold boot for both themes */
+/* v0.2.79 BETA: Zero-flash pre-paint cold boot for both themes */
 html.init-007, html.init-007 body { background: #000000 !important; color: #7bff94 !important; }
 html.init-007 body.boot-locked .app-shell { opacity: 0 !important; visibility: visible !important; }
 html.init-007 #bootOverlay { background: #000000 !important; }
@@ -6576,7 +6576,7 @@ html.init-007 #bootOverlay .boot-progress-wrap,
 html.init-007 #bootOverlay #qwBootWatchWrap,
 html.init-007 #bootOverlay .qw-boot-crt-inner { display: flex !important; opacity: 1 !important; visibility: visible !important; }
 
-/* v0.2.78 BETA BUG 10: Zero cold-boot flash + 007 TV power-off -> zoom -> TV power-on choreography */
+/* v0.2.79 BETA BUG 10: Zero cold-boot flash + 007 TV power-off -> zoom -> TV power-on choreography */
 html.init-007 #jarvisArcCenterpiece { display: none !important; }
 body.boot-locked .app-shell { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
 
@@ -6602,7 +6602,7 @@ body.boot-locked .app-shell { visibility: hidden !important; opacity: 0 !importa
   opacity: 0 !important;
 }
 
-/* === v0.2.78 BETA: Unified 007 Q-Watch CRT Power Off/On Choreography === */
+/* === v0.2.79 BETA: Unified 007 Q-Watch CRT Power Off/On Choreography === */
 html.init-007 #bootOverlay #qwBootCrtStatus,
 html.init-007 #bootOverlay .qw-boot-crt-inner {
   display: flex !important;
@@ -6641,7 +6641,7 @@ html.init-007 #bootOverlay #qwBootCrtStatus {
   transition: none !important;
 }
 
-/* === v0.2.78 BETA: Consolidated Staggered CRT TV Power-On Reveal === */
+/* === v0.2.79 BETA: Consolidated Staggered CRT TV Power-On Reveal === */
 @keyframes qwTvPowerOnLine {
   0%   { transform: scaleX(0.06) scaleY(0.02); opacity: 0.45; }
   55%  { transform: scaleX(1.03) scaleY(1); filter: brightness(1.35); opacity: 1; }
@@ -6661,7 +6661,7 @@ html.init-007 #bootOverlay #qwBootCrtStatus {
   animation: qwTvPowerOnContent 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.09s both !important;
 }
 
-/* === v0.2.78 BETA Section 3: Zero Long-Press Selection, Copy Popups & Touch Lock During Tile Sort === */
+/* === v0.2.79 BETA Section 3: Zero Long-Press Selection, Copy Popups & Touch Lock During Tile Sort === */
 #qwatchInteractiveWrap,
 #qwatchInteractiveWrap *,
 .qw-6tile-grid,
@@ -6676,25 +6676,25 @@ html.init-007 #bootOverlay #qwBootCrtStatus {
   touch-action: none !important;
 }
 
-/* === v0.2.78 BETA Section 1: Center Background 3D Gun on Q-Watch Screens 1 & 2 === */
+/* === v0.2.79 BETA Section 1: Center Background 3D Gun on Q-Watch Screens 1 & 2 === */
 #qwatchInteractiveWrap[data-qw-screen="1"] #pp7Canvas3D,
 #qwatchInteractiveWrap[data-qw-screen="2"] #pp7Canvas3D {
   transform: translate(-50%, -50%) scale(1) !important;
 }
 
-/* === v0.2.78 BETA Section 2: Stationary Octagonal Fuzz Lock === */
+/* === v0.2.79 BETA Section 2: Stationary Octagonal Fuzz Lock === */
 .qw-crt-static-overlay {
   transform: translate(-50%, -50%) !important;
   clip-path: polygon(22% 4%, 78% 4%, 96% 22%, 96% 78%, 78% 96%, 22% 96%, 4% 78%, 4% 22%) !important;
 }
 
-/* === v0.2.78 BETA Section 4: Hide toast during boot lock === */
+/* === v0.2.79 BETA Section 4: Hide toast during boot lock === */
 body.boot-locked #toast { display: none !important; }
 
-/* === v0.2.78 BETA Part A: Zero-reflow boot lock === */
+/* === v0.2.79 BETA Part A: Zero-reflow boot lock === */
 body.boot-locked .app-shell { visibility: visible !important; opacity: 0 !important; transform: none !important; transition: none !important; pointer-events: none !important; }
 
-/* === v0.2.78 BETA Section 1: Boot Version Badge & Immediate Engage Button Hide === */
+/* === v0.2.79 BETA Section 1: Boot Version Badge & Immediate Engage Button Hide === */
 #bootOverlay .boot-version-tag {
   display: block !important;
   visibility: visible !important;
@@ -6729,7 +6729,7 @@ html.init-007 #bootOverlay .boot-version-tag,
   box-shadow: none;
 }
 
-/* === v0.2.78 BETA: 2-Level Full-Screen Weapon Settings & Live Octagonal CRT Preview === */
+/* === v0.2.79 BETA: 2-Level Full-Screen Weapon Settings & Live Octagonal CRT Preview === */
 #subpageWeaponList .weapon-list-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -6814,7 +6814,7 @@ body:not(.theme-007) .weapon-settings-card:active {
   white-space: nowrap;
 }
 
-/* === v0.2.78 BETA: Universal Top-Right Back Button Across All Menus & Weapon Subpages === */
+/* === v0.2.79 BETA: Universal Top-Right Back Button Across All Menus & Weapon Subpages === */
 .detail-head,
 .settings-subpage-head {
   display: flex !important;
@@ -6850,7 +6850,7 @@ body:not(.theme-007) .weapon-settings-card:active {
   z-index: 25 !important;
 }
 
-/* === v0.2.78 BETA: Pixel-Identical Top-Right Back Button & Elevated Z-Index Stack === */
+/* === v0.2.79 BETA: Pixel-Identical Top-Right Back Button & Elevated Z-Index Stack === */
 #detailModal { z-index: 2147482000 !important; }
 .settings-subpage { z-index: 2147482500 !important; }
 #subpageWeaponList,
@@ -6901,7 +6901,7 @@ body:not(.theme-007) .weapon-settings-card:active {
   z-index: 35 !important;
 }
 
-/* v0.2.78 BETA: Permanent subtle powered-on CRT luminance micro-flicker (periodic distortion glitch untouched) */
+/* v0.2.79 BETA: Permanent subtle powered-on CRT luminance micro-flicker (periodic distortion glitch untouched) */
 @keyframes qwCrtPowerFlicker {
   0%, 100% { opacity: 1; }
   22% { opacity: 0.975; }
@@ -6915,7 +6915,7 @@ body.theme-007.crt-enabled .qw-crt-scan-overlay,
   will-change: opacity;
 }
 
-/* v0.2.78 BETA: Transmission Uplinks Filter Bar, '+' Drawer & Circular Neon-Ring Photo Badges */
+/* v0.2.79 BETA: Transmission Uplinks Filter Bar, '+' Drawer & Circular Neon-Ring Photo Badges */
 .uplinks-toolbar {
   display: flex;
   align-items: center;
@@ -6967,7 +6967,7 @@ body.theme-007.crt-enabled .qw-crt-scan-overlay,
 .uplink-card.ring-red { border-color: rgba(239, 68, 68, 0.42); }
 .uplink-card.ring-blue { border-color: rgba(56, 189, 248, 0.42); }
 
-/* v0.2.78 BETA: In-App '+ Add Collab / Photo' Importer Drawer */
+/* v0.2.79 BETA: In-App '+ Add Collab / Photo' Importer Drawer */
 .collabs-toolbar {
   display: flex;
   align-items: center;
@@ -6991,7 +6991,7 @@ body.theme-007.crt-enabled .qw-crt-scan-overlay,
   background: rgba(8, 16, 28, 0.85);
 }
 
-/* v0.2.78 BETA: Single-Ring Pre-Ringed Contact Badges + AI Squad Terminal */
+/* v0.2.79 BETA: Single-Ring Pre-Ringed Contact Badges + AI Squad Terminal */
 .uplink-badge-img {
   object-position: center 20% !important;
   background: #05080f !important;
@@ -7020,7 +7020,7 @@ body.theme-007.crt-enabled .qw-crt-scan-overlay,
 .squad-meta input { flex: 1; min-width: 140px; }
 body.theme-007 .squad-bot { color: #7bff94; }
 
-/* v0.2.78 BETA: Rule #13 — Full-screen collab folders with zero nested box outlines */
+/* v0.2.79 BETA: Rule #13 — Full-screen collab folders with zero nested box outlines */
 .ff-subtile.is-folder-ancestor,
 .ff-subtile.is-folder-active {
   border: none !important;
@@ -7031,7 +7031,7 @@ body.theme-007 .squad-bot { color: #7bff94; }
 }
 .ai-squad-fullscreen { width: 100%; }
 
-/* v0.2.78 BETA: Google-Style Voice-to-Text Mic, Equalizer Bar & Quick Chips */
+/* v0.2.79 BETA: Google-Style Voice-to-Text Mic, Equalizer Bar & Quick Chips */
 .squad-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
 .squad-copy-btn { margin-left: 6px; vertical-align: middle; font-size: 0.68rem; padding: 2px 6px; }
 .squad-mic-btn {
@@ -7065,7 +7065,7 @@ body.theme-007 .squad-voice-bar { color: #7bff94; border-color: rgba(123, 255, 1
   50% { height: 14px; opacity: 1; }
 }
 
-/* v0.2.78 BETA: AI Squad Rich Markdown, Gemini Thread Bar & Auto-Stop Voice Controls */
+/* v0.2.79 BETA: AI Squad Rich Markdown, Gemini Thread Bar & Auto-Stop Voice Controls */
 .squad-thread-bar {
   display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
   margin-bottom: 8px; padding: 6px 8px; border-radius: 8px;
@@ -7081,14 +7081,14 @@ body.theme-007 .squad-voice-bar { color: #7bff94; border-color: rgba(123, 255, 1
 .squad-code-copy { position: absolute; top: 4px; right: 6px; font-size: 0.66rem; padding: 2px 7px; }
 .squad-voice-actions { display: inline-flex; gap: 4px; margin-left: auto; }
 .squad-collab-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-/* v0.2.78 BETA: API Key Saved Pill & Live Voice State */
+/* v0.2.79 BETA: API Key Saved Pill & Live Voice State */
 .squad-key-ok { font-size: 0.72rem; color: #34d399; font-family: var(--font-mono); padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(52, 211, 153, 0.35); background: rgba(6, 78, 59, 0.25); }
 .squad-voice-bar.is-speaking .squad-eq span { background: #38bdf8; }
 .squad-voice-bar.is-pausing .squad-eq span { opacity: 0.45; }
 body.theme-007 .squad-voice-bar.is-speaking .squad-eq span { background: #7bff94; }
 html.init-007 #bootOverlay .boot-arc-emblem, #bootOverlay.theme-007 .boot-arc-emblem { display: none !important; }
 
-/* v0.2.78 BETA: Stark (jarvis) boot overlay isolation & tappable ENGAGE HUD failsafe */
+/* v0.2.79 BETA: Stark (jarvis) boot overlay isolation & tappable ENGAGE HUD failsafe */
 body.theme-jarvis #bootOverlay .boot-qwatch-bars,
 body.theme-jarvis #bootOverlay .qw-boot-watch-wrap,
 #bootOverlay:not(.theme-007) .boot-qwatch-bars,
@@ -7096,7 +7096,7 @@ body.theme-jarvis #bootOverlay .qw-boot-watch-wrap,
 body.theme-jarvis #bootOverlay .boot-arc-emblem { display: grid !important; opacity: 1 !important; visibility: visible !important; }
 #bootEngageBtn { pointer-events: auto !important; z-index: 20 !important; position: relative; }
 body:not(.boot-locked) .app-shell { pointer-events: auto !important; opacity: 1 !important; visibility: visible !important; }
-/* === v0.2.78 BETA: Live Deployment Detector Banner === */
+/* === v0.2.79 BETA: Live Deployment Detector Banner === */
 .jch-live-update-banner {
   position: fixed;
   top: max(10px, env(safe-area-inset-top));
@@ -7132,7 +7132,7 @@ body.theme-007 .jch-live-update-banner {
   0%, 100% { filter: brightness(1); }
   50% { filter: brightness(1.22); }
 }
-/* === v0.2.78 BETA: Pitch-Black Boot, Watch in Both Themes & Clean 007 UI === */
+/* === v0.2.79 BETA: Pitch-Black Boot, Watch in Both Themes & Clean 007 UI === */
 html,
 body.boot-locked,
 #bootOverlay {
@@ -7152,7 +7152,7 @@ html.init-007 body.boot-locked .app-shell {
   display: flex !important;
 }
 /* Clean 007 mode: show ONLY Q-Watch + 6 Hub Tiles + minimal top-right Settings gear */
-/* v0.2.78 BETA: Restore 007 Q-Watch phosphor-green HUD slab card on top header */
+/* v0.2.79 BETA: Restore 007 Q-Watch phosphor-green HUD slab card on top header */
 .boot-qwatch-bars,
 html.init-007 #bootOverlay .boot-qwatch-bars,
 #bootOverlay.theme-007 .boot-qwatch-bars { display: none !important; }
@@ -7182,7 +7182,7 @@ body.theme-007 .qwatch-hero-banner {
 }
 .jch-live-update-banner { display: none; }
 .jch-live-update-banner.is-live { display: inline-flex; align-items: center; justify-content: center; }
-/* === v0.2.78 BETA: Strictly ONE Loading Bar Per Theme === */
+/* === v0.2.79 BETA: Strictly ONE Loading Bar Per Theme === */
 /* 007 Theme: hide Stark progress/status/pct/hex row & arc emblem; show Q-Watch unit + its single built-in bar */
 body.theme-007 #bootOverlay .boot-progress-wrap,
 html.init-007 #bootOverlay .boot-progress-wrap,
@@ -7221,7 +7221,7 @@ body.theme-jarvis #bootOverlay .boot-progress-wrap {
   align-self: center !important;
   justify-content: center !important;
 }
-/* === v0.2.78 BETA: Guaranteed Cold-Boot Overlay Visibility === */
+/* === v0.2.79 BETA: Guaranteed Cold-Boot Overlay Visibility === */
 body.boot-locked #bootOverlay:not(.boot-hidden) {
   display: flex !important;
   opacity: 1 !important;
@@ -7235,7 +7235,7 @@ body.theme-007 #bootOverlay .qw-boot-watch-wrap {
   opacity: 1 !important;
   visibility: visible !important;
 }
-/* === v0.2.78 BETA: Guaranteed Visible #bootEngageBtn & Ready State === */
+/* === v0.2.79 BETA: Guaranteed Visible #bootEngageBtn & Ready State === */
 #bootOverlay.boot-ready #bootEngageBtn,
 #bootEngageBtn.is-ready {
   display: inline-flex !important;
@@ -7249,13 +7249,13 @@ body.theme-007 #bootOverlay .qw-boot-watch-wrap {
   cursor: pointer;
   pointer-events: auto !important;
 }
-/* === v0.2.78 BETA: Tap-to-Boot Standby Hide .app-shell & #qw6TileGrid === */
+/* === v0.2.79 BETA: Tap-to-Boot Standby Hide .app-shell & #qw6TileGrid === */
 body.boot-locked #qw6TileGrid {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
 }
-/* v0.2.78 BETA: Restore top Command Hub header & Settings gear button in BOTH themes */
+/* v0.2.79 BETA: Restore top Command Hub header & Settings gear button in BOTH themes */
 body:not(.boot-locked) .hud-header {
   display: flex !important;
   opacity: 1 !important;
@@ -7278,7 +7278,7 @@ body:not(.boot-locked) #openSettingsBtn {
   visibility: hidden !important;
   pointer-events: none !important;
 }
-/* === v0.2.78 BETA: Single Smooth GPU Boot Zoom (Zero Double-Pop) === */
+/* === v0.2.79 BETA: Single Smooth GPU Boot Zoom (Zero Double-Pop) === */
 #bootOverlay.boot-zooming .qw-boot-watch-wrap,
 #bootOverlay.boot-zooming .boot-arc-emblem {
   animation: none !important;
@@ -7287,7 +7287,7 @@ body:not(.boot-locked) #openSettingsBtn {
   will-change: transform;
   will-change: transform;
 }
-/* === v0.2.78 BETA: Hide #bootEngageBtn immediately while boot sequence runs === */
+/* === v0.2.79 BETA: Hide #bootEngageBtn immediately while boot sequence runs === */
 #bootOverlay.boot-running #bootEngageBtn {
   display: none !important;
   opacity: 0 !important;
@@ -7295,7 +7295,7 @@ body:not(.boot-locked) #openSettingsBtn {
 }
 
 
-/* v0.2.78 BETA: Uniform 38x38px .qw-mod-icon + Stark HUD Theme across Tiles & Internal Menus (body.theme-007 untouched) */
+/* v0.2.79 BETA: Uniform 38x38px .qw-mod-icon + Stark HUD Theme across Tiles & Internal Menus (body.theme-007 untouched) */
 .qw-mod-icon {
   display: inline-flex !important;
   align-items: center !important;
@@ -7354,7 +7354,7 @@ body:not(.theme-007) .ff-chain-owned-row {
 }
 
 
-/* v0.2.78 BETA: Theme-specific live update banners */
+/* v0.2.79 BETA: Theme-specific live update banners */
 body.theme-007 .jch-live-update-banner {
   background: linear-gradient(135deg, rgba(10, 34, 18, 0.96), rgba(4, 14, 8, 0.98)) !important;
   border: 1px solid rgba(78, 245, 110, 0.72) !important;
@@ -7371,13 +7371,13 @@ body:not(.theme-007) .jch-live-update-banner {
 
 
 
-/* v0.2.78 BETA (In-Place): Hide all Q-Watch & 007 settings in J.A.R.V.I.S. Stark mode */
+/* v0.2.79 BETA (In-Place): Hide all Q-Watch & 007 settings in J.A.R.V.I.S. Stark mode */
 body:not(.theme-007) [data-open-subpage="subpageQWatch"],
 body:not(.theme-007) [data-open-subpage="subpage007Ui"],
 body:not(.theme-007) .jch-007-only-setting { display: none !important; }
 
 
-/* v0.2.78 BETA (In-Place): Centered responsive notification bubble */
+/* v0.2.79 BETA (In-Place): Centered responsive notification bubble */
 .jch-live-update-banner {
   display: inline-flex !important;
   align-items: center !important;
@@ -7405,7 +7405,7 @@ body:not(.theme-007) .jch-007-only-setting { display: none !important; }
 }
 
 
-/* v0.2.78 BETA: Pre-Boot M4VRIK UI Poster Frame + START Button Below Video (#000000, Private Only) */
+/* v0.2.79 BETA: Pre-Boot M4VRIK UI Poster Frame + START Button Below Video (#000000, Private Only) */
 #m4vrikBrandIntro {
   position: fixed;
   inset: 0;
@@ -7477,16 +7477,16 @@ body:not(.theme-007) .jch-007-only-setting { display: none !important; }
   -webkit-backdrop-filter: blur(8px);
 }
 #m4vrikSkipBtn:active { transform: scale(0.96); }
-/* v0.2.78 BETA: Hide top header bar & duplicate bottom console box in 007 Q-Watch boot screen */
+/* v0.2.79 BETA: Hide top header bar & duplicate bottom console box in 007 Q-Watch boot screen */
 #bootOverlay.theme-007 .qw-top-bar { display: none !important; }
 #bootOverlay.theme-007 #bootLog,
 #bootOverlay.theme-007 .boot-log-box,
 #bootOverlay.theme-007 .boot-progress-wrap,
 #bootOverlay.theme-007 #bootHex,
 #bootOverlay.theme-007 #bootStatus { display: none !important; }
-/* v0.2.78 BETA: Duplicate #m4vrikVideoIntro ratio rules removed (single source of truth below) */
+/* v0.2.79 BETA: Duplicate #m4vrikVideoIntro ratio rules removed (single source of truth below) */
 
-/* === v0.2.78 BETA: Flip-Phone D-Pad Curved Tile Framing === */
+/* === v0.2.79 BETA: Flip-Phone D-Pad Curved Tile Framing === */
 :root { --jch-dpad-curve: 38px; }
 @media (orientation: portrait) {
   body.theme-007 #qwatchInteractiveWrap,
@@ -7532,7 +7532,7 @@ body:not(.theme-007) .jch-007-only-setting { display: none !important; }
   #qwatchHubLayout #qw6TileGrid .qw-side-tile:nth-child(6) { grid-column: 3 !important; grid-row: 1 !important; align-self: end !important; border-top-left-radius: var(--jch-dpad-curve, 36px) !important; transform: translateX(-12px); }
 }
 
-/* === v0.2.78 BETA: Universal Visual Layout Editor Mode === */
+/* === v0.2.79 BETA: Universal Visual Layout Editor Mode === */
 #jchHudEditorBar {
   position: fixed;
   bottom: max(12px, env(safe-area-inset-bottom));
@@ -7589,7 +7589,7 @@ body.jch-layout-editor-active #jarvisArcCenterpiece {
 .jch-corner-bubble.se { cursor: nwse-resize; }
 body.jch-layout-editor-active .jch-corner-bubble.is-visible { display: block; }
 
-/* === v0.2.78 BETA: IMAX #m4vrikVideoFrame Wrapper, Raised START, Version Tag & All 7 Ratios === */
+/* === v0.2.79 BETA: IMAX #m4vrikVideoFrame Wrapper, Raised START, Version Tag & All 7 Ratios === */
 #m4vrikVideoFrame {
   overflow: hidden;
   position: relative;
@@ -7791,7 +7791,7 @@ body.jch-layout-editor-active .jch-corner-bubble.is-visible { display: block; }
   display: none !important;
 }
 
-/* === v0.2.78 BETA: Eliminate Mobile Text Selection / Callout Magnifier on #m4vrikBrandIntro === */
+/* === v0.2.79 BETA: Eliminate Mobile Text Selection / Callout Magnifier on #m4vrikBrandIntro === */
 #m4vrikBrandIntro,
 #m4vrikBrandIntro * {
   touch-action: none !important;
@@ -7800,7 +7800,7 @@ body.jch-layout-editor-active .jch-corner-bubble.is-visible { display: block; }
   -webkit-touch-callout: none !important;
 }
 
-/* === v0.2.78 BETA: Dedicated Layout & Border Editor Subpage + Dual-Theme Isolation === */
+/* === v0.2.79 BETA: Dedicated Layout & Border Editor Subpage + Dual-Theme Isolation === */
 .settings-subpage-head.detail-head {
   position: sticky;
   top: 0;
@@ -7850,7 +7850,7 @@ body:not(.theme-007) .is-editor-selected {
   outline-color: #00e5ff !important;
 }
 
-/* === v0.2.78 BETA: Full-Width Edit Mode & Border Editor Tile === */
+/* === v0.2.79 BETA: Full-Width Edit Mode & Border Editor Tile === */
 .settings-nav-card-full {
   grid-column: 1 / -1;
 }
@@ -7862,7 +7862,7 @@ body:not(.theme-007) [data-open-subpage="subpageM4vrikIntro"] {
 }
 
 
-/* v0.2.78 BETA: Dark translucent HUD glass inputs across AI Studios & Contact Editor */
+/* v0.2.79 BETA: Dark translucent HUD glass inputs across AI Studios & Contact Editor */
 #detailBody .brand-edit-box input[type="text"],
 #detailBody .brand-edit-box input[type="tel"],
 #detailBody .brand-edit-box input[type="email"] {
@@ -7875,10 +7875,14 @@ body:not(.theme-007) [data-open-subpage="subpageM4vrikIntro"] {
   box-sizing: border-box;
 }
 
-/* v0.2.78 BETA: Public flush imax-wide */
+/* v0.2.79 BETA: Public flush imax-wide */
 #m4vrikBrandIntro[data-ratio="imax-wide"] #m4vrikVideoIntro {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
+  position: relative;
+  width: 100vw !important;
+  height: 56.25vw !important;
+  max-height: 56dvh !important;
+  object-fit: contain !important;
   background: #000000 !important;
+  transform: none !important;
+  z-index: 2;
 }

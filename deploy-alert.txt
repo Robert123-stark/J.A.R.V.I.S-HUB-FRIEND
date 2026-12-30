@@ -1,2 +1,1 @@
-🟢 Friend Hub Live: v0.2.78 BETA 🟢
-Batch Split noted (2 coupled IMAX button & widescreen border fixes shipped in v0.2.78 BETA)
+🟢 Friend Hub Live: v0.2.79 BETA 🟢
