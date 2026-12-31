@@ -1,2 +1,2 @@
-🟢 Friend Hub Live: v0.2.81 BETA 🟢
-Batch Split noted (3 coupled tasks executed in 1 cohesive pass)
+🟢 Friend Hub Live: v0.2.82 BETA 🟢
+Batch Split noted (4 coupled v0.2.82 tasks executed in 1 cohesive pass)
