@@ -1214,20 +1214,6 @@ window._jchAttachQwatchCore = function (_q) {
   _wireAmmoReload();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", _wireAmmoReload);
 
-  // Fix 9: Global 007 Theme gunshot on tile, sub-folder, category, tab, or menu button clicks (silent when empty!)
-  let _lastMenuShotTs = 0;
-  document.addEventListener("click", function (e) {
-    if (typeof hubThemeMode === "undefined" || hubThemeMode !== "007") return;
-    if (e.target && e.target.closest && e.target.closest("#qwatchInteractiveWrap, .qw-ammo-readout")) return;
-    const hit = e.target && e.target.closest
-      ? e.target.closest(".qw-side-tile, .ff-subtile-head, .ff-cat-head-btn, .tab-btn, .owner-tab-btn, [data-dl-tab], [data-uplink-filter], [data-cal-tab], [data-act-owner], [data-act-filter], [data-open-kind], [data-ff-chain], .btn")
-      : null;
-    if (!hit) return;
-    const now = Date.now();
-    if (now - _lastMenuShotTs < 90) return;
-    _lastMenuShotTs = now;
-    if (typeof window._jchTileGunCycle === "function") window._jchTileGunCycle(); else if (typeof window.fireActiveQwatchGun === "function") window.fireActiveQwatchGun(false);
-  });
 
 
 })();
