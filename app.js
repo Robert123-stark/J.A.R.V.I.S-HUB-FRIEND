@@ -1,42 +1,201 @@
 
-
-/* v0.2.80 BETA: Public edition locked m4vrik-default intro preset registry (no video settings/editor sliders) */
+/* v0.2.81 BETA: Per-Video Intro Preset Registry + Dynamic Video-Synced Scales & Curtain Geometry */
 (function () {
   const PRESETS_KEY = "jch_intro_presets_v1";
   const ACTIVE_KEY = "jch_active_intro_id_v1";
-  const LOCKED_DEFAULT = {
-    id: "m4vrik-default",
-    label: "M4VRIK UI",
-    locked: true,
-    ratio: "imax-wide",
-    src: "assets/video/m4vrik_ui_intro.mp4",
-    poster: "assets/video/m4vrik_ui_poster.jpg",
-    holdDelay: 0.5,
-    expandSec: 18.5,
-    expandTrig: 9.5,
-    rollinTrig: 47.5,
-    rollinSpeed: 7.6,
-    calibrated: true
-  };
+  const IDB_VID_DB = "jch_custom_intro_videos_v1";
+  const IDB_VID_STORE = "videos";
+
+  const DEFAULT_PRESETS = [
+    {
+      id: "m4vrik-default",
+      label: "M4VRIK UI",
+      locked: true,
+      ratio: "imax-wide",
+      src: "assets/video/m4vrik_ui_intro.mp4",
+      poster: "assets/video/m4vrik_ui_poster.jpg",
+      holdDelay: 0.5,
+      expandSec: 18.5,
+      expandTrig: 9.5,
+      rollinTrig: 47.5,
+      rollinSpeed: 7.6,
+      calibrated: true
+    },
+    {
+      id: "pokemon-draft",
+      label: "Pokémon Intro",
+      locked: false,
+      ratio: "imax-wide",
+      src: "",
+      poster: "",
+      holdDelay: 0.5,
+      expandSec: 18.5,
+      expandTrig: 9.5,
+      rollinTrig: 47.5,
+      rollinSpeed: 7.6,
+      calibrated: false
+    }
+  ];
+
   window.getJchIntroPresets = function () {
-    const list = [Object.assign({}, LOCKED_DEFAULT)];
+    let list = null;
+    try {
+      const raw = localStorage.getItem(PRESETS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) list = parsed;
+      }
+    } catch (_) {}
+    if (!list) list = DEFAULT_PRESETS.map(p => Object.assign({}, p));
+    // Ensure m4vrik-default always exists and stays locked
+    let m4 = list.find(p => p && p.id === "m4vrik-default");
+    if (!m4) {
+      m4 = Object.assign({}, DEFAULT_PRESETS[0]);
+      list.unshift(m4);
+    } else {
+      Object.assign(m4, DEFAULT_PRESETS[0]);
+    }
+    if (!list.find(p => p && p.id === "pokemon-draft")) {
+      list.push(Object.assign({}, DEFAULT_PRESETS[1]));
+    }
     try { localStorage.setItem(PRESETS_KEY, JSON.stringify(list)); } catch (_) {}
     return list;
   };
+
+  window.saveJchIntroPresets = function (list) {
+    try { localStorage.setItem(PRESETS_KEY, JSON.stringify(list)); } catch (_) {}
+  };
+
   window.getJchActiveIntroId = function () {
+    try {
+      const id = localStorage.getItem(ACTIVE_KEY);
+      if (id) return id;
+    } catch (_) {}
     try { localStorage.setItem(ACTIVE_KEY, "spiderman-intro"); } catch (_) {}
     return "spiderman-intro";
   };
-  window.syncIntroControlsToVideo = function (videoEl) {
-    const dur = (videoEl && isFinite(videoEl.duration) && videoEl.duration > 0) ? videoEl.duration : 61.5;
-    return { dur: dur, locked: true, preset: Object.assign({}, LOCKED_DEFAULT) };
+
+  window.setJchActiveIntroId = function (id) {
+    const clean = String(id || "m4vrik-default");
+    try { localStorage.setItem(ACTIVE_KEY, clean); } catch (_) {}
+    return clean;
   };
+
+  function _openVidDb(cb) {
+    try {
+      if (typeof indexedDB === "undefined") return;
+      const req = indexedDB.open(IDB_VID_DB, 1);
+      req.onupgradeneeded = function () {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_VID_STORE)) db.createObjectStore(IDB_VID_STORE);
+      };
+      req.onsuccess = function () { cb(req.result); };
+    } catch (_) {}
+  }
+
+  window.saveCustomIntroVideoBlob = function (presetId, blob, cb) {
+    _openVidDb(function (db) {
+      try {
+        const tx = db.transaction(IDB_VID_STORE, "readwrite");
+        tx.objectStore(IDB_VID_STORE).put(blob, presetId);
+        tx.oncomplete = function () { if (cb) cb(true); };
+      } catch (_) { if (cb) cb(false); }
+    });
+  };
+
+  window.loadCustomIntroVideoBlob = function (presetId, cb) {
+    _openVidDb(function (db) {
+      try {
+        const tx = db.transaction(IDB_VID_STORE, "readonly");
+        const r = tx.objectStore(IDB_VID_STORE).get(presetId);
+        r.onsuccess = function () { if (cb) cb(r.result || null); };
+        r.onerror = function () { if (cb) cb(null); };
+      } catch (_) { if (cb) cb(null); }
+    });
+  };
+
+  window.syncIntroControlsToVideo = function (videoEl, presetObj) {
+    const preset = presetObj || (window.getJchIntroPresets().find(p => p.id === window.getJchActiveIntroId()) || DEFAULT_PRESETS[0]);
+    const dur = (videoEl && isFinite(videoEl.duration) && videoEl.duration > 0) ? videoEl.duration : 61.5;
+    const isLocked = Boolean(preset.locked);
+
+    if (!preset.calibrated && videoEl && isFinite(videoEl.duration) && videoEl.duration > 0) {
+      preset.expandTrig = Math.round(dur * 0.15 * 10) / 10;
+      preset.expandSec = Math.round(dur * 0.30 * 10) / 10;
+      preset.rollinTrig = Math.round(dur * 0.77 * 10) / 10;
+      preset.rollinSpeed = Math.round(dur * 0.12 * 10) / 10;
+      preset.calibrated = true;
+    }
+
+    const clamp = (v) => Math.max(0, Math.min(dur, Number.isFinite(Number(v)) ? Number(v) : 0));
+    const vals = {
+      holdDelay: clamp(preset.holdDelay !== undefined ? preset.holdDelay : 0.5),
+      expandSec: clamp(preset.expandSec !== undefined ? preset.expandSec : 18.5),
+      expandTrig: clamp(preset.expandTrig !== undefined ? preset.expandTrig : 9.5),
+      rollinTrig: clamp(preset.rollinTrig !== undefined ? preset.rollinTrig : 47.5),
+      rollinSpeed: clamp(preset.rollinSpeed !== undefined ? preset.rollinSpeed : 7.6)
+    };
+
+    const setSlider = (id, valId, val, setMax) => {
+      const el = document.getElementById(id);
+      if (el) {
+        if (setMax) el.max = dur.toFixed(1);
+        el.value = val.toFixed(1);
+        el.disabled = isLocked;
+      }
+      const lbl = document.getElementById(valId);
+      if (lbl) lbl.textContent = val.toFixed(1) + "s";
+    };
+
+    const scrub = document.getElementById("m4vrikPreviewScrubSlider");
+    if (scrub) scrub.max = dur.toFixed(1);
+    const cur = (videoEl && isFinite(videoEl.currentTime)) ? clamp(videoEl.currentTime) : 0;
+    const ro = document.getElementById("m4vrikPreviewTimeReadout");
+    if (ro) ro.textContent = cur.toFixed(1) + "s / " + dur.toFixed(1) + "s";
+
+    setSlider("introHoldDelaySlider", "introHoldDelayVal", vals.holdDelay, false);
+    setSlider("introExpandSpeedSlider", "introExpandSpeedVal", vals.expandSec, true);
+    setSlider("introExpandTrigSlider", "introExpandTrigVal", vals.expandTrig, true);
+    setSlider("introRollInTrigSlider", "introRollInTrigVal", vals.rollinTrig, true);
+    setSlider("introRollInSpeedSlider", "introRollInSpeedVal", vals.rollinSpeed, true);
+
+    document.querySelectorAll("[data-intro-ratio]").forEach(btn => {
+      btn.disabled = false;
+      btn.setAttribute("aria-disabled", isLocked ? "true" : "false");
+      const _match = btn.getAttribute("data-intro-ratio") === (preset.ratio || "imax-wide");
+      btn.classList.toggle("active", _match);
+      btn.classList.toggle("is-active", _match);
+    });
+
+    const box = document.getElementById("m4vrikRatioPreviewBox");
+    const cTop = document.getElementById("m4vrikPreviewCurtainTop");
+    const cBot = document.getElementById("m4vrikPreviewCurtainBot");
+    if (box && cTop && cBot) {
+      cTop.style.height = "90px";
+      cBot.style.height = "90px";
+    }
+    return { dur: dur, locked: isLocked, vals: vals };
+  };
+
+  window.renderJchIntroPresetPills = function () {
+    const bar = document.getElementById("introPresetPillsBar");
+    if (!bar) return;
+    const list = window.getJchIntroPresets();
+    const activeId = window.getJchActiveIntroId();
+    bar.innerHTML = list.map(p => {
+      const lockMark = p.locked ? " 🔒" : "";
+      const activeCls = (p.id === activeId) ? " active" : "";
+      return '<button type="button" class="owner-tab-btn' + activeCls + '" data-intro-preset-id="' + String(p.id).replace(/"/g, "&quot;") + '">' + String(p.label || p.id).replace(/</g, "&lt;") + lockMark + '</button>';
+    }).join("");
+  };
+
+  // Seed on startup
   window.getJchIntroPresets();
   window.getJchActiveIntroId();
 })();
 
 
-/* v0.2.80 BETA: Intro audio lock + unique synced Web Audio lub-dub heartbeat + custom contact folders */
+/* v0.2.81 BETA: Intro audio lock + unique synced Web Audio lub-dub heartbeat + custom contact folders */
 window._jchBrandIntroPlaying = true;
 (function () {
   const FOLDERS_KEY = "jch_contact_folders_v1";
@@ -107,7 +266,7 @@ window._jchBrandIntroPlaying = true;
 })();
 
 
-/* v0.2.80 BETA: Gemini Key Vault (localStorage -> IndexedDB cache -> window.JCH_DEFAULT_GEMINI_KEY) */
+/* v0.2.81 BETA: Gemini Key Vault (localStorage -> IndexedDB cache -> window.JCH_DEFAULT_GEMINI_KEY) */
 (function () {
   const LS_KEY = "jarvis_command_hub_ai_key_v1";
   const IDB_NAME = "jch_key_vault_v1";
@@ -168,7 +327,7 @@ window._jchBrandIntroPlaying = true;
   } catch (_) {}
 })();
 
-/* J.A.R.V.I.S. Command Hub v0.2.80 BETA — Core Application Module */
+/* J.A.R.V.I.S. Command Hub v0.2.81 BETA — Core Application Module */
 
 // Module: core
 (function () {
@@ -269,7 +428,6 @@ window._jchBrandIntroPlaying = true;
     return 0;
   });
   let uplinksFilter = "all"; // "all" | "Family" | "Friends"
-  let uplinksDrawerOpen = false;
 
   let activityOwner = "US"; // "ME" | "HIM" | "US"
   let deadlineTab = "real"; // "real" | "games"
@@ -649,7 +807,6 @@ window._jchBrandIntroPlaying = true;
             '<span>3,823+ (Dec 17) &bull; 3,706 (Dec 18)</span>' +
             '<span class="tile-cta">Full Breakdown &rarr;</span>' +
           '</div>' +
-        '</div>' +
         '<div class="sweep-metrics">' +
           '<div class="mini-stat"><strong>31</strong><span>Unsubscribes</span></div>' +
           '<div class="mini-stat"><strong>7,529+</strong><span>Threads Trashed</span></div>' +
@@ -861,7 +1018,6 @@ window._jchBrandIntroPlaying = true;
             '<button type="button" class="cmd-toggle-btn' + (isDaily ? " active" : "") + '" data-cmd-mode="daily">DAILY</button>' +
             '<button type="button" class="cmd-toggle-btn' + (!isDaily ? " active" : "") + '" data-cmd-mode="weekly">WEEKLY</button>' +
           '</div>' +
-        '</div>' +
         '<div class="cmd-grid" data-open-kind="cmdstats" data-open-id="cmd-stats">' +
           items.map((it, idx) =>
             '<div class="cmd-tile' + (idx === 1 ? " amber" : "") + '">' +
@@ -919,7 +1075,7 @@ window._jchBrandIntroPlaying = true;
     const phoneDigits = String(c.phone || "").replace(/[^+0-9]/g, "");
     const hasPhone = phoneDigits.length >= 7;
     const subLabel = hasPhone ? c.phone : (hasEmail ? c.email : "Tap Edit to add phone / email");
-    const bio = (typeof getContactBioSummary === "function") ? getContactBioSummary(c) : { state: "ACTIVE", activity: "ONLINE", bpm: "72 BPM", sleeping: false };
+    const bio = getContactBioSummary(c);
     const ecgColor = ringCol;
     return (
       '<div class="uplink-card clickable' + cardCls + '" data-open-kind="contact-detail" data-open-id="' + escapeHTML(c.id) + '" style="padding-right:64px;">' +
@@ -935,7 +1091,6 @@ window._jchBrandIntroPlaying = true;
           '</div>' +
           (typeof ecgSvg === "function" ? ecgSvg(ecgColor, bio.sleeping) : "") +
         '</div>' +
-
       '</div>'
     );
   }
@@ -1158,12 +1313,10 @@ window._jchBrandIntroPlaying = true;
               );
             }).join("") +
           '</div>' +
-        '</div>' +
         '<div><p class="detail-section-label">Categories Zeroed Out (Count: 0)</p>' +
           '<div class="pill-cloud">' +
             GMAIL_SWEEP.zeroed.map(z => '<span class="tag green">' + escapeHTML(z) + ' &bull; 0</span>').join("") +
           '</div>' +
-        '</div>' +
         '<div><p class="detail-section-label">Safeguarded Categories Kept Intact</p>' +
           '<div class="pill-cloud">' +
             GMAIL_SWEEP.safeguarded.map(s => '<span class="safe-pill">' + escapeHTML(s) + '</span>').join("") +
@@ -1283,60 +1436,30 @@ window._jchBrandIntroPlaying = true;
     } else if (kind === "edit-contact") {
       const ct = contactsList.find(x => x.id === id);
       if (!ct) return;
+      if (!window._jchCtDraft || window._jchCtDraft.mode !== "edit-contact" || window._jchCtDraft.editId !== ct.id) {
+        if (typeof window._jchBuildContactDraft === "function") window._jchBuildContactDraft("edit-contact", ct);
+      }
+      window._jchLastContactId = ct.id;
+      window._jchCtReturnTarget = { kind: "edit-contact", id: ct.id };
       tag = "EDIT CONTACT";
       title = "Edit " + ct.name;
-      bodyHTML =
-        '<form class="brand-edit-box" id="editContactForm" data-ct-id="' + escapeHTML(ct.id) + '">' +
-          '<label style="font-size:0.75rem; color:var(--muted);">Name<input type="text" id="ecName" required value="' + escapeHTML(ct.name) + '" style="width:100%; margin-top:4px;"></label>' +
-          '<label style="font-size:0.75rem; color:var(--muted);">Phone<input type="tel" id="ecPhone" placeholder="(555) 123-4567" value="' + escapeHTML(ct.phone || "") + '" style="width:100%; margin-top:4px;"></label>' +
-          '<label style="font-size:0.75rem; color:var(--muted);">Email<input type="email" id="ecEmail" placeholder="name@example.com" value="' + escapeHTML(ct.email || "") + '" style="width:100%; margin-top:4px;"></label>' +
-          '<label style="font-size:0.75rem; color:var(--muted);">Badge Label<input type="text" id="ecBadge" value="' + escapeHTML(ct.badge) + '" style="width:100%; margin-top:4px;"></label>' +
-          '<div class="brand-edit-row">' +
-            '<select id="ecGroup"><option value="Friends"' + (ct.group === "Friends" ? " selected" : "") + '>Friends</option><option value="Family"' + (ct.group === "Family" ? " selected" : "") + '>Family</option></select>' +
-            '<select id="ecStyle">' +
-              '<option value="spidey"' + (ct.style === "spidey" ? " selected" : "") + '>PS4 Spider-Man (Red/Blue)</option>' +
-              '<option value="pink"' + (ct.style === "pink" ? " selected" : "") + '>Stark Pink (Hello Kitty)</option>' +
-              '<option value="purple"' + (ct.style === "purple" ? " selected" : "") + '>Purple (Kuromi)</option>' +
-              '<option value="cyan"' + (ct.style === "cyan" ? " selected" : "") + '>Arc Cyan</option>' +
-            '</select>' +
-          '</div>' +
-          '<div style="display:flex; gap:8px; margin-top:6px;"><button type="submit" class="btn primary sm">Save Contact</button></div>' +
-        '</form>';
+      bodyHTML = (typeof window._jchRenderContactEditorHTML === "function" && window._jchCtDraft) ? window._jchRenderContactEditorHTML(window._jchCtDraft) : "";
     } else if (kind === "uplinks") {
       try { if (typeof ensureAudioContext === "function") ensureAudioContext(); if (typeof loadUplinkTapBuffer === "function") loadUplinkTapBuffer(); } catch (_) {}
       tag = "ALL CONTACTS";
       title = "Transmission Uplinks";
+      const _ctFolders = (typeof window.getJchContactFolders === "function") ? window.getJchContactFolders() : ["Family", "Friends"];
       const _filtered = uplinksFilter === "all"
         ? contactsList
-        : contactsList.filter(c => (uplinksFilter === "Family" ? c.group === "Family" : c.group !== "Family"));
+        : contactsList.filter(c => String(c.group || "") === uplinksFilter);
       bodyHTML =
         '<div class="uplinks-toolbar">' +
-          '<div class="owner-tabs uplinks-filter-bar" role="tablist" aria-label="Filter contacts">' +
+          '<div class="owner-tabs uplinks-filter-bar" role="tablist" aria-label="Filter contacts" style="overflow-x:auto;scrollbar-width:none;">' +
             '<button type="button" class="owner-tab-btn' + (uplinksFilter === "all" ? " active" : "") + '" data-uplink-filter="all">All</button>' +
-            '<button type="button" class="owner-tab-btn' + (uplinksFilter === "Family" ? " active" : "") + '" data-uplink-filter="Family">Family</button>' +
-            '<button type="button" class="owner-tab-btn' + (uplinksFilter === "Friends" ? " active" : "") + '" data-uplink-filter="Friends">Friends</button>' +
+            _ctFolders.map(fn => '<button type="button" class="owner-tab-btn' + (uplinksFilter === fn ? " active" : "") + '" data-uplink-filter="' + escapeHTML(fn) + '">' + escapeHTML(fn) + '</button>').join("") +
           '</div>' +
-          '<button type="button" class="btn primary sm uplinks-add-toggle" id="toggleAddContactDrawer" aria-expanded="' + (uplinksDrawerOpen ? "true" : "false") + '" title="Add Contact">+</button>' +
+          '<button type="button" class="btn primary sm uplinks-add-toggle" id="toggleAddContactDrawer" title="Add Contact">+</button>' +
         '</div>' +
-        (uplinksDrawerOpen
-          ? '<form class="add-contact-form uplinks-add-drawer" id="addContactForm">' +
-              '<input type="text" id="newCtName" placeholder="Name" required>' +
-              '<input type="tel" id="newCtPhone" placeholder="Phone number (optional)">' +
-              '<input type="email" id="newCtEmail" placeholder="Email (optional)">' +
-              '<select id="newCtGroup"><option value="Family">Family</option><option value="Friends">Friends</option></select>' +
-              '<select id="newCtRing" aria-label="Badge ring color">' +
-                '<option value="#22c55e">Green Ring</option>' +
-                '<option value="#ef4444">Red Ring</option>' +
-                '<option value="#38bdf8">Blue Ring</option>' +
-                '<option value="#a855f7">Purple Ring</option>' +
-                '<option value="#f59e0b">Gold Ring</option>' +
-                '<option value="#00e5ff">Cyan Ring</option>' +
-              '</select>' +
-              '<label class="uplinks-file-lbl">Badge Photo <input type="file" id="newCtPhoto" accept="image/*"></label>' +
-              '<label class="uplinks-file-lbl">Badge Sound (.mp3) <input type="file" id="newCtSound" accept="audio/mpeg,.mp3"></label>' +
-              '<button type="submit" class="btn primary sm">Save Contact</button>' +
-            '</form>'
-          : '') +
         '<div class="uplinks-grid">' +
           (_filtered.length ? _filtered.map(contactCardHTML).join("") : '<div class="empty-state">No contacts in this group yet.</div>') +
         '</div>';
@@ -1361,21 +1484,29 @@ window._jchBrandIntroPlaying = true;
           '<button type="submit" class="btn primary sm" style="align-self:flex-start; margin-top:6px;">Create Bot</button>' +
         '</form>';
     } else if (kind === "add-contact") {
+      if (!window._jchCtDraft || window._jchCtDraft.mode !== "add-contact") {
+        if (typeof window._jchBuildContactDraft === "function") window._jchBuildContactDraft("add-contact", null);
+      }
+      window._jchCtReturnTarget = { kind: "add-contact", id: "add-contact" };
       tag = "TRANSMISSION UPLINKS";
       title = "Add Contact";
-      bodyHTML =
-        '<form class="brand-edit-box" id="addContactForm">' +
-          '<label style="font-size:0.75rem; color:var(--muted);">Name<input type="text" id="newCtName" required placeholder="Name" style="width:100%; margin-top:4px;"></label>' +
-          '<label style="font-size:0.75rem; color:var(--muted);">Phone (optional)<input type="tel" id="newCtPhone" placeholder="(555) 123-4567" style="width:100%; margin-top:4px;"></label>' +
-          '<label style="font-size:0.75rem; color:var(--muted);">Email (optional)<input type="email" id="newCtEmail" placeholder="name@example.com" style="width:100%; margin-top:4px;"></label>' +
-          '<div class="brand-edit-row">' +
-            '<select id="newCtGroup"><option value="Family">Family</option><option value="Friends">Friends</option></select>' +
-            '<select id="newCtRing"><option value="#22ff88">Green Ring</option><option value="#ff3b5c">Red Ring</option><option value="#38bdf8">Blue Ring</option><option value="#a855f7">Purple Ring</option><option value="#f59e0b">Gold Ring</option><option value="#00e5ff">Cyan Ring</option></select>' +
-          '</div>' +
-          '<label class="uplinks-file-lbl">Badge Photo <input type="file" id="newCtPhoto" accept="image/*"></label>' +
-          '<label class="uplinks-file-lbl">Badge Sound (.mp3) <input type="file" id="newCtSound" accept="audio/mpeg,.mp3"></label>' +
-          '<button type="submit" class="btn primary sm" style="align-self:flex-start; margin-top:6px;">Save Contact</button>' +
-        '</form>';
+      bodyHTML = (typeof window._jchRenderContactEditorHTML === "function" && window._jchCtDraft) ? window._jchRenderContactEditorHTML(window._jchCtDraft) : "";
+    } else if (kind === "ai-badge-gen") {
+      tag = "AI BADGE STUDIO";
+      title = "AI Badge Studio";
+      bodyHTML = typeof window._jchRenderAiBadgeStudioHTML === "function" ? window._jchRenderAiBadgeStudioHTML() : "";
+    } else if (kind === "pick-badge-preset") {
+      tag = "BADGE COLLECTION";
+      title = "Choose Badge";
+      bodyHTML = typeof window._jchRenderBadgePickerHTML === "function" ? window._jchRenderBadgePickerHTML() : "";
+    } else if (kind === "pick-sound-preset") {
+      tag = "PRESET SOUNDS";
+      title = "Choose Sound";
+      bodyHTML = typeof window._jchRenderSoundPickerHTML === "function" ? window._jchRenderSoundPickerHTML() : "";
+    } else if (kind === "ai-sound-gen") {
+      tag = "AI SOUND STUDIO";
+      title = "AI Sound Studio";
+      bodyHTML = typeof window._jchRenderAiSoundStudioHTML === "function" ? window._jchRenderAiSoundStudioHTML() : "";
     } else if (kind === "deadlines") {
       const totalD = REAL_LIFE_DEADLINES.length + GAME_DEADLINES.length;
       tag = totalD + " ACTIVE";
@@ -1529,7 +1660,6 @@ window._jchBrandIntroPlaying = true;
               '<div class="cmd-detail-row"><div><div class="lbl">' + escapeHTML(r.label) + '</div><div class="sub">' + escapeHTML(r.note) + '</div></div><div class="val">' + escapeHTML(r.value) + '</div></div>'
             ).join("") +
           '</div>' +
-        '</div>' +
         '<div><p class="detail-section-label">' + escapeHTML(COMMAND_STATS.weeklyLabel) + '</p>' +
           '<div class="cmd-detail-list">' +
             COMMAND_STATS.weekly.map(r =>
@@ -2985,7 +3115,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   }
 
   // If browser allows immediate autoplay (already running), run boot immediately!
-  /* v0.2.80 BETA: 60ms auto-start removed */
+  /* v0.2.81 BETA: 60ms auto-start removed */
 
   if (settingsCrtToggle) {
     settingsCrtToggle.addEventListener("change", (e) => {
@@ -3212,26 +3342,61 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   }
 
   document.addEventListener("submit", (e) => {
-    if (e.target && e.target.id === "addContactForm") {
+    if (e.target && (e.target.id === "addContactForm" || e.target.id === "editContactForm")) {
       e.preventDefault();
-      const name = document.getElementById("newCtName").value.trim();
-      const email = document.getElementById("newCtEmail").value.trim();
-      const group = document.getElementById("newCtGroup").value || "Friends";
-      if (!name || !email) return;
-      contactsList.push({
-        id: "ct-" + Date.now(),
-        group: group,
-        name: name,
-        email: email,
-        badge: group.toUpperCase() + " UPLINK",
-        style: group === "Family" ? "pink" : "cyan",
-        icon: group === "Family" ? "kitty" : "spider"
-      });
-      saveJSON(STORAGE_KEY_CONTACTS, contactsList);
-      playSfx("add");
-      openDetail("uplinks", "uplinks");
-      renderOverviewDeck();
-      showToast("ADDED: " + name.toUpperCase());
+      const isEdit = e.target.id === "editContactForm";
+      const dr = window._jchCtDraft || {};
+      const nameEl = document.getElementById("newCtName");
+      const phoneEl = document.getElementById("newCtPhone");
+      const emailEl = document.getElementById("newCtEmail");
+      const groupEl = document.getElementById("newCtGroup");
+      const ringEl = document.getElementById("newCtRing");
+      const name = (nameEl && nameEl.value.trim()) || (dr.name || "").trim();
+      if (!name) return;
+      const phone = (phoneEl && phoneEl.value.trim()) || "";
+      const email = (emailEl && emailEl.value.trim()) || "";
+      const group = (groupEl && groupEl.value) || dr.group || "Friends";
+      const ringColor = (ringEl && ringEl.value) || dr.ringColor || "#22ff88";
+      const _finalizeSave = function (finalImg) {
+        if (isEdit) {
+          const cid = e.target.dataset.ctId || dr.editId;
+          const ct = contactsList.find(x => x.id === cid);
+          if (ct) {
+            ct.name = name; ct.phone = phone; ct.email = email; ct.group = group; ct.ringColor = ringColor;
+            ct.icon = dr.icon || ct.icon || "spider"; ct.soundKey = dr.soundKey || ct.soundKey || "spider";
+            if (dr.customSoundData) ct.customSoundData = dr.customSoundData;
+            if (finalImg !== undefined) ct.badgeImg = finalImg;
+            saveJSON(STORAGE_KEY_CONTACTS, contactsList);
+          }
+          window._jchCtInlineEditing = "";
+          window._jchCtDraft = null;
+          renderOverviewDeck();
+          const qb = document.getElementById("qwContactsBadge"); if (qb) qb.textContent = String(contactsList.length);
+          playSfx("check");
+          openDetail("contact-detail", cid);
+          showToast("CONTACT UPDATED");
+        } else {
+          contactsList.push({
+            id: "ct-" + Date.now(), group: group, name: name, phone: phone, email: email,
+            badge: group.toUpperCase() + " UPLINK", style: group === "Family" ? "pink" : "cyan",
+            icon: dr.icon || (group === "Family" ? "kitty" : "spider"),
+            badgeImg: finalImg || "", ringColor: ringColor,
+            soundKey: dr.soundKey || "spider", customSoundData: dr.customSoundData || ""
+          });
+          saveJSON(STORAGE_KEY_CONTACTS, contactsList);
+          window._jchCtDraft = null;
+          const qb = document.getElementById("qwContactsBadge"); if (qb) qb.textContent = String(contactsList.length);
+          playSfx("add");
+          openDetail("uplinks", "uplinks");
+          renderOverviewDeck();
+          showToast("ADDED: " + name.toUpperCase());
+        }
+      };
+      if (dr.badgeImg && dr.dirtyPhoto && typeof window._jchBakeCircularJpeg === "function") {
+        window._jchBakeCircularJpeg(dr.badgeImg, dr.zoom || 1, dr.panX || 0, dr.panY || 0, _finalizeSave);
+      } else {
+        _finalizeSave(dr.badgeImg || "");
+      }
     }
   });
 
@@ -3772,7 +3937,6 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     }
 
 
-
     const delCt = e.target.closest("[data-del-contact]");
     if (delCt) {
       contactsList = contactsList.filter(x => x.id !== delCt.dataset.delContact);
@@ -3871,23 +4035,6 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       closeDetail();
       playSfx("check");
       showToast("TILE SAVED");
-    } else if (e.target && e.target.id === "editContactForm") {
-      e.preventDefault();
-      const cid = e.target.dataset.ctId;
-      const ct = contactsList.find(x => x.id === cid);
-      if (ct) {
-        ct.name = document.getElementById("ecName").value.trim();
-        ct.email = document.getElementById("ecEmail").value.trim();
-        ct.badge = document.getElementById("ecBadge").value.trim();
-        ct.group = document.getElementById("ecGroup").value;
-        ct.style = document.getElementById("ecStyle").value;
-        ct.icon = ct.style === "pink" ? "kitty" : (ct.style === "purple" ? "kuromi" : "spider");
-        saveJSON(STORAGE_KEY_CONTACTS, contactsList);
-      }
-      renderOverviewDeck();
-      playSfx("check");
-      openDetail("uplinks", "uplinks");
-      showToast("CONTACT UPDATED");
     }
   });
 
@@ -4357,7 +4504,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-  // v0.2.80 BETA: Dead #jchUnusedBackdropRemoved floating long-press menu removed
+  // v0.2.81 BETA: Dead #jchUnusedBackdropRemoved floating long-press menu removed
 
 
 
@@ -4580,19 +4727,19 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   // v0.0.46: Low-poly octagonal cylinder helper for authentic barrels, suppressors & grenade drums
   const makeCylX = window.makeCylX;
 
-  // v0.2.80 BETA: Recessed dark circular bore hole end-cap + thin metallic rim ring
+  // v0.2.81 BETA: Recessed dark circular bore hole end-cap + thin metallic rim ring
   const makeBoreHoleX = window.makeBoreHoleX;
 
-  // v0.2.80 BETA: Solid disc cap helper along X-axis (used for drum faces & dark recesses)
+  // v0.2.81 BETA: Solid disc cap helper along X-axis (used for drum faces & dark recesses)
   const makeDiscX = window.makeDiscX;
 
-  // v0.2.80 BETA: Shared 3D Rocket Mesh matching AMMO_SVGS.rocket (nosecone, body, 4 swept fins, orange nozzle)
+  // v0.2.81 BETA: Shared 3D Rocket Mesh matching AMMO_SVGS.rocket (nosecone, body, 4 swept fins, orange nozzle)
   const makeRocketAmmoMesh3D = window.makeRocketAmmoMesh3D;
   window.makeRocketAmmoMesh3D = makeRocketAmmoMesh3D;
 
-  // v0.2.80 BETA Item 1: Smooth Multi-Faceted Low-Poly PP7 (SILENCED) Mesh
+  // v0.2.81 BETA Item 1: Smooth Multi-Faceted Low-Poly PP7 (SILENCED) Mesh
   const PP7_FACES = window.PP7_FACES;
-  // v0.2.80 BETA Section 4: Precompute top-surface light boost once on PP7_FACES
+  // v0.2.81 BETA Section 4: Precompute top-surface light boost once on PP7_FACES
   PP7_FACES.forEach(function (face) {
     if (!face || !face.pts || face.pts.length < 3) return;
     const e1x = face.pts[1][0] - face.pts[0][0], e1y = face.pts[1][1] - face.pts[0][1], e1z = face.pts[1][2] - face.pts[0][2];
@@ -4612,7 +4759,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   let pp7Recoil = 0;
   let pp7AmmoMag = 7, pp7AmmoRes = 47;
 
-  // v0.2.80 BETA Section 7: Superseded first renderPp73D() removed
+  // v0.2.81 BETA Section 7: Superseded first renderPp73D() removed
 
   let _lastFrameT = performance.now();
   let renderPp73D = function () {};
@@ -4714,7 +4861,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const ctx = ensureAudioContext();
     const url = (window.JCH_AUDIO && window.JCH_AUDIO.GUN_RELOAD_B64) || GUN_RELOAD_B64;
     if (!ctx || !url || typeof window.jchFetchAndDecodeAudio !== "function") return;
-    // v0.2.80 BETA: Mechanical reload clack synth fallback when buffer null
+    // v0.2.81 BETA: Mechanical reload clack synth fallback when buffer null
     try {
       const t0 = ctx.currentTime;
       const dest = (typeof sfxBus !== "undefined" && sfxBus) ? sfxBus : ctx.destination;
@@ -4815,7 +4962,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         if (pc) pc.textContent = p + "%";
         if (p >= 100) clearInterval(iv);
       }, 65);
-      /* v0.2.80 BETA: 6 orphaned 6000-8460ms timers & orphaned flip rects deleted — _startDeterministicProg drives completion */
+      /* v0.2.81 BETA: 6 orphaned 6000-8460ms timers & orphaned flip rects deleted — _startDeterministicProg drives completion */
     } else {
       if (typeof stopAll007StaticAudio === "function") stopAll007StaticAudio();
       audioPrefs.mode = "stark-v3";
@@ -4834,35 +4981,35 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   // Placeholder SFX noted per weapon below — swap B00I00S2D ("pp7") or AK_FIRE_B64 ("ak") whenever custom clips are ready!
   const DD44_FACES = window.DD44_FACES;
 
-  // v0.2.80 BETA Item 5: Cougar Magnum continuous bridge rail + capped 12-sided 6-recess rotating drum
+  // v0.2.81 BETA Item 5: Cougar Magnum continuous bridge rail + capped 12-sided 6-recess rotating drum
   const _makeDrumRecesses = window._makeDrumRecesses;
   const COUGAR_FACES = window.COUGAR_FACES;
 
   const KLOBB_FACES = window.KLOBB_FACES;
 
 
-  // v0.2.80 BETA: Restored PHANTOM_FACES & SHOTGUN_FACES (eliminates fatal ReferenceError in GUN_SPECS)
-  // v0.2.80 BETA: Sculpted PHANTOM_FACES (8-sided barrel, vented shroud, twin folded stock rails, detachable stick mag)
+  // v0.2.81 BETA: Restored PHANTOM_FACES & SHOTGUN_FACES (eliminates fatal ReferenceError in GUN_SPECS)
+  // v0.2.81 BETA: Sculpted PHANTOM_FACES (8-sided barrel, vented shroud, twin folded stock rails, detachable stick mag)
   const PHANTOM_FACES = window.PHANTOM_FACES;
 
-  // v0.2.80 BETA: Sculpted SHOTGUN_FACES (8-sided ribbed wooden pump + 5 grooves + chamfered receiver + tapered buttstock)
+  // v0.2.81 BETA: Sculpted SHOTGUN_FACES (8-sided ribbed wooden pump + 5 grooves + chamfered receiver + tapered buttstock)
   const SHOTGUN_FACES = window.SHOTGUN_FACES;
 
   const RCP90_FACES = window.RCP90_FACES;
 
-  // v0.2.80 BETA: Sculpted SNIPER_FACES (8-sided barrel, muzzle brake, 3-stage scope, Monte Carlo stock, detachable lower mag)
+  // v0.2.81 BETA: Sculpted SNIPER_FACES (8-sided barrel, muzzle brake, 3-stage scope, Monte Carlo stock, detachable lower mag)
   const SNIPER_FACES = window.SNIPER_FACES;
 
-  // v0.2.80 BETA Item 1: Tagged Grenade Launcher whole-assembly front, rotary drum w/ 6 flutes & stationary lower hinge
+  // v0.2.81 BETA Item 1: Tagged Grenade Launcher whole-assembly front, rotary drum w/ 6 flutes & stationary lower hinge
   const GRENADE_FACES = window.GRENADE_FACES;
 
-  // v0.2.80 BETA Item 13: GoldenEye N64 gunmetal-slate Rocket Launcher w/ seated hinged latch
+  // v0.2.81 BETA Item 13: GoldenEye N64 gunmetal-slate Rocket Launcher w/ seated hinged latch
   const ROCKET_FACES = window.ROCKET_FACES;
 
   const LASER_FACES = window.LASER_FACES;
 
 
-  // v0.2.80 BETA: Post-tag KF7, KLOBB & RC-P90 dynamic parts + recessed dark bore caps
+  // v0.2.81 BETA: Post-tag KF7, KLOBB & RC-P90 dynamic parts + recessed dark bore caps
   (function () {
     KF7_FACES.forEach(function (f) {
       const c = f.col || [];
@@ -4874,7 +5021,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       }
     });
     KF7_FACES.push(...makeBox(0.48, 0.84, -0.375, -0.355, -0.065, 0.045, [16, 20, 18]).map(f => ({ ...f, isKf7Magazine: true })));
-    // v0.2.80 BETA: Physically remove right-side KF7 triangles overlapping open port window (x:0.40..0.92, y:-0.630..-0.505, z>0.05)
+    // v0.2.81 BETA: Physically remove right-side KF7 triangles overlapping open port window (x:0.40..0.92, y:-0.630..-0.505, z>0.05)
     // and replace with split front (x<0.40), rear (x>0.92), and lower (y>-0.505) outer plates for 360-deg corner safety
     for (let _ki = KF7_FACES.length - 1; _ki >= 0; _ki--) {
       const f = KF7_FACES[_ki];
@@ -4884,15 +5031,15 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         KF7_FACES.splice(_ki, 1);
       }
     }
-    // v0.2.80 BETA: Clean solid rear gunmetal receiver wall (no long slot line behind bolt)
+    // v0.2.81 BETA: Clean solid rear gunmetal receiver wall (no long slot line behind bolt)
     KF7_FACES.push(...makeBox(-0.02, 0.038, -0.630, -0.378, 0.052, 0.082, [44, 44, 44]).map(f => ({ ...f, isKf7SplitWall: true })));
     KF7_FACES.push(...makeBox(0.542, 1.628, -0.630, -0.378, 0.052, 0.082, [44, 44, 44]).map(f => ({ ...f, isKf7SplitWall: true, isKf7RearWall: true, depthBias: -0.024 })));
     KF7_FACES.push(...makeBox(0.038, 0.542, -0.503, -0.378, 0.052, 0.082, [39, 39, 39]).map(f => ({ ...f, isKf7SplitWall: true })));
-    // v0.2.80 BETA: KF7 ejection port directly above magazine well (x: 0.04..0.54), floor z=0.048, 7.62x39 round x=0.12..0.46 z=0.056
+    // v0.2.81 BETA: KF7 ejection port directly above magazine well (x: 0.04..0.54), floor z=0.048, 7.62x39 round x=0.12..0.46 z=0.056
     if (typeof window.makeEjectionPortCutaway === "function") {
       KF7_FACES.push(...window.makeEjectionPortCutaway(0.04, 0.54, -0.630, -0.505, 0.0825, { rightOnly: true, caliber: "7.62x39" }).map(f => f.portLayer === "recess" ? { ...f, pts: f.pts.map(pt => [pt[0], pt[1], 0.048]), detailOverlay: false, depthBias: 0, noStroke: true } : (f.isChamberRound ? { ...f, pts: f.pts.map(pt => [0.12 + (pt[0] - 0.11) * (0.34 / Math.max(0.001, 0.39)), pt[1], 0.056]) } : f)));
     }
-    // v0.2.80 BETA: 3 internal brushed-steel bolt carrier bands recessed cleanly at z:0.064..0.078 (depthBias: -0.004)
+    // v0.2.81 BETA: 3 internal brushed-steel bolt carrier bands recessed cleanly at z:0.064..0.078 (depthBias: -0.004)
     KF7_FACES.push(...makeBox(0.06, 0.52, -0.624, -0.590, 0.064, 0.078, [207, 216, 224]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, isRightSideDetail: true, detailOverlay: false, noStroke: false, isSteelEdge: true, depthBias: -0.004 })));
     KF7_FACES.push(...makeBox(0.06, 0.52, -0.590, -0.542, 0.064, 0.078, [184, 194, 204]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, isRightSideDetail: true, detailOverlay: false, noStroke: false, isSteelEdge: true, depthBias: -0.004 })));
     KF7_FACES.push(...makeBox(0.06, 0.52, -0.542, -0.510, 0.064, 0.078, [168, 179, 190]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isEjectionPort: true, isRightSideDetail: true, detailOverlay: false, noStroke: false, isSteelEdge: true, depthBias: -0.004 })));
@@ -4908,13 +5055,13 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       if (Math.min(...xs) >= -0.29 && Math.max(...xs) <= 0.21 && Math.min(...ys) >= 0.08 && Math.max(...ys) <= 0.57) {
         f.isSmgMagazine = true;
       }
-      // v0.2.80 BETA: Rear selector dial (c[0]===56, x:0.45..0.70) stays stationary; forward barrel-side deadbolt knob reciprocates
+      // v0.2.81 BETA: Rear selector dial (c[0]===56, x:0.45..0.70) stays stationary; forward barrel-side deadbolt knob reciprocates
       if (c[0] === 40 && c[1] === 40 && c[2] === 40 && Math.min(...xs) >= -0.21 && Math.max(...xs) <= -0.145 && Math.min(...ys) >= -0.20 && Math.max(...ys) <= -0.145) {
         f.isWeaponBolt = true;
         f.isKlobbChargingKnob = true;
       }
     });
-    // v0.2.80 BETA: Carve right-side ejection port opening (x:-0.10..0.34, y:-0.425..-0.305, z>0.20) out of Klobb right-side receiver plate
+    // v0.2.81 BETA: Carve right-side ejection port opening (x:-0.10..0.34, y:-0.425..-0.305, z>0.20) out of Klobb right-side receiver plate
     for (let _kli = KLOBB_FACES.length - 1; _kli >= 0; _kli--) {
       const kf = KLOBB_FACES[_kli];
       if (!kf || !Array.isArray(kf.pts) || kf.isKlobbChargingKnob || kf.isSmgMagazine) continue;
@@ -4927,7 +5074,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     KLOBB_FACES.push(...makeBox(-0.636, -0.102, -0.408, -0.289, 0.248, 0.262, [187, 187, 187]).map(f => ({ ...f, isKlobbSplitWall: true })));
     KLOBB_FACES.push(...makeBox(0.342, 0.867, -0.408, -0.289, 0.248, 0.262, [187, 187, 187]).map(f => ({ ...f, isKlobbSplitWall: true, isKlobbRearWall: true, depthBias: -0.024 })));
     KLOBB_FACES.push(...makeBox(-0.102, 0.342, -0.303, -0.289, 0.248, 0.262, [187, 187, 187]).map(f => ({ ...f, isKlobbSplitWall: true })));
-    // v0.2.80 BETA: Forward barrel-side horizontal guide slot for Klobb deadbolt knob (x:-0.22..0.10, y:-0.182..-0.158, z:-0.116..-0.114)
+    // v0.2.81 BETA: Forward barrel-side horizontal guide slot for Klobb deadbolt knob (x:-0.22..0.10, y:-0.182..-0.158, z:-0.116..-0.114)
     KLOBB_FACES.push(...makeBox(-0.22, 0.10, -0.182, -0.158, -0.116, -0.114, [14, 18, 22]).map(f => ({ ...f, isKlobbGuideSlot: true, detailOverlay: true, portLayer: "recess" })));
     KLOBB_FACES.push(...makeCylX(-0.14, 0.08, 0.00, 0.058, 0.022, 8, [234, 179, 8]).map(f => ({ ...f, isSmgMagazine: true, isMagazineTopRound: true })));
     if (typeof window.makeEjectionPortCutaway === "function") {
@@ -4940,7 +5087,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     KLOBB_FACES.push(...makeBox(-0.08, 0.32, -0.418, -0.312, 0.244, 0.256, [207, 216, 227]).map(f => ({ ...f, isWeaponBolt: true, isDustCover: true, isRightSideDetail: true, isEjectionPort: true, isRightSideDetail: true, noStroke: false, isSteelEdge: true, depthBias: -0.014 })));
     KLOBB_FACES.push(...makeBoreHoleX(-1.277, -0.344, 0, 0.044, 10, -1));
 
-    // v0.2.80 BETA: Remove stray floating top box (col [54,54,54] hovering y<-0.29), tag upper mag wedge & add prop rounds
+    // v0.2.81 BETA: Remove stray floating top box (col [54,54,54] hovering y<-0.29), tag upper mag wedge & add prop rounds
     for (let ri = RCP90_FACES.length - 1; ri >= 0; ri--) {
       const f = RCP90_FACES[ri];
       const c = f.col || [];
@@ -4962,7 +5109,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const px = 0.04 + pi * 0.14;
       RCP90_FACES.push(...makeCylX(px, px + 0.082, -0.34, 0, 0.022, 4, [234, 179, 8]).map(f => ({ ...f, isP90Magazine: true, isP90Round: true, roundIdx: pi })));
     }
-    // v0.2.80 BETA: Strictly bottom-belly (+Y underside) ejection chute + spring dust cover (left/right polymer sides completely solid)
+    // v0.2.81 BETA: Strictly bottom-belly (+Y underside) ejection chute + spring dust cover (left/right polymer sides completely solid)
     RCP90_FACES.push({ pts: [[0.02,0.134,-0.068],[0.36,0.134,-0.068],[0.36,0.134,0.068],[0.02,0.134,0.068]], base: [10, 12, 16], col: [10, 12, 16], isEjectionPort: true, detailOverlay: true, noStroke: true, portLayer: "recess", depthBias: -0.004 });
     // 5.7x28mm chambered round seated inside underside belly chute (revealed only when flap opens)
     RCP90_FACES.push(...makeCylX(0.08, 0.30, 0.138, 0.0, 0.022, 8, [234, 179, 8]).map(f => ({ ...f, isChamberRound: true, isEjectionPort: true, doubleSided: true, detailOverlay: true, noStroke: true, portLayer: "round", caliber: "5.7x28", depthBias: -0.016 })));
@@ -4972,13 +5119,13 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     RCP90_FACES.push(...makeBox(0.22, 0.68, -0.195, -0.115, 0.144, 0.150, [40, 48, 58]).map(f => ({ ...f, isP90CockingChannel: true, detailOverlay: true, noStroke: true, portLayer: "recess", depthBias: -0.004 })));
     RCP90_FACES.push(...makeBox(0.46, 0.64, -0.19, -0.12, 0.148, 0.194, [207, 216, 227]).map(f => ({ ...f, isWeaponBolt: true, isP90ChargingHandle: true, isSteelEdge: true, noStroke: false, detailOverlay: true, portLayer: "bolt", depthBias: -0.028 })));
     RCP90_FACES.push(...makeBoreHoleX(1.527, -0.02, 0, 0.048, 10, 1));
-    // v0.2.80 BETA Section 5: Mark pre-triangulated raw meshes doubleSided (excluding detailOverlay)
+    // v0.2.81 BETA Section 5: Mark pre-triangulated raw meshes doubleSided (excluding detailOverlay)
     [KF7_FACES, KLOBB_FACES, RCP90_FACES].forEach(function (arr) {
       arr.forEach(function (f) {
         if (f && !f.detailOverlay && f.pts && f.pts.length === 3) f.doubleSided = true;
       });
     });
-    // v0.2.80 BETA CRITICAL FIX: Sync post-tagged KF7, KLOBB & RC-P90 meshes back into GUN_SPECS[i].faces
+    // v0.2.81 BETA CRITICAL FIX: Sync post-tagged KF7, KLOBB & RC-P90 meshes back into GUN_SPECS[i].faces
     // (watch3d.js sanitizeWeaponMesh replaced array refs earlier, so app.js pushes were going to detached arrays!)
     if (Array.isArray(window.GUN_SPECS)) {
       const _sync = { "KF7 SOVIET": KF7_FACES, "KLOBB": KLOBB_FACES, "RC-P90": RCP90_FACES };
@@ -4998,17 +5145,17 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   const AMMO_SVGS = window.AMMO_SVGS;
 
 
-  // v0.2.80 BETA Item 9: Shared recoil-matched 3D barrel-bore projection helper
+  // v0.2.81 BETA Item 9: Shared recoil-matched 3D barrel-bore projection helper
 
 
 
-  // v0.2.80 BETA Section 5: True 3D cylindrical ammunition builders (replaced flat 2D line renderers)
+  // v0.2.81 BETA Section 5: True 3D cylindrical ammunition builders (replaced flat 2D line renderers)
   const makeGrenadeAmmoMesh3D = window.makeGrenadeAmmoMesh3D;
   const makeMagnumAmmoMesh3D = window.makeMagnumAmmoMesh3D;
   const makeShotgunShellMesh3D = window.makeShotgunShellMesh3D;
 
 
-  // v0.2.80 BETA: Full 3D renderer w/ Z-depth occlusion, tagged animations, overheat smoke & unified rocket reload
+  // v0.2.81 BETA: Full 3D renderer w/ Z-depth occlusion, tagged animations, overheat smoke & unified rocket reload
   renderPp73D = function () {
     if (!pp7Ctx || !pp7Canvas) return;
     const gSpec = GUN_SPECS[activeGunIdx];
@@ -5134,7 +5281,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const _bFrac = _boltEl < 35 ? (_boltEl / 35) : (1 - (_boltEl - 35) / 95);
       _boltTravel = _bFrac * _bMax;
     }
-    // v0.2.80 BETA: Unified post-magazine two-stage deadbolt pull (180ms) -> hold (50ms) -> slam release (120ms)
+    // v0.2.81 BETA: Unified post-magazine two-stage deadbolt pull (180ms) -> hold (50ms) -> slam release (120ms)
     if ((_isKf7 || _isKlobb || _isPhantom || _isP90) && window._jchReloadDeadbolt) {
       const _db = window._jchReloadDeadbolt;
       const _de = _nowR - _db.start;
@@ -5240,7 +5387,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const _sgPitchCos = Math.cos(_sgTiltPitch), _sgPitchSin = Math.sin(_sgTiltPitch);
     const _sgRollCos = Math.cos(_sgTiltRoll), _sgRollSin = Math.sin(_sgTiltRoll);
 
-    // v0.2.80 BETA Items 6 & 7: KF7 1880ms reload (tilt + pull-and-release bolt rack) & Pistol 1520ms mag reload
+    // v0.2.81 BETA Items 6 & 7: KF7 1880ms reload (tilt + pull-and-release bolt rack) & Pistol 1520ms mag reload
     let _kfMagDx = 0, _kfMagDy = 0, _kfMagRot = 0, _kfShowRounds = false, _kfHideMag = false;
     let _kfTiltRoll = 0, _kfTiltPitch = 0, _kfMagRoundVisible = false;
     if (_isKf7 && window._jchKf7ReloadState) {
@@ -5306,7 +5453,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         _slideTravel = Math.max(0, (1 - (_pt - 1180) / 160) * 0.50);
       }
     }
-    // v0.2.80 BETA Section 6: RC-P90 (1520ms), Phantom/Klobb (1420ms), Sniper (1560ms) 3D reload poses
+    // v0.2.81 BETA Section 6: RC-P90 (1520ms), Phantom/Klobb (1420ms), Sniper (1560ms) 3D reload poses
     let _p90MagDy = 0, _p90MagTilt = 0, _p90HideMag = false;
     if (_isP90 && window._jchP90ReloadState) {
       const _rtP = _nowR - window._jchP90ReloadState.start;
@@ -5373,7 +5520,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const _smgRollCos = Math.cos(_smgTiltRoll), _smgRollSin = Math.sin(_smgTiltRoll);
     const _snPitchCos = Math.cos(_snTiltPitch), _snPitchSin = Math.sin(_snTiltPitch);
 
-    // v0.2.80 BETA Items 1, 2 & 4: Whole-assembly downward fold (-0.46 rad @ 0.38,0.15) & smooth drum rotation
+    // v0.2.81 BETA Items 1, 2 & 4: Whole-assembly downward fold (-0.46 rad @ 0.38,0.15) & smooth drum rotation
     const _isGrenade = _gTitleUp.indexOf("GRENADE") !== -1;
     let _grTilt = 0, _grLiveRoundX = null;
     let _grDrumAngle = window._jchGrenadeDrumAngle || 0;
@@ -5420,7 +5567,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const _grCos = Math.cos(_grTilt), _grSin = Math.sin(_grTilt);
     const _grDrumCos = Math.cos(_grDrumAngle), _grDrumSin = Math.sin(_grDrumAngle);
 
-    // v0.2.80 BETA Item 8: Rocket Launcher upward breech hinge (-0.52 rad @ 1.62,-0.26) + full inside-tube load (2.35->0.15)
+    // v0.2.81 BETA Item 8: Rocket Launcher upward breech hinge (-0.52 rad @ 1.62,-0.26) + full inside-tube load (2.35->0.15)
     const _isRocket = _gTitleUp.indexOf("ROCKET") !== -1;
     let _rkBreechTilt = 0, _rkLoadTipX = null;
     if (_isRocket && window._jchRocketReloadState) {
@@ -5444,7 +5591,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       baseFaces.push(...makeRocketAmmoMesh3D(_rkLoadTipX, 1.28, -0.06, 0).filter(f => f.pts.every(p => p[0] >= 1.61)));
     }
 
-    // v0.2.80 BETA Item 2: Unified live rotating 3D barrel-tip projection helper
+    // v0.2.81 BETA Item 2: Unified live rotating 3D barrel-tip projection helper
     function _projLiveMuzzleTip(spec) {
       let lx = (spec && typeof spec.tipX === "number") ? spec.tipX : -1.6;
       let ly = (spec && typeof spec.tipY === "number") ? spec.tipY : -0.10;
@@ -5460,7 +5607,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     window._jchLastMuzzleTip = _liveTip;
     const _liveTipP = fov / Math.max(2.2, fov + _liveTip.z + 3.4);
     window._jchLastMuzzleTipFn = () => ({ tip: _liveTip, ux: _fUx, uy: _fUy, p: _liveTipP, scale: scale, scaleMult: _scMult });
-    // v0.2.80 BETA: Expose live 3D ejection port center & outward normal velocity vector
+    // v0.2.81 BETA: Expose live 3D ejection port center & outward normal velocity vector
     const _ejX = (gSpec && typeof gSpec.ejectX === "number") ? gSpec.ejectX : 0.05;
     const _ejY = (gSpec && typeof gSpec.ejectY === "number") ? gSpec.ejectY : -0.17;
     const _ejZ = (gSpec && typeof gSpec.ejectZ === "number") ? gSpec.ejectZ : 0.11;
@@ -5493,7 +5640,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     if (typeof window._jchRenderCasings === "function") {
       window._jchRenderCasings(pp7Ctx, W, H, window._jchLastFrameDt || 0.0166, "back", centerZ2, _liveTip);
     }
-    // v0.2.80 BETA Section 4: Isolated tracer streaks (window._jchProjectiles) & sharp jagged flame polygons
+    // v0.2.81 BETA Section 4: Isolated tracer streaks (window._jchProjectiles) & sharp jagged flame polygons
     const _drawTracerStreaks = () => {
       const list = window._jchProjectiles;
       if (!Array.isArray(list) || !list.length) return;
@@ -5614,7 +5761,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
           ly = -0.14 + _by * _bc - _bz * _bs;
           lz = 0.082 + _by * _bs + _bz * _bc;
         }
-        /* v0.2.80 BETA: PP7 & DD44 satin-steel dust covers slide 1:1 via isSlidePart: true */
+        /* v0.2.81 BETA: PP7 & DD44 satin-steel dust covers slide 1:1 via isSlidePart: true */
         if (_boltTravel !== 0 && face.isWeaponBolt === true) { const _safeBt = Number.isFinite(_boltTravel) ? (_isKf7 ? Math.max(-0.02, Math.min(0.44, _boltTravel)) : _boltTravel) : 0; if (face.isDustCover === true && Math.abs(_safeBt) > 0.02) { lx += _safeBt; ly += (_isP90 ? 0.065 : (_isKf7 ? 0 : -0.032)); } else { lx += _safeBt; } }
         if (_sgPumpOff > 0 && face.isShotgunPump === true) lx += _sgPumpOff;
         if (face.isKf7Magazine === true && (_kfMagDy !== 0 || _kfMagDx !== 0 || _kfMagRot !== 0)) {
@@ -5710,7 +5857,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       if (tPts.some(p => !Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.z))) return null;
       const _rawAvgZ = tPts.reduce((s, p) => s + p.z, 0) / tPts.length;
       const _minZ = Math.min(...tPts.map(p => p.z));
-      // v0.2.80 BETA: Isolate pure depthBias (zBias) from _minZ blending so tilted faces never bleed forward in WebGL
+      // v0.2.81 BETA: Isolate pure depthBias (zBias) from _minZ blending so tilted faces never bleed forward in WebGL
       let zBias = (typeof face.depthBias === "number" ? face.depthBias : 0);
       let avgZ = _rawAvgZ * 0.70 + _minZ * 0.30 + zBias;
       const ux = tPts[1].rx - tPts[0].rx, uy = tPts[1].ry - tPts[0].ry;
@@ -5746,7 +5893,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       return { tPts, avgZ, zBias, base: (face.base || face.col || [80, 96, 84]), light, isTri: face.pts.length === 3, detailOverlay: !!face.detailOverlay, isShotgunPump: !!face.isShotgunPump, isSubdivided: !!face.isSubdivided, isEjectionPort: !!face.isEjectionPort, isCylinderFlute: !!face.isCylinderFlute, noStroke: !!face.noStroke, isSteelEdge: !!face.isSteelEdge };
     }).filter(Boolean);
 
-    // v0.2.80 BETA: Zero-dependency self-contained WebGL hardware Z-buffer renderer (gl.DEPTH_TEST + gl.LEQUAL)
+    // v0.2.81 BETA: Zero-dependency self-contained WebGL hardware Z-buffer renderer (gl.DEPTH_TEST + gl.LEQUAL)
     // Replaces manual Canvas 2D painter's-algorithm sort with per-pixel hardware depth resolution.
     function _getWebGLState(w, h) {
       if (typeof document === "undefined") return null;
@@ -5802,7 +5949,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const lineCol = [];
       const toNdcX = x => (x / w) * 2 - 1;
       const toNdcY = y => 1 - (y / h) * 2;
-      // v0.2.80 BETA: Fix WebGL Z-depth handedness — camera-facing +Z maps to smaller/more-negative NDC Z for gl.LEQUAL
+      // v0.2.81 BETA: Fix WebGL Z-depth handedness — camera-facing +Z maps to smaller/more-negative NDC Z for gl.LEQUAL
       const toNdcZ = z => Math.max(-0.998, Math.min(0.998, -z / 6.0));
 
       for (let fi = 0; fi < faces.length; fi++) {
@@ -5927,7 +6074,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-    // v0.2.80 BETA Item 6: Recessed 7.62mm cartridge rotates & translates with fresh magazine
+    // v0.2.81 BETA Item 6: Recessed 7.62mm cartridge rotates & translates with fresh magazine
     if (_kfShowRounds && _isKf7 && !_kfHideMag) {
       const _kfPt = (lx, ly, lz) => {
         const mx = lx - 0.48, my = ly - 0.16;
@@ -5966,7 +6113,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   };
   renderPp73D();
 
-  // v0.2.80 BETA: Transmission Uplinks filter tabs & '+' Add Contact drawer toggle
+  // v0.2.81 BETA: Transmission Uplinks filter tabs & '+' Add Contact drawer toggle
   document.addEventListener("click", (e) => {
     const fBtn = e.target && e.target.closest ? e.target.closest("[data-uplink-filter]") : null;
     if (fBtn) {
@@ -5975,8 +6122,23 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       return;
     }
     if (e.target && e.target.closest && e.target.closest("#toggleAddContactDrawer")) {
-      uplinksDrawerOpen = !uplinksDrawerOpen;
-      openDetail("uplinks", "uplinks");
+      window._jchCtDraft = null;
+      openDetail("add-contact", "add-contact");
+      return;
+    }
+    const delCt = e.target && e.target.closest ? e.target.closest("#deleteContactBtn") : null;
+    if (delCt) {
+      const cid = delCt.getAttribute("data-ct-id");
+      const idx = contactsList.findIndex(x => x.id === cid);
+      if (idx !== -1) {
+        contactsList.splice(idx, 1);
+        saveJSON(STORAGE_KEY_CONTACTS, contactsList);
+        const qb = document.getElementById("qwContactsBadge"); if (qb) qb.textContent = String(contactsList.length);
+        renderOverviewDeck();
+        window._jchCtDraft = null;
+        openDetail("uplinks", "uplinks");
+        showToast("CONTACT DELETED");
+      }
     }
   });
 
@@ -6396,7 +6558,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-  // v0.2.80 BETA: Expose core helpers & initialize extracted collabs.js / qwatch-ui.js modules
+  // v0.2.81 BETA: Expose core helpers & initialize extracted collabs.js / qwatch-ui.js modules
   window.escapeHTML = escapeHTML;
   window.showToast = showToast;
   window.openDetail = (typeof openDetail === "function") ? openDetail : window.openDetail;
@@ -6626,7 +6788,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     if (t.id === "ui007OuterSpeed" || t.id === "outerCrtSpeedSlider") applyOuterSpd(t.value, true);
   });
 
-  // v0.2.80 BETA Section 2: Dead legacy screen-1 silhouette renderer removed
+  // v0.2.81 BETA Section 2: Dead legacy screen-1 silhouette renderer removed
 
   // Initial sync after main script finishes
   setTimeout(() => {
@@ -6724,7 +6886,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 // Module: jch-v47-core
 (function () {
   "use strict";
-  const APP_VERSION = (typeof window.JCH_APP_VERSION === "string" && window.JCH_APP_VERSION) ? window.JCH_APP_VERSION : "v0.2.80 BETA";
+  const APP_VERSION = (typeof window.JCH_APP_VERSION === "string" && window.JCH_APP_VERSION) ? window.JCH_APP_VERSION : "v0.2.81 BETA";
   window.APP_VERSION = APP_VERSION;
 
   function _applyAppVersion() {
@@ -6750,7 +6912,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   "use strict";
 
   // ITEM 4: Long-press (~350ms) drag & swap on the 6 top hub tiles (persisted in localStorage)
-    // v0.2.80 BETA: Duplicate _initLongPressSwap removed (canonical controller below)
+    // v0.2.81 BETA: Duplicate _initLongPressSwap removed (canonical controller below)
 
   function _bootV49() {
     // v0.2.56: Removed #jchIncubatorInTasks from #view-open
@@ -6762,11 +6924,11 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 })();
 
 
-/* === v0.2.80 BETA: Clickable 201+ Total Inbox Safeguard Card inside Gmail & Inbox === */
+/* === v0.2.81 BETA: Clickable 201+ Total Inbox Safeguard Card inside Gmail & Inbox === */
 (function () {
   "use strict";
   const resetFolders = function () { if (typeof window.resetFolders === "function") return window.resetFolders(); };
-  // ══ v0.2.80 BETA: Single Canonical openDetail(kind, id) — All 26 Detail Modal Kinds ══
+  // ══ v0.2.81 BETA: Single Canonical openDetail(kind, id) — All 26 Detail Modal Kinds ══
   const detailTag = document.getElementById("detailTag");
   const detailTitle = document.getElementById("detailTitle");
   const detailBody = document.getElementById("detailBody");
@@ -6777,45 +6939,44 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
     if (kind === "contact-detail") {
       window._jchLastContactId = id;
-      const _cts0 = (typeof contactsList !== "undefined" && Array.isArray(contactsList)) ? contactsList : (function(){ try { const r = localStorage.getItem("jarvis_command_hub_contacts_v1"); if (r) return JSON.parse(r); } catch (_) {} return Array.isArray(window.DEFAULT_CONTACTS) ? window.DEFAULT_CONTACTS : []; })();
+      let _cts0 = (typeof contactsList !== "undefined" && Array.isArray(contactsList)) ? contactsList : null;
+      if (!_cts0) { try { const _rc = localStorage.getItem("jarvis_command_hub_contacts_v1"); _cts0 = _rc ? JSON.parse(_rc) : null; } catch (_e) {} }
+      if (!Array.isArray(_cts0)) _cts0 = Array.isArray(window.DEFAULT_CONTACTS) ? window.DEFAULT_CONTACTS : [];
       const c = _cts0.find(x => x.id === id);
       if (!c) return;
       const bio = (typeof getContactBioSummary === "function") ? getContactBioSummary(c) : { state: "ACTIVE", activity: "ONLINE", bpm: "72 BPM", sleeping: false };
       const hasEmail = c.email && c.email.includes("@");
       const isPink = c.style === "pink", isSpidey = c.style === "spidey", isPurple = c.style === "purple";
       const ecgColor = isPink ? "#f472b6" : (isSpidey ? "#ef4444" : (isPurple ? "#c084fc" : "#00e5ff"));
-      const _dt0 = (typeof detailTag !== "undefined" && detailTag) ? detailTag : document.getElementById("detailTag"); if (_dt0) _dt0.textContent = c.group || "CONTACT";
-      const _dtt0 = (typeof detailTitle !== "undefined" && detailTitle) ? detailTitle : document.getElementById("detailTitle"); if (_dtt0) _dtt0.textContent = c.name;
-      if (detailModal) {
-        detailModal.setAttribute("data-active-kind", "contact-detail");
-        detailModal.classList.add("open", "holo-flash");
-        detailModal.setAttribute("aria-hidden", "false");
+      const _dt0 = (typeof detailTag !== "undefined" && detailTag) ? detailTag : document.getElementById("detailTag");
+      if (_dt0) _dt0.textContent = c.group || "CONTACT";
+      const _dti0 = (typeof detailTitle !== "undefined" && detailTitle) ? detailTitle : document.getElementById("detailTitle");
+      if (_dti0) _dti0.textContent = c.name;
+      const _dm0 = (typeof detailModal !== "undefined" && detailModal) ? detailModal : document.getElementById("detailModal");
+      if (_dm0) {
+        _dm0.setAttribute("data-active-kind", "contact-detail");
+        _dm0.classList.add("open", "holo-flash");
+        _dm0.setAttribute("aria-hidden", "false");
       }
       window._jchActiveDetailKind = "contact-detail";
       if (typeof window.startContactHeartbeatLoop === "function") window.startContactHeartbeatLoop(bio.bpmNum, bio.sleeping);
-      const _hasPh = Boolean(c.phone && String(c.phone).trim());
-      const _pd = _hasPh ? String(c.phone).replace(/[^+0-9]/g, "") : "";
+      const _pd = String(c.phone || "").replace(/[^+0-9]/g, "");
+      const _hasPh = _pd.length >= 7;
       const _ring0 = c.ringColor || ecgColor;
       const _bSrc0 = c.badgeImg ? (typeof window.resolveAssetUrl === "function" ? window.resolveAssetUrl(c.badgeImg) : c.badgeImg) : "";
-      const _bUrl0 = _bSrc0 ? (_bSrc0 + (_bSrc0.indexOf("data:") === 0 ? "" : "?v=0.2.80")) : "";
+      const _bUrl0 = _bSrc0 ? (_bSrc0 + (_bSrc0.indexOf("data:") === 0 ? "" : "?v=0.2.81")) : "";
       const _bInner0 = _bUrl0
         ? '<img src="' + escapeHTML(_bUrl0) + '" alt="' + escapeHTML(c.name) + '" style="width:100%;height:100%;object-fit:cover;display:block;">'
         : '<span style="font-family:var(--font-mono);font-size:2rem;font-weight:700;color:#e2f5ff;">' + escapeHTML((c.name || "?").slice(0,2).toUpperCase()) + '</span>';
+      const _db0 = (typeof detailBody !== "undefined" && detailBody) ? detailBody : document.getElementById("detailBody");
       if (window._jchCtInlineEditing === c.id) {
-        const _dbPub = (typeof detailBody !== "undefined" && detailBody) ? detailBody : document.getElementById("detailBody"); if (_dbPub) _dbPub.innerHTML =
-          '<form id="editContactForm" data-edit-id="' + escapeHTML(c.id) + '" style="display:flex;flex-direction:column;gap:12px;">' +
-            '<div><label style="font-family:var(--font-mono);font-size:0.65rem;color:var(--muted);">NAME</label><input name="name" type="text" value="' + escapeHTML(c.name || "") + '" style="width:100%;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.22);color:var(--text);padding:8px 0;font-size:0.95rem;outline:none;"></div>' +
-            '<div><label style="font-family:var(--font-mono);font-size:0.65rem;color:var(--muted);">BADGE</label><input name="badge" type="text" value="' + escapeHTML(c.badge || "") + '" style="width:100%;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.22);color:var(--text);padding:8px 0;font-size:0.95rem;outline:none;"></div>' +
-            '<div><label style="font-family:var(--font-mono);font-size:0.65rem;color:var(--muted);">PHONE</label><input name="phone" type="tel" value="' + escapeHTML(c.phone || "") + '" style="width:100%;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.22);color:var(--text);padding:8px 0;font-size:0.95rem;outline:none;"></div>' +
-            '<div><label style="font-family:var(--font-mono);font-size:0.65rem;color:var(--muted);">EMAIL ADDRESS</label><input name="email" type="email" value="' + escapeHTML(c.email || "") + '" style="width:100%;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.22);color:var(--text);padding:8px 0;font-size:0.95rem;outline:none;"></div>' +
-            '<div style="display:flex;gap:8px;">' +
-              '<button type="submit" class="btn primary" style="flex:1;justify-content:center;padding:12px;">Save Contact</button>' +
-              '<button type="button" class="btn" id="cdCancelEditBtn" style="flex:1;justify-content:center;padding:12px;">Cancel</button>' +
-            '</div>' +
-          '</form>';
-      } else if (typeof detailBody !== "undefined" && detailBody ? detailBody : document.getElementById("detailBody")) {
-        const _dbPub2 = (typeof detailBody !== "undefined" && detailBody) ? detailBody : document.getElementById("detailBody");
-        _dbPub2.innerHTML =
+        if (!window._jchCtDraft || window._jchCtDraft.mode !== "edit-contact" || window._jchCtDraft.editId !== c.id) {
+          if (typeof window._jchBuildContactDraft === "function") window._jchBuildContactDraft("edit-contact", c);
+        }
+        window._jchCtReturnTarget = { kind: "contact-detail", id: c.id };
+        if (_db0) _db0.innerHTML = (typeof window._jchRenderContactEditorHTML === "function" && window._jchCtDraft) ? window._jchRenderContactEditorHTML(window._jchCtDraft) : "";
+      } else if (_db0) {
+        _db0.innerHTML =
           '<div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:14px;">' +
             '<div style="width:112px;height:112px;border-radius:50%;overflow:hidden;border:3px solid ' + escapeHTML(_ring0) + ';box-shadow:0 0 20px ' + escapeHTML(_ring0) + '77;background:#05080f;display:flex;align-items:center;justify-content:center;">' + _bInner0 + '</div>' +
           '</div>' +
@@ -6842,7 +7003,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
         detailFoot.style.justifyContent = "";
       }
       /* v0.2.56: contact-detail back button override removed — stepBackOneLevel() handles contact-detail -> uplinks */
-      detailModal.classList.add("open");
+      if (_dm0) _dm0.classList.add("open");
       return;
     }
     if (typeof detailFoot !== "undefined" && detailFoot) detailFoot.style.justifyContent = "";
@@ -7063,7 +7224,6 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
               '<div class="ff-owned-prog-track"><div class="ff-owned-prog-fill" id="ffOwnedBarFill" style="width:' + _ownedPct + '%;"></div></div>' +
             '</div>' +
           '</div>' +
-        '</div>' +
         '<div class="ff-subtile-list">' +
           '<div class="ff-subtile" data-subtile="chain-' + escapeHTML(p.id) + '">' +
             '<button type="button" class="ff-subtile-head" data-toggle-subtile="chain-' + escapeHTML(p.id) + '">' +
@@ -7081,7 +7241,6 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
               '<div class="ff-subtile-list">' + _catsHtml + '</div>' +
             '</div>' +
           '</div>' +
-        '</div>' +
         '<div class="ff-subtile-list" style="margin-top:10px;">' +
           '<div class="ff-subtile" data-subtile="prev-' + escapeHTML(p.id) + '">' +
             '<button type="button" class="ff-subtile-head" data-toggle-subtile="prev-' + escapeHTML(p.id) + '">' +
@@ -7199,7 +7358,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-/* === v0.2.80 BETA: Interactive Unfinished Tasks Modal Controller === */
+/* === v0.2.81 BETA: Interactive Unfinished Tasks Modal Controller === */
 (function () {
   "use strict";
   let _mFilter = "all";
@@ -7259,8 +7418,8 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 
-/* === v0.2.80 BETA: 3D Barrel-Aligned Perspective Cylindrical Casings & Projectiles === */
-/* === v0.2.80 BETA: Sync Dedicated Background Music Slider (#musicVolume) with Q-Watch Page 4 === */
+/* === v0.2.81 BETA: 3D Barrel-Aligned Perspective Cylindrical Casings & Projectiles === */
+/* === v0.2.81 BETA: Sync Dedicated Background Music Slider (#musicVolume) with Q-Watch Page 4 === */
 (function () {
   "use strict";
   function _wireMusicSlider() {
@@ -7305,7 +7464,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 })();
 
 
-/* === v0.2.80 BETA: Lifecycle Pause/Resume, Eager Audio Pre-Decode & Backup/Restore === */
+/* === v0.2.81 BETA: Lifecycle Pause/Resume, Eager Audio Pre-Decode & Backup/Restore === */
 (function () {
   "use strict";
   function _suspendAll() {
@@ -7369,7 +7528,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
   // Part F.20: One-Tap JSON Backup Export & Import
   window.exportHubBackup = function () {
-    const payload = { version: "v0.2.80 BETA", exportedAt: new Date().toISOString(), keys: {} };
+    const payload = { version: "v0.2.81 BETA", exportedAt: new Date().toISOString(), keys: {} };
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
@@ -7381,7 +7540,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      const _verSlug = String((typeof window.JCH_APP_VERSION === "string" ? window.JCH_APP_VERSION : "v0.2.80 BETA")).replace(/[^v0-9.]/gi, "");
+      const _verSlug = String((typeof window.JCH_APP_VERSION === "string" ? window.JCH_APP_VERSION : "v0.2.81 BETA")).replace(/[^v0-9.]/gi, "");
       a.download = "jch-backup-" + _verSlug + ".json";
       document.body.appendChild(a);
       a.click();
@@ -7435,7 +7594,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
 
 /* ============================================================================
- * J.A.R.V.I.S. Command Hub v0.2.80 BETA — Canonical Single-Path Runtime Module
+ * J.A.R.V.I.S. Command Hub v0.2.81 BETA — Canonical Single-Path Runtime Module
  * ============================================================================ */
 (function () {
   "use strict";
@@ -7466,6 +7625,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
   // 3. Canonical stepBackOneLevel() Router (v0.2.56 — Capture-Phase Override)
   window.stepBackOneLevel = function () {
+    const _ig = document.getElementById("subpageIntroGallery"); if (_ig && _ig.classList.contains("open")) { _ig.classList.remove("open"); _ig.setAttribute("aria-hidden", "true"); return true; }
     const _playSbSfx = function () {
       try {
         const is007 = (typeof hubThemeMode !== "undefined" && hubThemeMode === "007") || document.body.classList.contains("theme-007");
@@ -7517,6 +7677,11 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       if (typeof window.openDetail === "function") window.openDetail("ai-squad", "ai-squad");
       return true;
     }
+    if (curKind === "ai-badge-gen" || curKind === "ai-sound-gen" || curKind === "pick-badge-preset" || curKind === "pick-sound-preset") {
+      if (typeof window._jchReturnToContactEditor === "function") window._jchReturnToContactEditor();
+      else if (typeof window.openDetail === "function") window.openDetail("add-contact", "add-contact");
+      return true;
+    }
     if (curKind === "add-contact") {
       if (typeof window.openDetail === "function") window.openDetail("uplinks", "uplinks");
       return true;
@@ -7526,6 +7691,8 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       return true;
     }
     if (curKind === "contact-detail") {
+      window._jchCtInlineEditing = "";
+      if (typeof window.stopContactHeartbeatLoop === "function") window.stopContactHeartbeatLoop();
       if (typeof window.openDetail === "function") window.openDetail("uplinks", "uplinks");
       return true;
     }
@@ -7535,10 +7702,6 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     }
     if (curKind === "total-inbox-safeguard") {
       if (typeof window.openDetail === "function") window.openDetail("gmail-unified", "gmail-unified");
-      return true;
-    }
-    if (curKind === "contact-detail") {
-      if (typeof window.openDetail === "function") window.openDetail("uplinks", "uplinks");
       return true;
     }
     if (typeof window.closeDetail === "function") window.closeDetail();
@@ -7627,7 +7790,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 })();
 
 
-  // v0.2.80 BETA: Single-DOM-node mount/restore for #view-open .checklist-panel
+  // v0.2.81 BETA: Single-DOM-node mount/restore for #view-open .checklist-panel
   function _restoreChecklistPanelToView() {
     const viewOpen = document.getElementById("view-open");
     const sec = document.querySelector("#detailBody > section.section-block");
@@ -7648,12 +7811,12 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   }
   window._jchMountChecklistPanel = _mountChecklistPanelIntoModal;
 
-/* === v0.2.80 BETA: 3D Gun Auto-Rotation Toggle & 2-Level Full-Screen Weapon Settings === */
+/* === v0.2.81 BETA: 3D Gun Auto-Rotation Toggle & 2-Level Full-Screen Weapon Settings === */
 
 
 
 
-/* === v0.2.80 BETA: normalizeAllMenuHeaders() & Strict 9-Tier stepBackOneLevel() === */
+/* === v0.2.81 BETA: normalizeAllMenuHeaders() & Strict 9-Tier stepBackOneLevel() === */
 (function () {
   function _playBackSfxV116() {
     try {
@@ -7692,7 +7855,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 
   
 
-  // Unified Global Hub Click Dispatcher (v0.2.80 BETA)
+  // Unified Global Hub Click Dispatcher (v0.2.81 BETA)
   window.handleGlobalHubClick = function (e) {
     const t = e && e.target;
     if (!t || !t.closest) return;
@@ -7747,7 +7910,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 })();
 
 
-/* ══ v0.2.80 BETA: 4-Bot Rules-Trained AI Squad + Full-Screen Bot Settings + Google-Style Voice-to-Text ══ */
+/* ══ v0.2.81 BETA: 4-Bot Rules-Trained AI Squad + Full-Screen Bot Settings + Google-Style Voice-to-Text ══ */
 (function () {
   "use strict";
   const SK_BOTS = "jch_ai_squad_bots_v1";
@@ -8462,7 +8625,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     });
   }
 })();
-/* === v0.2.80 BETA: Live Deployment Detector === */
+/* === v0.2.81 BETA: Live Deployment Detector === */
 (function initLiveDeploymentDetector() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (window._jchLiveDeployDetectorInit) return;
@@ -8540,7 +8703,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     } catch (_) {}
   }
   window._jchTestLiveUpdateAlert = function () {
-    _showLiveUpdateBanner((window.JCH_APP_VERSION || "v0.2.80 BETA") + " TEST", "🟡", "");
+    _showLiveUpdateBanner((window.JCH_APP_VERSION || "v0.2.81 BETA") + " TEST", "🟡", "");
   };
 
   function _checkLiveDeployment() {
@@ -8581,7 +8744,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     if (document.visibilityState === "visible") _checkLiveDeployment();
   });
 })();
-/* === v0.2.80 BETA: 2500ms Boot Watchdog Timer === */
+/* === v0.2.81 BETA: 2500ms Boot Watchdog Timer === */
 (function initBootWatchdog() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (window._jchBootWatchdogInit) return;
@@ -8608,7 +8771,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     }
   }, 2500);
 })();
-/* === v0.2.80 BETA: Deterministic 0%->100% Boot Progression & 2500ms Failsafe === */
+/* === v0.2.81 BETA: Deterministic 0%->100% Boot Progression & 2500ms Failsafe === */
 (function initDeterministicBootV92() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (window._jchBootV92Init) return;
@@ -8661,7 +8824,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     }
   };
 
-  // v0.2.80 BETA: Premature click-anywhere unlock removed so the full cinematic sequence completes uninterrupted.
+  // v0.2.81 BETA: Premature click-anywhere unlock removed so the full cinematic sequence completes uninterrupted.
 
   function _startDeterministicProg() {
     if (window._jchBootProgStarted) return;
@@ -8679,7 +8842,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       setTimeout(function () {
         if (!document.body || !document.body.classList.contains("boot-locked")) return;
         _setBootPct(pair[1], pair[2]);
-        /* v0.2.80 BETA: playBootStepBeep driven strictly once by runBootSequence() (zero double-beep collision) */
+        /* v0.2.81 BETA: playBootStepBeep driven strictly once by runBootSequence() (zero double-beep collision) */
         const _is007Mode = (typeof hubThemeMode !== "undefined" && hubThemeMode === "007");
         if (pair[1] === 92) {
           if (_is007Mode) {
@@ -8750,7 +8913,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   }
 
   window._jchStartDeterministicBootProg = _startDeterministicProg;
-  // v0.2.80 BETA: Step 1 Standby — do NOT auto-start boot sequence until user taps #bootEngageBtn
+  // v0.2.81 BETA: Step 1 Standby — do NOT auto-start boot sequence until user taps #bootEngageBtn
   try {
     const bo0 = document.getElementById("bootOverlay");
     if (bo0 && document.documentElement.classList.contains("init-007")) bo0.classList.add("theme-007");
@@ -8768,7 +8931,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   });
 
 
-/* === v0.2.80 BETA: Private Pre-Boot M4VRIK UI Poster Frame + START Button -> Instant Unmuted Video === */
+/* === v0.2.81 BETA: Private Pre-Boot M4VRIK UI Poster Frame + START Button -> Instant Unmuted Video === */
 (function () {
   "use strict";
   window._jchBrandIntroPlaying = false;
@@ -9019,6 +9182,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     }
   }
   window.playM4vrikBrandIntro = function (fromUserGesture) {
+    if (typeof window.hydrateActiveStartupIntro === "function") window.hydrateActiveStartupIntro();
     const ov = document.getElementById("m4vrikBrandIntro");
     const vid = document.getElementById("m4vrikVideoIntro");
     const startBtn = document.getElementById("m4vrikStartBtn");
@@ -9074,7 +9238,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   }
 })();
 
-/* === v0.2.80 BETA: M4VRIK UI Intro Ratio Presets Controller (jch_intro_ratio_v1) === */
+/* === v0.2.81 BETA: M4VRIK UI Intro Ratio Presets Controller (jch_intro_ratio_v1) === */
 (function () {
   "use strict";
   const _KEY = "jch_intro_ratio_v1";
@@ -9090,6 +9254,12 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     }
   } catch (_e) {}
   const _VALID = ["fullscreen", "dynamic-expand", "imax-wide", "ambient-glow"];
+  try {
+    if (!localStorage.getItem("jch_v0260_imax_wide_def_v1")) {
+      localStorage.setItem(_KEY, "imax-wide");
+      localStorage.setItem("jch_v0260_imax_wide_def_v1", "1");
+    }
+  } catch (_e) {}
   function _getRatio() {
     try {
       const v = localStorage.getItem(_KEY);
@@ -9100,13 +9270,46 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
     const r = _VALID.indexOf(ratio) !== -1 ? ratio : "imax-wide";
     try { localStorage.setItem(_KEY, r); } catch (_e) {}
     const ov = document.getElementById("m4vrikBrandIntro");
+    const pv = document.getElementById("m4vrikRatioPreviewBox");
     if (ov && typeof ov.setAttribute === "function") { ov.setAttribute("data-ratio", r); if (ov.classList) ov.classList.remove("is-expanded"); }
+    if (pv && typeof pv.setAttribute === "function") { pv.setAttribute("data-ratio", r); if (pv.classList) pv.classList.remove("is-expanded"); }
+    const _pfClear = document.getElementById("m4vrikPreviewFrame");
+    if (_pfClear && _pfClear.style) { _pfClear.style.width = ""; _pfClear.style.height = ""; }
     const _vfClear = document.getElementById("m4vrikVideoFrame");
     if (_vfClear && _vfClear.style) {
       _vfClear.style.top = ""; _vfClear.style.right = ""; _vfClear.style.bottom = ""; _vfClear.style.left = ""; _vfClear.style.width = ""; _vfClear.style.height = "";
     }
+    if (typeof document.querySelectorAll === "function") {
+      document.querySelectorAll("[data-intro-ratio]").forEach(function (btn) {
+        if (btn && btn.classList) btn.classList.toggle("is-active", btn.getAttribute("data-intro-ratio") === r);
+      });
+    }
   }
   window.applyM4vrikIntroRatio = _applyIntroRatio;
+  document.addEventListener("click", function (ev) {
+    const btn = ev && ev.target && ev.target.closest ? ev.target.closest("[data-intro-ratio]") : null;
+    if (btn) {
+      const _rNew = btn.getAttribute("data-intro-ratio");
+      const _list = (typeof window.getJchIntroPresets === "function") ? window.getJchIntroPresets() : [];
+      const _act = _list.find(p => p.id === window.getJchActiveIntroId()) || _list[0];
+      if (_act && _act.locked) {
+        const _lBdg = document.getElementById("introActiveLockBadge");
+        if (_lBdg) {
+          _lBdg.textContent = "🔒 Unlock preset in Intros to change ratio";
+          setTimeout(function () { if (typeof window.renderJchIntroGallery === "function") window.renderJchIntroGallery(); }, 1800);
+        }
+        return;
+      }
+      if (_act) {
+        _act.ratio = _rNew;
+        if (typeof window.saveJchIntroPresets === "function") window.saveJchIntroPresets(_list);
+      }
+      _applyIntroRatio(_rNew);
+      const _pv = document.getElementById("m4vrikPreviewVideo");
+      if (typeof window.syncIntroControlsToVideo === "function") window.syncIntroControlsToVideo(_pv, _act);
+      if (typeof _syncM4VideoInsets === "function") _syncM4VideoInsets();
+    }
+  });
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () { _applyIntroRatio(_getRatio()); });
   } else {
@@ -9114,7 +9317,79 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   }
 })();
 
-/* === v0.2.80 BETA: Universal Visual Layout Editor Mode (jch_hud_layout_v1) === */
+/* === v0.2.81 BETA: M4VRIK UI Intro Timing Sliders === */
+(function () {
+  "use strict";
+  function _bindSlider(id, valId, key, defVal) {
+    const el = document.getElementById(id);
+    const out = document.getElementById(valId);
+    if (!el) return;
+    let saved = defVal;
+    try { const raw = localStorage.getItem(key); if (raw !== null && raw !== "") saved = raw; } catch (_e) {}
+    el.value = String(saved);
+    if (out) out.textContent = String(saved) + "s";
+    el.addEventListener("input", function () {
+      try { localStorage.setItem(key, el.value); } catch (_e) {}
+      if (out) out.textContent = el.value + "s";
+    });
+  }
+  function _syncExpVar() {
+    const _vf = document.getElementById("m4vrikVideoFrame");
+    const _pf = document.getElementById("m4vrikPreviewFrame");
+    let _v = "7.3", _ri = "7.3";
+    try { _v = localStorage.getItem("jch_intro_expand_sec_v1") || "18.5"; } catch (_e) {}
+    try { _ri = localStorage.getItem("jch_intro_rollin_speed_v1") || "7.6"; } catch (_e) {}
+    if (_vf && _vf.style) { _vf.style.setProperty("--m4-exp-dur", _v + "s"); _vf.style.setProperty("--m4-rollin-dur", _ri + "s"); }
+    if (_pf && _pf.style) { _pf.style.setProperty("--m4-exp-dur", _v + "s"); _pf.style.setProperty("--m4-rollin-dur", _ri + "s"); }
+  }
+  document.addEventListener("input", function (ev) {
+    if (!ev || !ev.target) return;
+    const id = ev.target.id;
+    if (id === "introExpandSpeedSlider") {
+      const _vf = document.getElementById("m4vrikVideoFrame");
+      const _pf = document.getElementById("m4vrikPreviewFrame");
+      if (_vf && _vf.style) _vf.style.setProperty("--m4-exp-dur", ev.target.value + "s");
+      if (_pf && _pf.style) _pf.style.setProperty("--m4-exp-dur", ev.target.value + "s");
+    } else if (id === "introExpandTrigSlider") {
+      try { localStorage.setItem("jch_intro_expand_trig_v1", ev.target.value); } catch (_e) {}
+      const lbl = document.getElementById("introExpandTrigVal");
+      if (lbl) lbl.textContent = ev.target.value + "s";
+    } else if (id === "introRollInTrigSlider") {
+      try { localStorage.setItem("jch_intro_rollin_trig_v1", ev.target.value); } catch (_e) {}
+      const lbl = document.getElementById("introRollInTrigVal");
+      if (lbl) lbl.textContent = ev.target.value + "s";
+    } else if (id === "introRollInSpeedSlider") {
+      try { localStorage.setItem("jch_intro_rollin_speed_v1", ev.target.value); } catch (_e) {}
+      const lbl = document.getElementById("introRollInSpeedVal");
+      if (lbl) lbl.textContent = ev.target.value + "s";
+      const _vf = document.getElementById("m4vrikVideoFrame");
+      const _pf = document.getElementById("m4vrikPreviewFrame");
+      if (_vf && _vf.style) _vf.style.setProperty("--m4-rollin-dur", ev.target.value + "s");
+      if (_pf && _pf.style) _pf.style.setProperty("--m4-rollin-dur", ev.target.value + "s");
+    }
+  });
+  function _init() {
+    try {
+      if (!localStorage.getItem("jch_v0255_rollin_mig_v1")) {
+        const _curRi = localStorage.getItem("jch_intro_rollin_trig_v1");
+        if (!_curRi || parseFloat(_curRi) < 12.0) {
+          localStorage.setItem("jch_intro_rollin_trig_v1", "50.0");
+        }
+        localStorage.setItem("jch_v0255_rollin_mig_v1", "1");
+      }
+    } catch (_e) {}
+    _bindSlider("introHoldDelaySlider", "introHoldDelayVal", "jch_intro_hold_sec_v1", "0.5");
+    _bindSlider("introExpandSpeedSlider", "introExpandSpeedVal", "jch_intro_expand_sec_v1", "18.5");
+    _bindSlider("introExpandTrigSlider", "introExpandTrigVal", "jch_intro_expand_trig_v1", "9.5");
+    _bindSlider("introRollInTrigSlider", "introRollInTrigVal", "jch_intro_rollin_trig_v1", "47.5");
+    _bindSlider("introRollInSpeedSlider", "introRollInSpeedVal", "jch_intro_rollin_speed_v1", "7.6");
+    _syncExpVar();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", _init);
+  else _init();
+})();
+
+/* === v0.2.81 BETA: Universal Visual Layout Editor Mode (jch_hud_layout_v1) === */
 (function () {
   "use strict";
   const _KEY = "jch_hud_layout_v1";
@@ -9214,7 +9489,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       const all = _loadAll(); all[_ori()] = {}; _saveAll(all);
       try {
         localStorage.setItem("jch_intro_custom_borders_v1", JSON.stringify({ top: 12, right: 4, bottom: 12, left: 4 }));
-        localStorage.setItem("jch_intro_ratio_v1", "dynamic-expand");
+        localStorage.setItem("jch_intro_ratio_v1", "imax-wide");
       } catch (_e) {}
       document.documentElement.style.setProperty("--jch-dpad-curve", "38px");
       const sl = document.getElementById("jchCurveRadiusSlider");
@@ -9224,7 +9499,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       document.querySelectorAll(".qw-side-tile, #qwatchInteractiveWrap, #jarvisArcCenterpiece, #m4vrikVideoIntro").forEach(function (el) {
         el.style.transform = ""; el.style.width = ""; el.style.height = "";
       });
-      if (typeof window.applyM4vrikIntroRatio === "function") window.applyM4vrikIntroRatio("dynamic-expand");
+      if (typeof window.applyM4vrikIntroRatio === "function") window.applyM4vrikIntroRatio("imax-wide");
       _positionBubbles();
       if (typeof window.showToast === "function") window.showToast("Layout & borders reset to defaults");
     }
@@ -9349,16 +9624,253 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   else _applySaved();
 })();
 
-/* === v0.2.80 BETA: Global playUiEvent() Click/Tap Router (Public) === */
+/* === v0.2.81 BETA: Long-Press #m4vrikBrandIntro Border/Timing Editor + Global playUiEvent() Router === */
 (function () {
   "use strict";
+  const _BKEY = "jch_intro_custom_borders_v1";
+  const _DEF_B = { top: 18, right: 8, bottom: 18, left: 8 };
+  let _lpTimer = null;
+  let _snapshot = null;
+  let _wasPlaying = false;
+  let _bDrag = null;
+
+  function _readBorders() {
+    try {
+      const r = localStorage.getItem(_BKEY);
+      if (r) { const o = JSON.parse(r); if (o && typeof o.top === "number") return o; }
+    } catch (_e) {}
+    return { ..._DEF_B };
+  }
+  function _applyBorders(b) {
+    const ov = document.getElementById("m4vrikBrandIntro");
+    const vf = document.getElementById("m4vrikVideoFrame");
+    const target = vf || document.getElementById("m4vrikVideoIntro");
+    if (!ov || !target) return;
+    const isPort = window.innerHeight >= window.innerWidth;
+    if (isPort && false) {
+      target.style.top = b.top + "%";
+      target.style.right = b.right + "%";
+      target.style.bottom = b.bottom + "%";
+      target.style.left = b.left + "%";
+      target.style.width = (100 - b.left - b.right) + "%";
+      target.style.height = (100 - b.top - b.bottom) + "%";
+    } else {
+      target.style.top = ""; target.style.right = ""; target.style.bottom = ""; target.style.left = ""; target.style.width = ""; target.style.height = "";
+    }
+    const rect = (typeof target.getBoundingClientRect === "function") ? target.getBoundingClientRect() : null;
+    if (rect && rect.width > 10 && rect.height > 10) {
+      const map = {
+        tl: [rect.left, rect.top],
+        tr: [rect.right, rect.top],
+        bl: [rect.left, rect.bottom],
+        br: [rect.right, rect.bottom]
+      };
+      document.querySelectorAll(".m4vrik-border-bubble").forEach(function (el) {
+        const pt = map[el.getAttribute("data-bcorner")];
+        if (!pt) return;
+        el.style.left = Math.round(pt[0] - 12) + "px";
+        el.style.top = Math.round(pt[1] - 12) + "px";
+      });
+    } else {
+      const pts = {
+        tl: [b.left, b.top],
+        tr: [100 - b.right, b.top],
+        bl: [b.left, 100 - b.bottom],
+        br: [100 - b.right, 100 - b.bottom]
+      };
+      document.querySelectorAll(".m4vrik-border-bubble").forEach(function (el) {
+        const pt = pts[el.getAttribute("data-bcorner")];
+        if (!pt) return;
+        el.style.left = "calc(" + pt[0] + "vw - 12px)";
+        el.style.top = "calc(" + pt[1] + "dvh - 12px)";
+      });
+    }
+  }
+  function _captureSnapshot() {
+    _snapshot = {
+      ratio: (function () { try { return localStorage.getItem("jch_intro_ratio_v1") || "imax-wide"; } catch (_e) { return "imax-wide"; } })(),
+      borders: _readBorders(),
+      startHold: (function () { try { return localStorage.getItem("jch_intro_hold_sec_v1") || "0.5"; } catch (_e) { return "1.5"; } })(),
+      endHold: (function () { try { return localStorage.getItem("jch_intro_end_hold_sec_v1") || "2.0"; } catch (_e) { return "2.0"; } })()
+    };
+  }
+  function _closeEditMode(restore) {
+    const ov = document.getElementById("m4vrikBrandIntro");
+    const vid = document.getElementById("m4vrikVideoIntro");
+    const pill = document.getElementById("m4vrikContextPill");
+    if (pill) pill.classList.remove("is-open");
+    if (ov) { ov.classList.remove("is-editing-borders", "is-editing-timing"); }
+    if (restore && _snapshot) {
+      try {
+        localStorage.setItem("jch_intro_ratio_v1", _snapshot.ratio);
+        localStorage.setItem(_BKEY, JSON.stringify(_snapshot.borders));
+        localStorage.setItem("jch_intro_hold_sec_v1", _snapshot.startHold);
+        localStorage.setItem("jch_intro_end_hold_sec_v1", _snapshot.endHold);
+      } catch (_e) {}
+      if (typeof window.applyM4vrikIntroRatio === "function") window.applyM4vrikIntroRatio(_snapshot.ratio);
+      _applyBorders(_snapshot.borders);
+    }
+    _snapshot = null;
+    if (_wasPlaying && vid && typeof vid.play === "function") {
+      try { const p = vid.play(); if (p && typeof p.catch === "function") p.catch(function () {}); } catch (_e) {}
+    }
+  }
+  function _syncPopSliders() {
+    const ps = document.getElementById("m4vrikPopStartSlider");
+    const pv = document.getElementById("m4vrikPopStartVal");
+    const pe = document.getElementById("m4vrikPopEndSlider");
+    const pev = document.getElementById("m4vrikPopEndVal");
+    let sv = "1.5", ev = "2.0";
+    try { sv = localStorage.getItem("jch_intro_hold_sec_v1") || "0.5"; ev = localStorage.getItem("jch_intro_end_hold_sec_v1") || "2.0"; } catch (_e) {}
+    if (ps) ps.value = sv; if (pv) pv.textContent = sv + "s";
+    if (pe) pe.value = ev; if (pev) pev.textContent = ev + "s";
+  }
+
+  document.addEventListener("pointerdown", function (ev) {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.classList && t.classList.contains("m4vrik-border-bubble")) {
+      ev.stopPropagation(); ev.preventDefault();
+      _bDrag = { corner: t.getAttribute("data-bcorner") };
+      return;
+    }
+    const ov = document.getElementById("m4vrikBrandIntro");
+    if (!ov || ov.classList.contains("is-hidden") || ov.style.display === "none") return;
+    if (!t.closest("#m4vrikBrandIntro")) return;
+    if (t.closest("#m4vrikContextPill, #m4vrikTimingPopover, #m4vrikEditBackBtn, #m4vrikEditDoneBtn, #m4vrikSkipBtn")) return;
+    if (_lpTimer) clearTimeout(_lpTimer);
+    _lpTimer = window._m4LpTimer = setTimeout(function () {
+      _lpTimer = window._m4LpTimer = null;
+      const vid = document.getElementById("m4vrikVideoIntro");
+      _wasPlaying = !!(vid && !vid.paused && !vid.ended);
+      if (vid && _wasPlaying) { try { vid.pause(); } catch (_e) {} }
+      const pill = document.getElementById("m4vrikContextPill");
+      window._m4SuppressStartClick = true;
+      try { if (window.getSelection && window.getSelection()) window.getSelection().removeAllRanges(); } catch (_e) {}
+      if (pill) pill.classList.add("is-open");
+    }, 450);
+  });
+    document.addEventListener("touchstart", function (ev) {
+    const t = ev && ev.target;
+    if (!t || !t.closest) return;
+    const ov = document.getElementById("m4vrikBrandIntro");
+    if (!ov || ov.classList.contains("is-hidden") || ov.style.display === "none") return;
+    if (!t.closest("#m4vrikBrandIntro")) return;
+    if (!t.closest("#m4vrikContextPill, #m4vrikTimingPopover, #m4vrikEditBackBtn, #m4vrikEditDoneBtn, #m4vrikStartBtn, #m4vrikSkipBtn")) {
+      if (typeof ev.preventDefault === "function") ev.preventDefault();
+    }
+    if (t.classList && t.classList.contains("m4vrik-border-bubble")) {
+      ev.stopPropagation();
+      if (typeof ev.preventDefault === "function") ev.preventDefault();
+      _bDrag = { corner: t.getAttribute("data-bcorner") };
+      return;
+    }
+    if (t.closest("#m4vrikStartBtn")) {
+      window._m4SuppressStartClick = false;
+      if (_lpTimer) clearTimeout(_lpTimer);
+      _lpTimer = window._m4LpTimer = setTimeout(function () {
+        _lpTimer = window._m4LpTimer = null;
+        window._m4SuppressStartClick = true;
+        const vid = document.getElementById("m4vrikVideoIntro");
+        _wasPlaying = !!(vid && !vid.paused && !vid.ended);
+        if (vid && _wasPlaying) { try { vid.pause(); } catch (_e) {} }
+        try { if (window.getSelection && window.getSelection()) window.getSelection().removeAllRanges(); } catch (_e) {}
+        const pill = document.getElementById("m4vrikContextPill");
+        if (pill) pill.classList.add("is-open");
+      }, 450);
+    }
+  }, { passive: false });
+  document.addEventListener("pointerup", function () { if (_lpTimer) { clearTimeout(_lpTimer); _lpTimer = null; } _bDrag = null; });
+  document.addEventListener("pointercancel", function () { if (_lpTimer) { clearTimeout(_lpTimer); _lpTimer = null; } _bDrag = null; });
+  function _mirrorBordersToPreview(b) {
+    const pf = document.getElementById("m4vrikPreviewFrame");
+    const box = document.getElementById("m4vrikRatioPreviewBox");
+    if (!pf || !box) return;
+    if (false) {
+      pf.style.width = Math.max(20, 100 - b.left - b.right) + "%";
+      pf.style.height = Math.max(20, 100 - b.top - b.bottom) + "%";
+    } else {
+      pf.style.width = "";
+      pf.style.height = "";
+    }
+  }
+  function _applyBorderDragAt(cx, cy) {
+    const vw = window.innerWidth || 1, vh = window.innerHeight || 1;
+    const dx = Math.abs((cx / vw) * 100 - 50);
+    const dy = Math.abs((cy / vh) * 100 - 50);
+    const mx = Math.round(Math.max(0, Math.min(42, 50 - dx)));
+    const my = Math.round(Math.max(0, Math.min(42, 50 - dy)));
+    const b = { top: my, bottom: my, left: mx, right: mx };
+    try { localStorage.setItem(_BKEY, JSON.stringify(b)); } catch (_e) {}
+    _applyBorders(b);
+    _mirrorBordersToPreview(b);
+  }
+  document.addEventListener("touchmove", function (ev) {
+    if (!_bDrag) return;
+    const touch = ev.touches && ev.touches[0];
+    if (!touch) return;
+    if (typeof ev.preventDefault === "function") ev.preventDefault();
+    _applyBorderDragAt(touch.clientX, touch.clientY);
+  }, { passive: false });
+  document.addEventListener("touchend", function () { if (_lpTimer) { clearTimeout(_lpTimer); _lpTimer = null; } _bDrag = null; });
+  document.addEventListener("touchcancel", function () { if (_lpTimer) { clearTimeout(_lpTimer); _lpTimer = null; } _bDrag = null; });
+  document.addEventListener("pointermove", function (ev) {
+    if (!_bDrag) return;
+    _applyBorderDragAt(ev.clientX, ev.clientY);
+  });
+  document.addEventListener("click", function (ev) {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    const ov = document.getElementById("m4vrikBrandIntro");
+    const pill = document.getElementById("m4vrikContextPill");
+    if (t.closest("#m4vrikEditBordersBtn")) {
+      if (pill) pill.classList.remove("is-open");
+      _captureSnapshot();
+      if (ov) ov.classList.add("is-editing-borders");
+      _applyBorders(_readBorders());
+      return;
+    }
+    if (t.closest("#m4vrikEditTimingBtn")) {
+      if (pill) pill.classList.remove("is-open");
+      _captureSnapshot();
+      _syncPopSliders();
+      if (ov) ov.classList.add("is-editing-timing");
+      return;
+    }
+    if (t.closest("#m4vrikEditBackBtn")) { _closeEditMode(true); return; }
+    if (t.closest("#m4vrikEditDoneBtn")) { _closeEditMode(false); return; }
+    if (pill && pill.classList.contains("is-open") && !t.closest("#m4vrikContextPill")) {
+      pill.classList.remove("is-open");
+    }
+  });
+  document.addEventListener("input", function (ev) {
+    const t = ev.target;
+    if (!t) return;
+    if (t.id === "m4vrikPopStartSlider") {
+      try { localStorage.setItem("jch_intro_hold_sec_v1", t.value); } catch (_e) {}
+      const pv = document.getElementById("m4vrikPopStartVal"); if (pv) pv.textContent = t.value + "s";
+      const s2 = document.getElementById("introHoldDelaySlider"); const s2v = document.getElementById("introHoldDelayVal");
+      if (s2) s2.value = t.value; if (s2v) s2v.textContent = t.value + "s";
+    } else if (t.id === "m4vrikPopEndSlider") {
+      try { localStorage.setItem("jch_intro_end_hold_sec_v1", t.value); } catch (_e) {}
+      const pev = document.getElementById("m4vrikPopEndVal"); if (pev) pev.textContent = t.value + "s";
+    }
+  });
+  window.addEventListener("resize", function () { _applyBorders(_readBorders()); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { _applyBorders(_readBorders()); });
+  else _applyBorders(_readBorders());
+
+  // Global delegated UI click/tap router strictly through window.playUiEvent()
   document.addEventListener("click", function (ev) {
     const t = ev && ev.target;
     if (!t || !t.closest) return;
     if (t.closest('input[type="range"], input[type="text"], input[type="number"], textarea')) return;
-    if (t.closest("#m4vrikBrandIntro") && window._jchBrandIntroPlaying) return;
-    const isBack = !!t.closest(".back-hub-btn, #closeModalBtn");
-    const isSelect = !!t.closest("button, .qw-side-tile, .settings-nav-card, [data-open-kind], [data-open-subpage], [data-hub-theme-pick], [role='tab']");
+    if (t.closest("#m4vrikBrandIntro") && !t.closest("#m4vrikEditBackBtn, #m4vrikEditDoneBtn, #m4vrikContextPill button")) {
+      if (window._jchBrandIntroPlaying) return;
+    }
+    const isBack = !!t.closest(".back-hub-btn, #closeModalBtn, #m4vrikEditBackBtn");
+    const isSelect = !!t.closest("button, .qw-side-tile, .settings-nav-card, .m4vrik-ratio-card, [data-open-kind], [data-open-subpage], [data-hub-theme-pick], [role='tab']");
+    if (t.closest("#replayM4vrikIntroBtn")) return;
     if (isBack && !t.closest("[data-open-subpage]")) {
       if (typeof window.playUiEvent === "function") window.playUiEvent("back");
     } else if (isSelect) {
@@ -9367,7 +9879,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   }, true);
 })();
 
-/* === v0.2.80 BETA: #m4vrikBrandIntro contextmenu lock (Public) === */
+/* === v0.2.81 BETA: #openIntroBorderEditorBtn + #m4vrikBrandIntro contextmenu lock === */
 (function () {
   "use strict";
   document.addEventListener("contextmenu", function (ev) {
@@ -9376,9 +9888,104 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
       ev.stopPropagation();
     }
   }, true);
+  document.addEventListener("click", function (ev) {
+    const btn = ev && ev.target && ev.target.closest ? ev.target.closest("#openIntroBorderEditorBtn") : null;
+    if (!btn) return;
+    const ov = document.getElementById("m4vrikBrandIntro");
+    const vid = document.getElementById("m4vrikVideoIntro");
+    if (!ov) return;
+    ov.classList.remove("is-hidden", "is-hiding");
+    if (ov.style) { ov.style.display = "flex"; ov.style.opacity = "1"; }
+    if (vid && typeof vid.pause === "function") { try { vid.pause(); } catch (_e) {} }
+    ov.classList.add("is-editing-borders");
+    const bBtn = document.getElementById("m4vrikEditBordersBtn");
+    if (bBtn && typeof bBtn.click === "function") bBtn.click();
+  });
 })();
 
-/* === v0.2.80 BETA: Zero-Data 32x18 Ambient Glow Canvas (#m4vrikAmbientCanvas) === */
+/* === v0.2.81 BETA: Live Real-Video Mini-Simulator Controller (#m4vrikPreviewVideo) === */
+(function () {
+  "use strict";
+  function _startPreview() {
+    const pv = document.getElementById("m4vrikPreviewVideo");
+    const box = document.getElementById("m4vrikRatioPreviewBox");
+    if (!pv) return;
+    if (box) box.classList.remove("is-expanded", "was-expanded");
+    let _exp = "7.3", _ri = "7.3";
+    try { _exp = localStorage.getItem("jch_intro_expand_sec_v1") || "18.5"; } catch (_e) {}
+    try { _ri = localStorage.getItem("jch_intro_rollin_speed_v1") || "7.6"; } catch (_e) {}
+    const pf = document.getElementById("m4vrikPreviewFrame");
+    if (pf && pf.style) { pf.style.setProperty("--m4-exp-dur", _exp + "s"); pf.style.setProperty("--m4-rollin-dur", _ri + "s"); }
+    try { pv.muted = true; pv.currentTime = 8.5; const p = pv.play(); if (p && typeof p.catch === "function") p.catch(function () {}); } catch (_e) {}
+  }
+  function _stopPreview() {
+    const pv = document.getElementById("m4vrikPreviewVideo");
+    if (pv) { try { pv.pause(); } catch (_e) {} }
+  }
+  function _syncPvScrub(pv) {
+    const ro = document.getElementById("m4vrikPreviewTimeReadout");
+    const sc = document.getElementById("m4vrikPreviewScrubSlider");
+    const dur = (pv && pv.duration && isFinite(pv.duration)) ? pv.duration : 61.5;
+    const cur = (pv && pv.currentTime && isFinite(pv.currentTime)) ? pv.currentTime : 0;
+    if (ro) ro.textContent = cur.toFixed(1) + "s / " + dur.toFixed(1) + "s";
+    if (sc) {
+      sc.max = dur.toFixed(1);
+      if (document.activeElement !== sc) sc.value = cur.toFixed(1);
+    }
+  }
+  function _evalPvExpand(pv) {
+    const box = document.getElementById("m4vrikRatioPreviewBox");
+    const _rPv = box && box.getAttribute("data-ratio");
+    if (_rPv !== "dynamic-expand" && _rPv !== "imax-wide" && _rPv !== "ambient-glow") { if (box) box.classList.remove("is-expanded"); return; }
+    const _expSec = parseFloat(localStorage.getItem("jch_intro_expand_sec_v1") || "18.5") || 18.5;
+    const _riTrig = parseFloat(localStorage.getItem("jch_intro_rollin_trig_v1") || "47.5") || 47.5;
+    const _riSpeed = parseFloat(localStorage.getItem("jch_intro_rollin_speed_v1") || "7.6") || 7.6;
+    const _dur = (pv && pv.duration && isFinite(pv.duration)) ? pv.duration : 61.5;
+    const _t = (pv && pv.currentTime && isFinite(pv.currentTime)) ? pv.currentTime : 0;
+    const _tr = parseFloat(localStorage.getItem("jch_intro_expand_trig_v1") || "9.5") || 9.5;
+    const _pf = document.getElementById("m4vrikPreviewFrame");
+    if (_pf && _pf.style) { _pf.style.setProperty("--m4-exp-dur", _expSec + "s"); _pf.style.setProperty("--m4-rollin-dur", _riSpeed + "s"); }
+    let _rollInAt = (_riTrig > _tr) ? _riTrig : Math.max(_tr + 2.0, _dur - (_riSpeed + 4.0));
+    if (_dur > 0 && _riSpeed > 0) { const _maxStart = Math.max(_tr + 2.0, _dur - _riSpeed - 2.2); _rollInAt = Math.min(_rollInAt, _maxStart); }
+    if (_t >= _tr && _t < _rollInAt) { box.classList.add("is-expanded"); box.classList.add("was-expanded"); }
+    else box.classList.remove("is-expanded");
+  }
+  function _bindPv() {
+    const pv = document.getElementById("m4vrikPreviewVideo");
+    if (!pv || pv.dataset.v35Bound) return;
+    pv.dataset.v35Bound = "1";
+    pv.addEventListener("loadedmetadata", function () { _syncPvScrub(pv); _evalPvExpand(pv); });
+    pv.addEventListener("timeupdate", function () { _syncPvScrub(pv); _evalPvExpand(pv); });
+    const sc = document.getElementById("m4vrikPreviewScrubSlider");
+    if (sc && !sc.dataset.v54Bound) {
+      sc.dataset.v54Bound = "1";
+      sc.addEventListener("input", function () {
+        const v = parseFloat(sc.value) || 0;
+        try { pv.currentTime = v; } catch (_e) {}
+        _syncPvScrub(pv);
+        _evalPvExpand(pv);
+      });
+    }
+  }
+  document.addEventListener("click", function (ev) {
+    const t = ev && ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest('[data-open-subpage="subpageM4vrikIntro"]')) {
+      _bindPv();
+      setTimeout(_startPreview, 60);
+    }
+    if (t.closest("#m4vrikPreviewReplayBtn")) {
+      _bindPv();
+      _startPreview();
+      if (typeof window.syncIntroControlsToVideo === "function") window.syncIntroControlsToVideo(document.getElementById("m4vrikPreviewVideo"));
+    }
+    if (t.closest('[data-close-subpage="subpageM4vrikIntro"]') || t.closest("#enterLayoutBorderEditorBtn") || t.closest("#replayM4vrikIntroBtn")) {
+      _stopPreview();
+    }
+  });
+})();
+
+/* === v0.2.81 BETA: Zero-Data 32x18 Ambient Glow Canvas (#m4vrikAmbientCanvas) === */
 (function () {
   "use strict";
   let _ambRaf = 0;
@@ -9427,51 +10034,1208 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 })();
 
 
-/* v0.2.80 BETA: Contact-detail in-place Edit / Save / Cancel handlers */
+/* === v0.2.81 BETA: Borderless Contact Editor, Circular Cropper, Pickers, AI Badge & AI Sound Studio === */
+(function () {
+  "use strict";
+  const AI_BADGES_KEY = "jch_saved_ai_badges_v1";
+  const AI_SOUNDS_KEY = "jch_saved_ai_sounds_v1";
+  const CORE_CT_IDS = ["ct-dad","ct-ryan","ct-alexis","ct-joey","ct-sammi","ct-jose","ct-demo-1","ct-demo-2","ct-demo-3","ct-demo-4"];
+  const RING_COLORS = ["#22ff88","#ff3b5c","#38bdf8","#a855f7","#f59e0b","#00e5ff","#f472b6","#84cc16","#fb923c","#6366f1","#2dd4bf","#f8fafc"];
+  const TTS_VOICES = ["Puck","Charon","Fenrir","Aoede","Kore"];
+  const BUILTIN_BADGES = [
+    { id: "butcher", label: "Billy Butcher", img: "assets/badge_butcher.jpg", ring: "#22ff88", icon: "butcher" },
+    { id: "dukenukem", label: "Duke Nukem", img: "assets/badge_dukenukem.jpg", ring: "#ff3b5c", icon: "dukenukem" },
+    { id: "leon", label: "Leon S. Kennedy", img: "assets/badge_leon.jpg", ring: "#38bdf8", icon: "leon" },
+    { id: "kitty", label: "Hello Kitty", img: "", ring: "#f472b6", icon: "kitty" },
+    { id: "kuromi", label: "Kuromi", img: "", ring: "#a855f7", icon: "kuromi" },
+    { id: "spider", label: "PS4 Spider-Man", img: "", ring: "#ef4444", icon: "spider" }
+  ];
+  const SOUND_PRESETS = [
+    { key: "spider", label: "Spider-Man", file: "assets/audio/spider.mp3" },
+    { key: "kitty", label: "Hello Kitty", file: "assets/audio/kitty.mp3" },
+    { key: "kuromi", label: "Kuromi", file: "assets/audio/kuromi.mp3" },
+    { key: "chime", label: "Q-Watch Chime", file: "assets/audio/watch_chime_back.mp3" },
+    { key: "tap", label: "Keyboard Tap", file: "assets/audio/keyboard_tapping.mp3" },
+    { key: "none", label: "None", file: "" }
+  ];
+  window._jchCtDraft = window._jchCtDraft || null;
+  window._jchCtReturnTarget = window._jchCtReturnTarget || { kind: "add-contact", id: "add-contact" };
+  let _aiTempImg = "", _aiTempRing = "#22ff88", _aiTempName = "";
+  let _pickBadgeTemp = null, _pickSoundTemp = null, _pickSoundDataTemp = "";
+  let _aiSndMode = "voice", _aiSndPrompt = "", _aiSndStyle = "", _aiSndData = "", _ttsVoiceIdx = 0;
+
+  function _esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+  function _loadArr(k) {
+    try { const r = localStorage.getItem(k); const a = r ? JSON.parse(r) : []; return Array.isArray(a) ? a : []; } catch (_e) { return []; }
+  }
+  function _saveArr(k, arr) {
+    try { localStorage.setItem(k, JSON.stringify(arr)); } catch (_e) {}
+  }
+  window._jchSpeakTtsLine = function (text) {
+    try {
+      if (!text || typeof window.speechSynthesis === "undefined" || typeof SpeechSynthesisUtterance !== "function") return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text));
+      const voices = (typeof window.speechSynthesis.getVoices === "function") ? window.speechSynthesis.getVoices() : [];
+      const pick = voices.find(v => /daniel|aaron|fred|alex|google uk english male|microsoft david|english/i.test((v && v.name) || "")) || voices[0];
+      if (pick) u.voice = pick;
+      u.rate = 0.96; u.pitch = 0.92; u.volume = 0.92;
+      window.speechSynthesis.speak(u);
+    } catch (_e) {}
+  };
+  function _playSoundFile(file, key) {
+    if (!file && (!key || key === "none")) return;
+    try {
+      if (typeof file === "string" && file.indexOf("ai-tts:") === 0) {
+        window._jchSpeakTtsLine(file.slice(7));
+        return;
+      }
+      if (typeof key === "string" && key.indexOf("ai-tts:") === 0) {
+        window._jchSpeakTtsLine(key.slice(7));
+        return;
+      }
+      if (file && typeof Audio === "function") {
+        const a = new Audio(file);
+        a.volume = 0.78;
+        a.currentTime = 0;
+        const p = a.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+        return;
+      }
+      if (key && typeof window.playBadgeSound === "function") window.playBadgeSound(key);
+    } catch (_e) {}
+  }
+  function _encodeWavBase64(samples, sampleRate) {
+    const numSamples = samples.length;
+    const buf = new ArrayBuffer(44 + numSamples * 2);
+    const view = new DataView(buf);
+    const wr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+    wr(0, "RIFF"); view.setUint32(4, 36 + numSamples * 2, true); wr(8, "WAVE");
+    wr(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    wr(36, "data"); view.setUint32(40, numSamples * 2, true);
+    for (let i = 0; i < numSamples; i++) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+    }
+    const bytes = new Uint8Array(buf);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return "data:audio/wav;base64," + btoa(bin);
+  }
+  function _pcm16Base64ToWav(b64Pcm, sampleRate) {
+    const bin = atob(b64Pcm);
+    const n = Math.floor(bin.length / 2);
+    const out = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      let lo = bin.charCodeAt(i * 2), hi = bin.charCodeAt(i * 2 + 1);
+      let v = (hi << 8) | lo;
+      if (v >= 0x8000) v -= 0x10000;
+      out[i] = v / 32768;
+    }
+    return _encodeWavBase64(out, sampleRate || 24000);
+  }
+  function _bakeCircularJpeg(src, zoom, panX, panY, cb) {
+    if (!src) { cb(""); return; }
+    if (typeof document === "undefined" || typeof Image !== "function") { cb(src); return; }
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = function () {
+      try {
+        const c = document.createElement("canvas");
+        c.width = 256; c.height = 256;
+        const ctx = c.getContext("2d");
+        ctx.clearRect(0, 0, 256, 256);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(128, 128, 128, 0, Math.PI * 2);
+        ctx.clip();
+        const sc = Math.max(256 / img.width, 256 / img.height) * (zoom || 1);
+        const dw = img.width * sc, dh = img.height * sc;
+        const dx = (256 - dw) / 2 + (panX || 0) * 1.94;
+        const dy = (256 - dh) / 2 + (panY || 0) * 1.94;
+        ctx.drawImage(img, dx, dy, dw, dh);
+        ctx.restore();
+        cb(c.toDataURL("image/jpeg", 0.90));
+      } catch (_e) { cb(src); }
+    };
+    img.onerror = function () { cb(src); };
+    img.src = src;
+  }
+
+  window._jchBuildContactDraft = function (mode, ct) {
+    if (mode === "edit-contact" && ct) {
+      window._jchCtDraft = {
+        mode: "edit-contact", editId: ct.id, name: ct.name || "", phone: ct.phone || "", email: ct.email || "",
+        group: ct.group || "Friends", ringColor: ct.ringColor || "#22ff88", badgeImg: ct.badgeImg || "",
+        icon: ct.icon || "spider", badgeLabel: ct.badge || (ct.group || "FRIENDS").toUpperCase() + " UPLINK",
+        soundKey: ct.soundKey || "spider", customSoundData: ct.customSoundData || "",
+        zoom: 1, panX: 0, panY: 0, dirtyPhoto: false
+      };
+    } else {
+      window._jchCtDraft = {
+        mode: "add-contact", editId: "", name: "", phone: "", email: "",
+        group: "Family", ringColor: "#22ff88", badgeImg: "",
+        icon: "", badgeLabel: "FAMILY UPLINK",
+        soundKey: "none", customSoundData: "",
+        zoom: 1, panX: 0, panY: 0, dirtyPhoto: false
+      };
+    }
+    return window._jchCtDraft;
+  };
+
+  window._jchRenderContactEditorHTML = function (draft) {
+    const isEdit = draft.mode === "edit-contact";
+    const formId = isEdit ? "editContactForm" : "addContactForm";
+    const initials = (draft.name || "?").trim().slice(0, 2).toUpperCase() || "?";
+    const soundObj = SOUND_PRESETS.find(s => s.key === draft.soundKey);
+    const soundLbl = draft.soundKey === "custom" ? "Custom / AI Sound" : (soundObj ? soundObj.label : "Spider-Man");
+    const isCore = isEdit && CORE_CT_IDS.indexOf(draft.editId) !== -1;
+    const retAttr = isEdit ? ("contact-detail:" + draft.editId) : "add-contact:add-contact";
+    const swatches = RING_COLORS.map(c =>
+      '<button type="button" data-ct-ring="' + c + '" aria-label="Ring ' + c + '" style="width:26px;height:26px;border-radius:50%;padding:0;cursor:pointer;background:' + c + ';border:' + (draft.ringColor === c ? "2px solid #fff" : "2px solid rgba(255,255,255,0.22)") + ';box-shadow:' + (draft.ringColor === c ? ("0 0 10px " + c) : "none") + ';"></button>'
+    ).join("");
+    return (
+      '<form class="brand-edit-box" id="' + formId + '" data-ct-id="' + _esc(draft.editId) + '" style="display:flex;flex-direction:column;gap:14px;border:none;background:transparent;padding:0;">' +
+        '<div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0;">' +
+          '<div id="newCtCropViewport" style="position:relative;width:132px;height:132px;border-radius:50%;overflow:hidden;border:3px solid ' + _esc(draft.ringColor) + ';box-shadow:0 0 18px ' + _esc(draft.ringColor) + '66;background:#05080f;touch-action:none;cursor:grab;display:flex;align-items:center;justify-content:center;">' +
+            (draft.badgeImg
+              ? '<img id="newCtCropImg" src="' + _esc(draft.badgeImg) + '" alt="Badge preview" style="width:100%;height:100%;object-fit:cover;pointer-events:none;transform:translate(' + (draft.panX || 0) + 'px,' + (draft.panY || 0) + 'px) scale(' + (draft.zoom || 1) + ');">'
+              : '<span id="newCtCropFallback" style="font-family:var(--font-mono);font-size:2.2rem;font-weight:700;color:#e2f5ff;">' + _esc(initials) + '</span>') +
+          '</div>' +
+          '<div style="width:100%;max-width:240px;display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:0.68rem;color:var(--muted);"><span>Zoom</span><input type="range" id="newCtZoomSlider" min="1.0" max="3.0" step="0.05" value="' + (draft.zoom || 1).toFixed(2) + '" style="flex:1;" aria-label="Badge zoom"><span id="newCtZoomVal">' + Number(draft.zoom || 1).toFixed(2) + 'x</span></div>' +
+          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;">' +
+            '<span id="newCtPreviewPill" style="padding:5px 12px;border-radius:999px;background:rgba(255,255,255,0.06);font-family:var(--font-mono);font-size:0.70rem;color:var(--text);">' + _esc(draft.name || "New Contact") + ' &middot; ' + _esc(draft.group) + '</span>' +
+            '<button type="button" class="btn sm" id="newCtTestSoundBtn">Test Sound</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:10px;">' +
+          '<label style="font-size:0.74rem;color:var(--muted);">Name<input type="text" id="newCtName" required placeholder="Contact name" value="' + _esc(draft.name) + '" style="width:100%;margin-top:4px;"></label>' +
+          '<label style="font-size:0.74rem;color:var(--muted);">Phone<input type="tel" id="newCtPhone" placeholder="(555) 123-4567" value="' + _esc(draft.phone) + '" style="width:100%;margin-top:4px;"></label>' +
+          '<label style="font-size:0.74rem;color:var(--muted);">Email<input type="email" id="newCtEmail" placeholder="name@example.com" value="' + _esc(draft.email) + '" style="width:100%;margin-top:4px;"></label>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<span style="font-size:0.74rem;color:var(--muted);">Group</span>' +
+            '<div class="owner-tabs" id="newCtGroupPills">' +
+              '<button type="button" class="owner-tab-btn' + (draft.group === "Family" ? " active" : "") + '" data-ct-group="Family">Family</button>' +
+              '<button type="button" class="owner-tab-btn' + (draft.group === "Friends" ? " active" : "") + '" data-ct-group="Friends">Friends</button>' +
+            '</div>' +
+            '<input type="hidden" id="newCtGroup" value="' + _esc(draft.group) + '">' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:10px;">' +
+          '<div style="display:flex;flex-direction:column;gap:6px;">' +
+            '<span style="font-size:0.74rem;color:var(--muted);">Ring Color</span>' +
+            '<div id="newCtRingSwatches" style="display:flex;gap:8px;flex-wrap:wrap;">' + swatches + '</div>' +
+            '<input type="hidden" id="newCtRing" value="' + _esc(draft.ringColor) + '">' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+            '<button type="button" class="btn sm" id="openAiBadgeGenBtn" data-ct-return="' + _esc(retAttr) + '" style="flex:1;">AI Badge Studio</button>' +
+            '<button type="button" class="btn sm" id="openBadgePresetPickerBtn" data-ct-return="' + _esc(retAttr) + '" style="flex:1;">Badge Collection</button>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' + ((typeof window.getJchContactFolders === "function") ? window.getJchContactFolders() : ["Family","Friends"]).map(function(fn){ return '<button type="button" class="owner-tab-btn' + (draft.group === fn ? " active" : "") + '" data-ct-folder-pick="' + _esc(fn) + '">' + _esc(fn) + '</button>'; }).join("") + '<button type="button" class="btn sm" id="toggleNewCtFolderBtn">+ New</button>' + '</div>' + '<div id="newCtFolderRow" style="display:none;gap:6px;align-items:center;">' + '<input type="text" id="newCtFolderInput" placeholder="New folder name" style="flex:1;">' + '<button type="button" class="btn primary sm" id="saveNewCtFolderBtn">Add</button>' + '</div>' + '<input type="file" id="newCtPhoto" accept="image/*" style="display:none;">' +
+          '<button type="button" class="btn sm" id="triggerCtPhotoBtn" style="width:100%;justify-content:center;">Upload Custom Photo</button>' +
+          '<div style="font-size:0.74rem;color:var(--muted);">Sound: ' + _esc(soundLbl) + '</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+            '<button type="button" class="btn sm" id="openSoundPresetPickerBtn" data-ct-return="' + _esc(retAttr) + '" style="flex:1;">Choose Sound</button>' +
+            '<button type="button" class="btn sm" id="openAiSoundGenBtn" data-ct-return="' + _esc(retAttr) + '" style="flex:1;">AI Sound Studio</button>' +
+          '</div>' +
+          '<input type="file" id="newCtSound" accept="audio/mpeg,.mp3" style="display:none;">' +
+          '<button type="button" class="btn sm" id="triggerCtSoundBtn" style="width:100%;justify-content:center;">Upload Custom Sound (.mp3)</button>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;">' +
+          '<button type="submit" class="btn primary" style="flex:1;justify-content:center;padding:12px;">Save Contact</button>' +
+          (isEdit ? '<button type="button" class="btn" id="cdCancelEditBtn" style="flex:1;justify-content:center;padding:12px;">Cancel</button>' : '') +
+        '</div>' +
+        ((isEdit && !isCore) ? '<button type="button" class="btn sm" id="deleteContactBtn" data-ct-id="' + _esc(draft.editId) + '" style="width:100%;border-color:rgba(239,68,68,0.55);color:#fca5a5;">Delete Contact</button>' : '') +
+      '</form>'
+    );
+  };
+
+  window._jchRenderAiBadgeStudioHTML = function () {
+    const saved = _loadArr(AI_BADGES_KEY);
+    const curRing = _aiTempRing || (window._jchCtDraft && window._jchCtDraft.ringColor) || "#22ff88";
+    const swatches = RING_COLORS.map(c =>
+      '<button type="button" data-ai-ring="' + c + '" aria-label="AI Ring ' + c + '" style="width:26px;height:26px;border-radius:50%;padding:0;cursor:pointer;background:' + c + ';border:' + (curRing === c ? "2px solid #fff" : "2px solid rgba(255,255,255,0.22)") + ';"></button>'
+    ).join("");
+    return (
+      '<div class="brand-edit-box" style="display:flex;flex-direction:column;gap:14px;border:none;background:transparent;padding:0;">' +
+        '<div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0;">' +
+          '<div id="aiBadgePreviewStage" style="width:156px;height:156px;border-radius:50%;overflow:hidden;border:3px solid ' + _esc(curRing) + ';box-shadow:0 0 22px ' + _esc(curRing) + '77;background:#05080f;display:flex;align-items:center;justify-content:center;">' +
+            (_aiTempImg ? '<img src="' + _esc(_aiTempImg) + '" alt="AI Badge Preview" style="width:100%;height:100%;object-fit:cover;">' : '<span style="font-family:var(--font-mono);font-size:2rem;color:#e2f5ff;">AI</span>') +
+          '</div>' +
+          '<div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--muted);">Saved in Collection: ' + saved.length + '</div>' +
+        '</div>' +
+        '<label style="font-size:0.74rem;color:var(--muted);">Character Name / Description<input type="text" id="aiBadgePromptInput" placeholder="e.g. Tony Stark Mark 85" value="' + _esc(_aiTempName) + '" style="width:100%;margin-top:4px;"></label>' +
+        '<div id="aiBadgeRingSwatches" style="display:flex;gap:8px;flex-wrap:wrap;">' + swatches + '</div>' +
+        '<div id="aiBadgeStatusMsg" data-key-state="' + ((typeof window.getJchGeminiKey === "function" && window.getJchGeminiKey()) ? "API Key Active ✓" : "") + '" style="font-family:var(--font-mono);font-size:0.70rem;color:var(--cyan-soft);min-height:16px;"></div>' +
+        '<div style="display:flex;gap:8px;">' +
+          '<button type="button" class="btn primary" id="runAiBadgeGenBtn" style="flex:1;">' + (_aiTempImg ? "Generate Another" : "Generate") + '</button>' +
+          '<button type="button" class="btn" id="confirmAiBadgeBtn" style="flex:1;"' + (_aiTempImg ? "" : " disabled") + '>Confirm</button>' +
+        '</div>' +
+      '</div>'
+    );
+  };
+
+  window._jchRenderAiSoundStudioHTML = function () {
+    const saved = _loadArr(AI_SOUNDS_KEY);
+    return (
+      '<div class="brand-edit-box" style="display:flex;flex-direction:column;gap:14px;border:none;background:transparent;padding:0;">' +
+        '<label style="font-size:0.74rem;color:var(--muted);">Voice / Character Prompt<input type="text" id="aiSoundPromptInput" placeholder="e.g. Duke Nukem line from Duke Nukem 64" value="' + _esc(_aiSndPrompt) + '" style="width:100%;max-width:100%;box-sizing:border-box;margin-top:4px;"></label>' +
+        '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;">' +
+          '<button type="button" class="btn sm" id="playAiSoundPreviewBtn"' + (_aiSndData ? "" : " disabled") + '>Play Preview</button>' +
+          '<span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--muted);">Saved Sounds: ' + saved.length + '</span>' +
+        '</div>' +
+        '<div id="aiSoundStatusMsg" style="font-family:var(--font-mono);font-size:0.70rem;color:var(--cyan-soft);min-height:16px;">' + ((typeof window.getJchGeminiKey === "function" && window.getJchGeminiKey()) ? "API Key Active ✓" : "") + '</div>' +
+        '<div style="display:flex;gap:8px;">' +
+          '<button type="button" class="btn primary" id="runAiSoundGenBtn" style="flex:1;">' + (_aiSndData ? "Generate Another" : "Generate") + '</button>' +
+          '<button type="button" class="btn" id="confirmAiSoundBtn" style="flex:1;"' + (_aiSndData ? "" : " disabled") + '>Confirm</button>' +
+        '</div>' +
+      '</div>'
+    );
+  };
+
+  window._jchRenderBadgePickerHTML = function () {
+    const saved = _loadArr(AI_BADGES_KEY);
+    const curImg = (window._jchCtDraft && window._jchCtDraft.badgeImg) || "";
+    const curIcon = (window._jchCtDraft && window._jchCtDraft.icon) || "";
+    const builtInCards = BUILTIN_BADGES.map(b => {
+      const active = (_pickBadgeTemp ? _pickBadgeTemp.id === b.id : ((b.img && curImg === b.img) || (!b.img && curIcon === b.icon)));
+      return '<button type="button" class="preset-btn' + (active ? " active" : "") + '" data-pick-badge="' + _esc(b.id) + '" data-pick-img="' + _esc(b.img) + '" data-pick-ring="' + _esc(b.ring) + '" data-pick-icon="' + _esc(b.icon) + '" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;">' +
+        '<div style="width:56px;height:56px;border-radius:50%;overflow:hidden;border:2px solid ' + _esc(b.ring) + ';background:#05080f;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;">' + (b.img ? '<img src="' + _esc(b.img) + '" alt="' + _esc(b.label) + '" style="width:100%;height:100%;object-fit:cover;">' : _esc(b.label.slice(0,2).toUpperCase())) + '</div>' +
+        '<span style="font-size:0.70rem;">' + _esc(b.label) + '</span></button>';
+    }).join("");
+    const aiCards = saved.map((b, idx) => {
+      const active = (_pickBadgeTemp ? _pickBadgeTemp.id === b.id : (b.img && curImg === b.img));
+      return '<div class="preset-btn' + (active ? " active" : "") + '" data-pick-badge="' + _esc(b.id) + '" data-pick-img="' + _esc(b.img) + '" data-pick-ring="' + _esc(b.ring || "#00e5ff") + '" data-pick-icon="ai" style="position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;cursor:pointer;">' +
+        '<button type="button" data-del-ai-badge="' + idx + '" aria-label="Delete AI badge" style="position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;border:none;background:rgba(239,68,68,0.85);color:#fff;font-size:0.68rem;line-height:1;cursor:pointer;">&times;</button>' +
+        '<div style="width:56px;height:56px;border-radius:50%;overflow:hidden;border:2px solid ' + _esc(b.ring || "#00e5ff") + ';background:#05080f;"><img src="' + _esc(b.img) + '" alt="' + _esc(b.label || "AI Badge") + '" style="width:100%;height:100%;object-fit:cover;"></div>' +
+        '<span style="font-size:0.70rem;">' + _esc(b.label || "AI Badge") + '</span></div>';
+    }).join("");
+    return '<div class="brand-edit-box" style="display:flex;flex-direction:column;gap:14px;border:none;background:transparent;padding:0;">' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;">' + builtInCards + aiCards + '</div>' +
+      '<button type="button" class="btn primary" id="confirmBadgePresetBtn" style="width:100%;justify-content:center;padding:12px;">Confirm</button></div>';
+  };
+
+  window._jchRenderSoundPickerHTML = function () {
+    const curKey = _pickSoundTemp || (window._jchCtDraft && window._jchCtDraft.soundKey) || "spider";
+    const rows = SOUND_PRESETS.map(s =>
+      '<button type="button" class="preset-btn' + (curKey === s.key ? " active" : "") + '" data-pick-sound="' + _esc(s.key) + '" data-pick-sound-file="' + _esc(s.file) + '" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;width:100%;">' +
+        '<span>' + _esc(s.label) + '</span><span style="font-family:var(--font-mono);font-size:0.66rem;opacity:0.7;">' + (s.file ? "Play" : "Silent") + '</span></button>'
+    ).join("");
+    const aiSaved = _loadArr(AI_SOUNDS_KEY).map((s, idx) =>
+      '<div class="preset-btn" data-pick-sound="custom" data-pick-sound-file="' + _esc(s.data) + '" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;width:100%;cursor:pointer;">' +
+        '<span>' + _esc(s.label || "AI Sound") + '</span>' +
+        '<button type="button" data-del-ai-sound="' + idx + '" aria-label="Delete AI sound" style="border:none;background:rgba(239,68,68,0.8);color:#fff;border-radius:999px;padding:2px 8px;font-size:0.66rem;cursor:pointer;">Del</button></div>'
+    ).join("");
+    return '<div class="brand-edit-box" style="display:flex;flex-direction:column;gap:8px;border:none;background:transparent;padding:0;">' + rows + aiSaved +
+      '<button type="button" class="btn primary" id="confirmSoundPresetBtn" style="width:100%;justify-content:center;padding:12px;margin-top:6px;">Confirm</button></div>';
+  };
+
+  function _returnToOrigin() {
+    const rt = window._jchCtReturnTarget || { kind: "add-contact", id: "add-contact" };
+    if (typeof window.openDetail === "function") window.openDetail(rt.kind, rt.id);
+  }
+  window._jchReturnToContactEditor = _returnToOrigin;
+
+  let _panState = null;
+  document.addEventListener("pointerdown", function (e) {
+    const vp = e.target && e.target.closest ? e.target.closest("#newCtCropViewport") : null;
+    if (!vp || !window._jchCtDraft) return;
+    _panState = { x: e.clientX, y: e.clientY, px: window._jchCtDraft.panX || 0, py: window._jchCtDraft.panY || 0 };
+  });
+  document.addEventListener("pointermove", function (e) {
+    if (!_panState || !window._jchCtDraft) return;
+    const lim = Math.max(0, ((window._jchCtDraft.zoom || 1) - 1) * 66) + 28;
+    window._jchCtDraft.panX = Math.max(-lim, Math.min(lim, _panState.px + (e.clientX - _panState.x)));
+    window._jchCtDraft.panY = Math.max(-lim, Math.min(lim, _panState.py + (e.clientY - _panState.y)));
+    window._jchCtDraft.dirtyPhoto = true;
+    const img = document.getElementById("newCtCropImg");
+    if (img && img.style) img.style.transform = "translate(" + window._jchCtDraft.panX + "px," + window._jchCtDraft.panY + "px) scale(" + (window._jchCtDraft.zoom || 1) + ")";
+  });
+  document.addEventListener("pointerup", function () { _panState = null; });
+
+  document.addEventListener("input", function (e) {
+    const t = e.target;
+    if (!t) return;
+    if (t.id === "aiSoundPromptInput") { _aiSndPrompt = t.value; return; }
+    if (t.id === "aiBadgePromptInput") { _aiTempName = t.value; return; }
+    if (!window._jchCtDraft) return;
+    if (t.id === "newCtName") {
+      window._jchCtDraft.name = t.value;
+      const pill = document.getElementById("newCtPreviewPill");
+      if (pill) pill.textContent = (t.value.trim() || "New Contact") + " · " + window._jchCtDraft.group;
+      const fb = document.getElementById("newCtCropFallback");
+      if (fb) fb.textContent = (t.value.trim() || "?").slice(0, 2).toUpperCase();
+    } else if (t.id === "newCtPhone") { window._jchCtDraft.phone = t.value; }
+    else if (t.id === "newCtEmail") { window._jchCtDraft.email = t.value; }
+    else if (t.id === "newCtZoomSlider") {
+      const z = parseFloat(t.value) || 1;
+      window._jchCtDraft.zoom = z; window._jchCtDraft.dirtyPhoto = true;
+      const zv = document.getElementById("newCtZoomVal"); if (zv) zv.textContent = z.toFixed(2) + "x";
+      const img = document.getElementById("newCtCropImg");
+      if (img && img.style) img.style.transform = "translate(" + (window._jchCtDraft.panX || 0) + "px," + (window._jchCtDraft.panY || 0) + "px) scale(" + z + ")";
+    }
+  });
+
+  document.addEventListener("change", function (e) {
+    const t = e.target;
+    if (!t || !t.files || !t.files[0] || !window._jchCtDraft) return;
+    if (t.id === "newCtPhoto") {
+      const reader = new FileReader();
+      reader.onload = function () {
+        window._jchCtDraft.badgeImg = reader.result;
+        window._jchCtDraft.zoom = 1; window._jchCtDraft.panX = 0; window._jchCtDraft.panY = 0;
+        window._jchCtDraft.dirtyPhoto = true;
+        _returnToOrigin();
+      };
+      reader.readAsDataURL(t.files[0]);
+    } else if (t.id === "newCtSound") {
+      const reader = new FileReader();
+      reader.onload = function () {
+        window._jchCtDraft.customSoundData = reader.result;
+        window._jchCtDraft.soundKey = "custom";
+      };
+      reader.readAsDataURL(t.files[0]);
+    }
+  });
+
+  document.addEventListener("click", function (e) {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const cdEdit = t.closest("#cdEditToggleBtn, [data-edit-contact]");
+    if (cdEdit) {
+      const cid = cdEdit.getAttribute("data-edit-contact") || window._jchLastContactId;
+      if (cid) {
+        window._jchCtInlineEditing = cid;
+        window._jchCtDraft = null;
+        if (typeof window.openDetail === "function") window.openDetail("contact-detail", cid);
+      }
+      return;
+    }
+    if (t.closest("#cdCancelEditBtn")) {
+      const cid = window._jchCtInlineEditing || window._jchLastContactId;
+      window._jchCtInlineEditing = "";
+      window._jchCtDraft = null;
+      if (cid && typeof window.openDetail === "function") window.openDetail("contact-detail", cid);
+      return;
+    }
+    const gBtn = t.closest("[data-ct-group]");
+    if (gBtn && window._jchCtDraft) {
+      const g = gBtn.getAttribute("data-ct-group") || "Friends";
+      window._jchCtDraft.group = g;
+      const hid = document.getElementById("newCtGroup"); if (hid) hid.value = g;
+      document.querySelectorAll("[data-ct-group]").forEach(b => b.classList.toggle("active", b === gBtn));
+      const pill = document.getElementById("newCtPreviewPill");
+      if (pill) pill.textContent = (window._jchCtDraft.name.trim() || "New Contact") + " · " + g;
+      return;
+    }
+    const rBtn = t.closest("[data-ct-ring]");
+    if (rBtn && window._jchCtDraft) {
+      const c = rBtn.getAttribute("data-ct-ring");
+      window._jchCtDraft.ringColor = c;
+      const hid = document.getElementById("newCtRing"); if (hid) hid.value = c;
+      document.querySelectorAll("[data-ct-ring]").forEach(b => {
+        b.style.border = (b === rBtn) ? "2px solid #fff" : "2px solid rgba(255,255,255,0.22)";
+        b.style.boxShadow = (b === rBtn) ? ("0 0 10px " + c) : "none";
+      });
+      const vp = document.getElementById("newCtCropViewport");
+      if (vp && vp.style) { vp.style.borderColor = c; vp.style.boxShadow = "0 0 18px " + c + "66"; }
+      return;
+    }
+    if (t.closest("#newCtTestSoundBtn") && window._jchCtDraft) {
+      if (window._jchCtDraft.customSoundData) _playSoundFile(window._jchCtDraft.customSoundData, "");
+      else {
+        const so = SOUND_PRESETS.find(s => s.key === window._jchCtDraft.soundKey);
+        _playSoundFile(so ? so.file : "", window._jchCtDraft.soundKey);
+      }
+      return;
+    }
+    const openSub = t.closest("#openAiBadgeGenBtn, #openBadgePresetPickerBtn, #openSoundPresetPickerBtn, #openAiSoundGenBtn");
+    if (openSub) {
+      const ra = (openSub.getAttribute("data-ct-return") || "add-contact:add-contact").split(":");
+      window._jchCtReturnTarget = { kind: ra[0] || "add-contact", id: ra[1] || "add-contact" };
+      if (openSub.id === "openAiBadgeGenBtn") { _aiTempRing = (window._jchCtDraft && window._jchCtDraft.ringColor) || "#22ff88"; if (typeof window.openDetail === "function") window.openDetail("ai-badge-gen", window._jchCtReturnTarget.kind); }
+      else if (openSub.id === "openBadgePresetPickerBtn") { _pickBadgeTemp = null; if (typeof window.openDetail === "function") window.openDetail("pick-badge-preset", window._jchCtReturnTarget.kind); }
+      else if (openSub.id === "openSoundPresetPickerBtn") { _pickSoundTemp = (window._jchCtDraft && window._jchCtDraft.soundKey) || "spider"; _pickSoundDataTemp = ""; if (typeof window.openDetail === "function") window.openDetail("pick-sound-preset", window._jchCtReturnTarget.kind); }
+      else if (openSub.id === "openAiSoundGenBtn") { if (typeof window.openDetail === "function") window.openDetail("ai-sound-gen", window._jchCtReturnTarget.kind); }
+      return;
+    }
+    const modeBtn = t.closest("[data-ai-snd-mode]");
+    if (modeBtn) {
+      _aiSndMode = modeBtn.getAttribute("data-ai-snd-mode") || "voice";
+      if (typeof window.openDetail === "function") window.openDetail("ai-sound-gen", (window._jchCtReturnTarget && window._jchCtReturnTarget.kind) || "add-contact");
+      return;
+    }
+    if (t.closest("#playAiSoundPreviewBtn") && _aiSndData) {
+      _playSoundFile(_aiSndData, "");
+      return;
+    }
+    if (t.closest("#runAiSoundGenBtn")) {
+      const inp = document.getElementById("aiSoundPromptInput");
+      const msg = document.getElementById("aiSoundStatusMsg");
+      const txt = (inp && inp.value.trim()) || _aiSndPrompt || "Incoming transmission.";
+      _aiSndPrompt = txt;
+      const _doneQuote = function (quoteLine) {
+        const cleanQ = String(quoteLine || txt).replace(/^["']|["']$/g, "").trim();
+        _aiSndData = "ai-tts:" + cleanQ;
+        const pBtn = document.getElementById("playAiSoundPreviewBtn"); if (pBtn) pBtn.disabled = false;
+        const gBtn = document.getElementById("runAiSoundGenBtn"); if (gBtn) gBtn.textContent = "Generate Another";
+        const cBtn = document.getElementById("confirmAiSoundBtn"); if (cBtn) cBtn.disabled = false;
+        if (msg) msg.textContent = '"' + cleanQ + '" — tap Play Preview or Confirm.';
+        if (typeof window._jchSpeakTtsLine === "function") window._jchSpeakTtsLine(cleanQ);
+      };
+      let key = "";
+      try { key = (typeof window.getJchGeminiKey === "function") ? window.getJchGeminiKey() : (localStorage.getItem("jarvis_command_hub_ai_key_v1") || ""); } catch (_e) {}
+      if (!key) { _doneQuote(txt); return; }
+      if (msg) msg.textContent = "Generating catchphrase (API Key Active ✓)...";
+      const quotePrompt = "Write ONE short, punchy, spoken 1-sentence catchphrase (max 14 words, plain text, no quotes or stage directions) inspired by: " + txt;
+      window._jchGeminiCascade(quotePrompt, key).then(function (res) {
+        const parts = res && res.data && res.data.candidates && res.data.candidates[0] && res.data.candidates[0].content && res.data.candidates[0].content.parts || [];
+        const line = parts.map(function (p) { return p.text || ""; }).join(" ").trim();
+        if (line) _doneQuote(line);
+        else _doneQuote(txt);
+      }).catch(function () { _doneQuote(txt); });
+      return;
+    }
+    if (t.closest("#confirmAiSoundBtn") && _aiSndData) {
+      const list = _loadArr(AI_SOUNDS_KEY);
+      const isTts = (typeof _aiSndData === "string" && _aiSndData.indexOf("ai-tts:") === 0);
+      const ttsText = isTts ? _aiSndData.slice(7) : "";
+      list.unshift({ id: "snd-" + Date.now(), label: (ttsText || _aiSndPrompt || "AI Voice").slice(0, 32), mode: isTts ? "tts" : "audio", ttsText: ttsText, data: _aiSndData });
+      _saveArr(AI_SOUNDS_KEY, list);
+      if (window._jchCtDraft) { window._jchCtDraft.customSoundData = _aiSndData; window._jchCtDraft.soundKey = isTts ? _aiSndData : "custom"; }
+      _aiSndData = "";
+      _returnToOrigin();
+      return;
+    }
+    const aiRing = t.closest("[data-ai-ring]");
+    if (aiRing) {
+      _aiTempRing = aiRing.getAttribute("data-ai-ring");
+      document.querySelectorAll("[data-ai-ring]").forEach(b => { b.style.border = (b === aiRing) ? "2px solid #fff" : "2px solid rgba(255,255,255,0.22)"; });
+      const st = document.getElementById("aiBadgePreviewStage");
+      if (st && st.style) { st.style.borderColor = _aiTempRing; st.style.boxShadow = "0 0 22px " + _aiTempRing + "77"; }
+      return;
+    }
+    if (t.closest("#runAiBadgeGenBtn")) {
+      const inp = document.getElementById("aiBadgePromptInput");
+      const msg = document.getElementById("aiBadgeStatusMsg");
+      const charName = (inp && inp.value.trim()) || _aiTempName || "";
+      if (!charName) { if (msg) msg.textContent = "Enter a character name first."; return; }
+      _aiTempName = charName;
+      let key = "";
+      try { key = (typeof window.getJchGeminiKey === "function") ? window.getJchGeminiKey() : (localStorage.getItem("jarvis_command_hub_ai_key_v1") || ""); } catch (_e) {}
+      if (!key) { if (msg) msg.textContent = "Set your Gemini API key in AI Squad settings first."; return; }
+      if (msg && msg.textContent.indexOf("API Key Active") === -1) msg.textContent = "API Key Active ✓";
+      const prompt = "3D stylized character portrait render of " + charName + ", upper-chest and head centered, face positioned 20% from top, Unreal Engine 5 portrait style, dramatic rim lighting, rich shading, solid #05080f pitch-black background, edge-to-edge portrait with NO circular ring, NO border, NO frame, NO text, and NO watermarks.";
+      if (msg) msg.textContent = "Generating real raster portrait...";
+      const _applyRes = function (dataUrl) {
+        _aiTempImg = dataUrl;
+        const st = document.getElementById("aiBadgePreviewStage");
+        if (st) st.innerHTML = '<img src="' + _esc(dataUrl) + '" alt="AI Badge Preview" style="width:100%;height:100%;object-fit:cover;">';
+        const genBtn = document.getElementById("runAiBadgeGenBtn"); if (genBtn) genBtn.textContent = "Generate Another";
+        const cBtn = document.getElementById("confirmAiBadgeBtn"); if (cBtn) cBtn.disabled = false;
+        if (msg) msg.textContent = "Ready — tap Confirm to save.";
+      };
+      const _svgFallback = function (reason) {
+        if (msg) msg.textContent = "Raster fallback (" + reason + ") — generating SVG emblem...";
+        const svgPrompt = "Return ONLY raw valid SVG markup (no markdown fences, no commentary) for a detailed, multi-layered 512x512 stylized character portrait emblem of " + charName + " on a solid #05080f background with linear/radial gradients, rim lighting, iconic silhouette, and zero outer ring or text.";
+        return window._jchGeminiCascade(svgPrompt, key).then(function (res) {
+          if (!res || !res.ok) {
+            const em = (res && res.data && res.data.error && res.data.error.message) || ("HTTP " + (res ? res.status : "err"));
+            if (msg) msg.textContent = "SVG fallback failed: " + em;
+            return;
+          }
+          const rawTxt = (((res.data && res.data.candidates && res.data.candidates[0] && res.data.candidates[0].content && res.data.candidates[0].content.parts) || []).map(function (p) { return p.text || ""; }).join(""));
+          const m = rawTxt.match(/<svg[\s\S]*?<\/svg>/i);
+          if (!m) { if (msg) msg.textContent = "SVG fallback returned invalid markup."; return; }
+          const svgBlob = new Blob([m[0]], { type: "image/svg+xml;charset=utf-8" });
+          const objUrl = URL.createObjectURL(svgBlob);
+          const img = new Image();
+          img.onload = function () {
+            try {
+              const cv = document.createElement("canvas");
+              cv.width = 256; cv.height = 256;
+              const cx = cv.getContext("2d");
+              cx.fillStyle = "#05080f"; cx.fillRect(0, 0, 256, 256);
+              cx.beginPath(); cx.arc(128, 128, 128, 0, Math.PI * 2); cx.closePath(); cx.clip();
+              cx.drawImage(img, 0, 0, 256, 256);
+              URL.revokeObjectURL(objUrl);
+              _applyRes(cv.toDataURL("image/jpeg", 0.9));
+            } catch (ce) {
+              URL.revokeObjectURL(objUrl);
+              if (msg) msg.textContent = "Canvas render error: " + (ce && ce.message || "failed");
+            }
+          };
+          img.onerror = function () { URL.revokeObjectURL(objUrl); if (msg) msg.textContent = "Could not render SVG emblem."; };
+          img.src = objUrl;
+        }).catch(function () { if (msg) msg.textContent = "SVG backup failed."; });
+      };
+      const pollUrl = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) + "?width=512&height=512&nologo=true&seed=" + Date.now();
+      const probe = new Image();
+      probe.crossOrigin = "anonymous";
+      let _pollDone = false;
+      const _pollTo = setTimeout(function () {
+        if (_pollDone) return;
+        _pollDone = true;
+        probe.src = "";
+        _svgFallback("timeout");
+      }, 10000);
+      probe.onload = function () {
+        if (_pollDone) return;
+        _pollDone = true;
+        clearTimeout(_pollTo);
+        try {
+          _bakeCircularJpeg(pollUrl, 1, 0, 0, function (baked) {
+            if (baked && typeof baked === "string" && baked.indexOf("data:image/") === 0) _applyRes(baked);
+            else _applyRes(pollUrl);
+          });
+        } catch (_taintErr) {
+          _applyRes(pollUrl);
+        }
+      };
+      probe.onerror = function () {
+        if (_pollDone) return;
+        _pollDone = true;
+        clearTimeout(_pollTo);
+        _svgFallback("load error");
+      };
+      probe.src = pollUrl;
+      return;
+    }
+    if (t.closest("#confirmAiBadgeBtn") && _aiTempImg) {
+      _bakeCircularJpeg(_aiTempImg, 1, 0, 0, function (baked) {
+        const list = _loadArr(AI_BADGES_KEY);
+        list.unshift({ id: "ai-" + Date.now(), label: _aiTempName || "AI Badge", img: baked, ring: _aiTempRing });
+        _saveArr(AI_BADGES_KEY, list);
+        if (window._jchCtDraft) { window._jchCtDraft.badgeImg = baked; window._jchCtDraft.ringColor = _aiTempRing; window._jchCtDraft.icon = "ai"; window._jchCtDraft.dirtyPhoto = false; }
+        _aiTempImg = "";
+        _returnToOrigin();
+      });
+      return;
+    }
+    const delAi = t.closest("[data-del-ai-badge]");
+    if (delAi) {
+      const idx = parseInt(delAi.getAttribute("data-del-ai-badge"), 10);
+      const list = _loadArr(AI_BADGES_KEY);
+      if (idx >= 0 && idx < list.length) { list.splice(idx, 1); _saveArr(AI_BADGES_KEY, list); }
+      if (typeof window.openDetail === "function") window.openDetail("pick-badge-preset", (window._jchCtReturnTarget && window._jchCtReturnTarget.kind) || "add-contact");
+      return;
+    }
+    const delSnd = t.closest("[data-del-ai-sound]");
+    if (delSnd) {
+      e.stopPropagation();
+      const idx = parseInt(delSnd.getAttribute("data-del-ai-sound"), 10);
+      const list = _loadArr(AI_SOUNDS_KEY);
+      if (idx >= 0 && idx < list.length) { list.splice(idx, 1); _saveArr(AI_SOUNDS_KEY, list); }
+      if (typeof window.openDetail === "function") window.openDetail("pick-sound-preset", (window._jchCtReturnTarget && window._jchCtReturnTarget.kind) || "add-contact");
+      return;
+    }
+    const pb = t.closest("[data-pick-badge]");
+    if (pb) {
+      _pickBadgeTemp = { id: pb.getAttribute("data-pick-badge"), img: pb.getAttribute("data-pick-img") || "", ring: pb.getAttribute("data-pick-ring") || "#00e5ff", icon: pb.getAttribute("data-pick-icon") || "spider" };
+      document.querySelectorAll("[data-pick-badge]").forEach(el => el.classList.toggle("active", el === pb));
+      return;
+    }
+    if (t.closest("#confirmBadgePresetBtn")) {
+      if (_pickBadgeTemp && window._jchCtDraft) {
+        window._jchCtDraft.badgeImg = _pickBadgeTemp.img;
+        window._jchCtDraft.ringColor = _pickBadgeTemp.ring;
+        window._jchCtDraft.icon = _pickBadgeTemp.icon;
+        window._jchCtDraft.dirtyPhoto = false;
+      }
+      _returnToOrigin();
+      return;
+    }
+    const ps = t.closest("[data-pick-sound]");
+    if (ps) {
+      _pickSoundTemp = ps.getAttribute("data-pick-sound");
+      const sf = ps.getAttribute("data-pick-sound-file") || "";
+      _pickSoundDataTemp = (_pickSoundTemp === "custom") ? sf : "";
+      document.querySelectorAll("[data-pick-sound]").forEach(el => el.classList.toggle("active", el === ps));
+      _playSoundFile(sf, _pickSoundTemp);
+      return;
+    }
+    if (t.closest("#confirmSoundPresetBtn")) {
+      if (_pickSoundTemp && window._jchCtDraft) {
+        window._jchCtDraft.soundKey = _pickSoundTemp;
+        window._jchCtDraft.customSoundData = _pickSoundDataTemp || "";
+      }
+      _returnToOrigin();
+      return;
+    }
+  });
+  window._jchBakeCircularJpeg = _bakeCircularJpeg;
+})();
+
+
+/* v0.2.81 BETA: HUD slab file buttons, folder creator & 503 cascade */
+window._jchGeminiCascade = function (promptText, key, idx, retryCount) {
+  const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
+  const i = idx || 0;
+  const tries = retryCount || 0;
+  if (i >= models.length) return Promise.reject(new Error("All fallback models exhausted."));
+  return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + models[i] + ":generateContent", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+  }).then(function (r) {
+    if (r.status === 503) {
+      if (tries < 2) {
+        return new Promise(function (res) { setTimeout(res, 900); }).then(function () {
+          return window._jchGeminiCascade(promptText, key, i, tries + 1);
+        });
+      }
+      return new Promise(function (res) { setTimeout(res, 900); }).then(function () {
+        return window._jchGeminiCascade(promptText, key, i + 1, 0);
+      });
+    }
+    return r.json().then(function (d) {
+      if (!r.ok && i + 1 < models.length) return window._jchGeminiCascade(promptText, key, i + 1, 0);
+      return { ok: r.ok, status: r.status, data: d };
+    });
+  });
+};
 document.addEventListener("click", function (ev) {
   const t = ev.target;
   if (!t || !t.closest) return;
-  const cdEdit = t.closest("#cdEditToggleBtn, [data-edit-contact]");
-  if (cdEdit) {
-    const cid = cdEdit.getAttribute("data-edit-contact");
-    if (cid) {
-      window._jchCtInlineEditing = cid;
-      if (typeof window.openDetail === "function") window.openDetail("contact-detail", cid);
+  if (t.closest("#triggerCtPhotoBtn")) { const f = document.getElementById("newCtPhoto"); if (f) f.click(); return; }
+  if (t.closest("#triggerCtSoundBtn")) { const f = document.getElementById("newCtSound"); if (f) f.click(); return; }
+  if (t.closest("#toggleNewCtFolderBtn")) { const row = document.getElementById("newCtFolderRow"); if (row) row.style.display = (row.style.display === "flex" ? "none" : "flex"); return; }
+  if (t.closest("#saveNewCtFolderBtn")) {
+    const inp = document.getElementById("newCtFolderInput");
+    const val = inp ? inp.value.trim() : "";
+    if (val && typeof window.saveJchContactFolder === "function") {
+      window.saveJchContactFolder(val);
+      if (window._jchCtDraft) window._jchCtDraft.group = val;
+      if (typeof window.openDetail === "function" && window._jchCtDraft) {
+        window.openDetail(window._jchCtDraft.mode === "edit-contact" ? "contact-detail" : "add-contact", window._jchCtDraft.editId || "add-contact");
+      }
     }
     return;
   }
-  if (t.closest("#cdCancelEditBtn")) {
-    const cid = window._jchCtInlineEditing;
-    window._jchCtInlineEditing = "";
-    if (cid && typeof window.openDetail === "function") window.openDetail("contact-detail", cid);
+  const fp = t.closest("[data-ct-folder-pick]");
+  if (fp && window._jchCtDraft) {
+    window._jchCtDraft.group = fp.getAttribute("data-ct-folder-pick") || "Family";
+    const row = fp.parentElement;
+    if (row) row.querySelectorAll("[data-ct-folder-pick]").forEach(function (b) { b.classList.toggle("active", b === fp); });
     return;
   }
 });
-document.addEventListener("submit", function (ev) {
-  const form = ev.target;
-  if (!form || form.id !== "editContactForm") return;
-  ev.preventDefault();
-  const cid = form.getAttribute("data-edit-id") || window._jchCtInlineEditing;
-  if (!cid) return;
-  try {
-    const raw = localStorage.getItem("jarvis_command_hub_contacts_v1");
-    const list = raw ? JSON.parse(raw) : (Array.isArray(window.DEFAULT_CONTACTS) ? window.DEFAULT_CONTACTS.slice() : []);
-    const ct = list.find(function (x) { return x && x.id === cid; });
-    if (ct) {
-      const fd = new FormData(form);
-      ct.name = String(fd.get("name") || ct.name).trim();
-      ct.badge = String(fd.get("badge") || ct.badge).trim();
-      ct.phone = String(fd.get("phone") || "").trim();
-      ct.email = String(fd.get("email") || "").trim();
-      localStorage.setItem("jarvis_command_hub_contacts_v1", JSON.stringify(list));
+
+/* v0.2.81 BETA: Intro preset switcher, custom video upload & Export Preset Values */
+(function () {
+  document.addEventListener("DOMContentLoaded", function () {
+    if (typeof window.renderJchIntroPresetPills === "function") window.renderJchIntroPresetPills();
+    const pv = document.getElementById("m4vrikPreviewVideo");
+    if (pv) {
+      pv.addEventListener("loadedmetadata", function () {
+        if (typeof window.syncIntroControlsToVideo === "function") window.syncIntroControlsToVideo(pv);
+      });
+      if (typeof window.syncIntroControlsToVideo === "function") window.syncIntroControlsToVideo(pv);
     }
-  } catch (_) {}
-  window._jchCtInlineEditing = "";
-  if (typeof window.openDetail === "function") window.openDetail("contact-detail", cid);
-});
+  });
+  document.addEventListener("click", function (ev) {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#introUploadVideoBtn")) {
+      const inp = document.getElementById("introCustomVideoInput");
+      if (inp) inp.click();
+      return;
+    }
+    if (t.closest("#introExportPresetBtn")) {
+      const list = window.getJchIntroPresets();
+      const active = list.find(p => p.id === window.getJchActiveIntroId()) || list[0];
+      const txt = JSON.stringify(active, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(function () {});
+      }
+      const btn = document.getElementById("introExportPresetBtn");
+      if (btn) {
+        btn.textContent = "Copied Preset JSON ✓";
+        setTimeout(function () { btn.textContent = "Export Preset Values"; }, 1800);
+      }
+      return;
+    }
+    const pill = t.closest("[data-intro-preset-id]");
+    if (pill) {
+      const pid = pill.getAttribute("data-intro-preset-id");
+      const list = window.getJchIntroPresets();
+      const preset = list.find(p => p.id === pid);
+      if (!preset) return;
+      window.setJchActiveIntroId(pid);
+      window.renderJchIntroPresetPills();
+      const pv = document.getElementById("m4vrikPreviewVideo");
+      const applyPv = function (srcUrl) {
+        if (pv && srcUrl) {
+          pv.src = srcUrl;
+          try { pv.load(); } catch (_) {}
+        }
+        window.syncIntroControlsToVideo(pv, preset);
+      };
+      if (preset.src) applyPv(preset.src);
+      else window.loadCustomIntroVideoBlob(pid, function (blob) {
+        if (blob && typeof URL !== "undefined" && URL.createObjectURL) applyPv(URL.createObjectURL(blob));
+        else window.syncIntroControlsToVideo(pv, preset);
+      });
+    }
+  });
+  document.addEventListener("change", function (ev) {
+    const t = ev.target;
+    if (!t || t.id !== "introCustomVideoInput" || !t.files || !t.files[0]) return;
+    const file = t.files[0];
+    const activeId = window.getJchActiveIntroId();
+    const list = window.getJchIntroPresets();
+    let target = list.find(p => p.id === activeId && !p.locked);
+    if (!target) {
+      const newId = "custom-" + Date.now();
+      target = {
+        id: newId,
+        label: (file.name || "Custom Intro").replace(/\.[^.]+$/, "").slice(0, 18),
+        locked: false,
+        ratio: "imax-wide",
+        src: "",
+        poster: "",
+        holdDelay: 0.5,
+        expandSec: 18.5,
+        expandTrig: 9.5,
+        rollinTrig: 47.5,
+        rollinSpeed: 7.6,
+        calibrated: false
+      };
+      list.push(target);
+      window.saveJchIntroPresets(list);
+      window.setJchActiveIntroId(newId);
+    } else {
+      target.calibrated = false;
+      window.saveJchIntroPresets(list);
+    }
+    const objUrl = (typeof URL !== "undefined" && URL.createObjectURL) ? URL.createObjectURL(file) : "";
+    window.saveCustomIntroVideoBlob(target.id, file);
+    window.renderJchIntroPresetPills();
+    const pv = document.getElementById("m4vrikPreviewVideo");
+    if (pv && objUrl) {
+      pv.src = objUrl;
+      try { pv.load(); } catch (_) {}
+    }
+  });
+})();
 
 
-/* v0.2.80 BETA: Single-Source-of-Truth UI Audio Router (120ms debounce) */
+/* v0.2.81 BETA: Unified _seqState timeline editor, magnetic drag-to-reorder pills, text boxes, stickers & color grade */
+(function () {
+  window._seqState = { activeClipIdx: 0, playing: false, timers: [], draggingIdx: -1, holdTimer: null };
+
+  function _cancelSeqTimers() {
+    (window._seqState.timers || []).forEach(id => clearTimeout(id));
+    window._seqState.timers = [];
+  }
+
+  function _ensurePresetClips(preset) {
+    if (!preset) return [];
+    if (!Array.isArray(preset.clips) || preset.clips.length === 0) {
+      preset.clips = [{
+        clipId: "clip-" + (preset.id || "main"),
+        type: "video",
+        name: preset.label || "Main Intro",
+        src: preset.src || "assets/video/m4vrik_ui_intro.mp4",
+        trimStart: 0,
+        trimEnd: 61.5,
+        photoDurationSec: 3.0,
+        photoMotion: "static",
+        playbackRate: 1.0,
+        volume: 100,
+        transition: "cut"
+      }];
+    }
+    return preset.clips;
+  }
+
+  function _getActivePreset() {
+    const list = (typeof window.getJchIntroPresets === "function") ? window.getJchIntroPresets() : [];
+    const id = (typeof window.getJchActiveIntroId === "function") ? window.getJchActiveIntroId() : "m4vrik-default";
+    const p = list.find(x => x && x.id === id) || list[0];
+    if (p) _ensurePresetClips(p);
+    return { list: list, preset: p };
+  }
+
+  function _calcTotalDuration(clips) {
+    return clips.reduce(function (sum, c) {
+      if (c.type === "image") return sum + Math.max(0.5, Number(c.photoDurationSec) || 3.0);
+      const span = Math.max(0.2, (Number(c.trimEnd) || 61.5) - (Number(c.trimStart) || 0));
+      return sum + span / Math.max(0.5, Number(c.playbackRate) || 1.0);
+    }, 0);
+  }
+
+  window._renderIntroClipSequence = function () {
+    const strip = document.getElementById("introClipSequenceList");
+    if (!strip) return;
+    const st = _getActivePreset();
+    if (!st.preset) return;
+    const clips = _ensurePresetClips(st.preset);
+    if (window._seqState.activeClipIdx >= clips.length) window._seqState.activeClipIdx = 0;
+    strip.innerHTML = clips.map(function (c, i) {
+      const cls = "intro-clip-pill" + (i === window._seqState.activeClipIdx ? " active" : "");
+      return '<button type="button" class="' + cls + '" data-seq-clip-idx="' + i + '">' + (i + 1) + ". " + String(c.name || (c.type === "image" ? "Photo" : "Clip")).replace(/</g, "&lt;").slice(0, 18) + '</button>';
+    }).join("");
+    const total = _calcTotalDuration(clips);
+    const ro = document.getElementById("introTrimDurationReadout");
+    if (ro) ro.textContent = "Total: " + total.toFixed(1) + "s";
+
+    const sel = clips[window._seqState.activeClipIdx];
+    const vBox = document.getElementById("introVideoClipControls");
+    const iBox = document.getElementById("introImageClipControls");
+    if (sel) {
+      if (vBox) vBox.style.display = (sel.type === "image") ? "none" : "";
+      if (iBox) iBox.style.display = (sel.type === "image") ? "" : "none";
+      const pd = document.getElementById("introPhotoDurSlider");
+      const pv = document.getElementById("introPhotoDurVal");
+      if (pd) pd.value = String(sel.photoDurationSec || 3.0);
+      if (pv) pv.textContent = (Number(sel.photoDurationSec) || 3.0).toFixed(1) + "s";
+    }
+    const locked = Boolean(st.preset.locked);
+    ["imaxSettingsFolder", "videoTrimEditorFolder", "videoOverlayEditorFolder"].forEach(function (fid) {
+      const f = document.getElementById(fid);
+      if (!f) return;
+      f.querySelectorAll("input, select, button:not(.ff-subtile-head)").forEach(function (el) { el.disabled = locked; });
+    });
+  };
+
+  window._renderIntroTextBoxList = function () {
+    const wrap = document.getElementById("introTextBoxList");
+    if (!wrap) return;
+    const st = _getActivePreset();
+    const boxes = (st.preset && Array.isArray(st.preset.textBoxes)) ? st.preset.textBoxes : [];
+    wrap.innerHTML = boxes.map(function (b, i) {
+      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:0.72rem;">' +
+        '<span>' + String(b.text || "").replace(/</g, "&lt;") + ' (' + b.start + 's–' + b.end + 's)</span>' +
+        '<button type="button" class="btn sm" data-del-textbox="' + i + '">&times;</button>' +
+      '</div>';
+    }).join("");
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    window._renderIntroClipSequence();
+    window._renderIntroTextBoxList();
+  });
+
+  // Folder accordion toggle + clip actions + text box save + overlay upload
+  document.addEventListener("click", function (ev) {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    const head = t.closest("[data-toggle-ff-folder]");
+    if (head) {
+      const fid = head.getAttribute("data-toggle-ff-folder");
+      const el = document.getElementById(fid);
+      if (el) el.classList.toggle("is-collapsed");
+      return;
+    }
+    const pill = t.closest("[data-seq-clip-idx]");
+    if (pill && window._seqState.draggingIdx === -1) {
+      window._seqState.activeClipIdx = parseInt(pill.getAttribute("data-seq-clip-idx"), 10) || 0;
+      window._renderIntroClipSequence();
+      return;
+    }
+    if (t.closest("#introAddSeqClipBtn")) { const i = document.getElementById("introAddSeqClipInput"); if (i) i.click(); return; }
+    if (t.closest("#introUploadOverlayImgBtn")) { const i = document.getElementById("introOverlayImgInput"); if (i) i.click(); return; }
+    if (t.closest("#deleteClipBtn")) {
+      const st = _getActivePreset();
+      if (!st.preset || st.preset.locked) return;
+      const clips = _ensurePresetClips(st.preset);
+      if (clips.length <= 1) return;
+      clips.splice(window._seqState.activeClipIdx, 1);
+      window._seqState.activeClipIdx = Math.max(0, window._seqState.activeClipIdx - 1);
+      window.saveJchIntroPresets(st.list);
+      window._renderIntroClipSequence();
+      return;
+    }
+    if (t.closest("#saveIntroTextBoxBtn")) {
+      const st = _getActivePreset();
+      if (!st.preset || st.preset.locked) return;
+      const txtEl = document.getElementById("introOverlayTextInput");
+      const text = txtEl ? txtEl.value.trim() : "";
+      if (!text) return;
+      if (!Array.isArray(st.preset.textBoxes)) st.preset.textBoxes = [];
+      st.preset.textBoxes.push({
+        text: text,
+        font: (document.getElementById("introTextFontSelect") || {}).value || "sans",
+        color: (document.getElementById("introTextColorInput") || {}).value || "#e2f5ff",
+        bg: (document.getElementById("introTextBgSelect") || {}).value || "none",
+        size: Number((document.getElementById("introTextSizeSlider") || {}).value) || 20,
+        x: Number((document.getElementById("introOverlayXSlider") || {}).value) || 50,
+        y: Number((document.getElementById("introOverlayYSlider") || {}).value) || 80,
+        start: Number((document.getElementById("introTextStartInput") || {}).value) || 0,
+        end: Number((document.getElementById("introTextEndInput") || {}).value) || 5
+      });
+      window.saveJchIntroPresets(st.list);
+      if (txtEl) txtEl.value = "";
+      window._renderIntroTextBoxList();
+      return;
+    }
+    const delTb = t.closest("[data-del-textbox]");
+    if (delTb) {
+      const st = _getActivePreset();
+      if (!st.preset || st.preset.locked || !Array.isArray(st.preset.textBoxes)) return;
+      const idx = parseInt(delTb.getAttribute("data-del-textbox"), 10);
+      st.preset.textBoxes.splice(idx, 1);
+      window.saveJchIntroPresets(st.list);
+      window._renderIntroTextBoxList();
+      return;
+    }
+    if (t.closest("#clearIntroOverlayBtn")) {
+      ["m4vrikPreviewOverlayLayer", "m4vrikBrandOverlayLayer"].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = "";
+      });
+      return;
+    }
+  });
+
+  // Magnetic 220ms press-and-hold drag-to-reorder on #introClipSequenceList
+  document.addEventListener("pointerdown", function (ev) {
+    const pill = ev.target && ev.target.closest ? ev.target.closest(".intro-clip-pill") : null;
+    if (!pill) return;
+    const st = _getActivePreset();
+    if (!st.preset || st.preset.locked) return;
+    const idx = parseInt(pill.getAttribute("data-seq-clip-idx"), 10);
+    if (isNaN(idx)) return;
+    clearTimeout(window._seqState.holdTimer);
+    window._seqState.holdTimer = setTimeout(function () {
+      window._seqState.draggingIdx = idx;
+      pill.classList.add("is-clip-dragging");
+    }, 220);
+  });
+  document.addEventListener("pointermove", function (ev) {
+    if (window._seqState.draggingIdx === -1) return;
+    const strip = document.getElementById("introClipSequenceList");
+    if (!strip) return;
+    const pills = Array.from(strip.querySelectorAll(".intro-clip-pill"));
+    const px = ev.clientX;
+    for (let j = 0; j < pills.length; j++) {
+      if (j === window._seqState.draggingIdx) continue;
+      const r = pills[j].getBoundingClientRect();
+      const mid = r.left + r.width / 2;
+      if ((j > window._seqState.draggingIdx && px > mid) || (j < window._seqState.draggingIdx && px < mid)) {
+        const st = _getActivePreset();
+        const clips = _ensurePresetClips(st.preset);
+        const moved = clips.splice(window._seqState.draggingIdx, 1)[0];
+        clips.splice(j, 0, moved);
+        window._seqState.draggingIdx = j;
+        window._seqState.activeClipIdx = j;
+        window.saveJchIntroPresets(st.list);
+        window._renderIntroClipSequence();
+        const np = strip.querySelector('[data-seq-clip-idx="' + j + '"]');
+        if (np) np.classList.add("is-clip-dragging");
+        break;
+      }
+    }
+  });
+  function _endDrag() {
+    clearTimeout(window._seqState.holdTimer);
+    if (window._seqState.draggingIdx !== -1) {
+      window._seqState.draggingIdx = -1;
+      document.querySelectorAll(".intro-clip-pill.is-clip-dragging").forEach(function (el) {
+        el.classList.remove("is-clip-dragging");
+      });
+    }
+  }
+  document.addEventListener("pointerup", _endDrag);
+  document.addEventListener("pointercancel", _endDrag);
+
+  // Add video/photo clip to sequence
+  document.addEventListener("change", function (ev) {
+    const t = ev.target;
+    if (!t || t.id !== "introAddSeqClipInput" || !t.files || !t.files[0]) return;
+    const st = _getActivePreset();
+    if (!st.preset || st.preset.locked) return;
+    const file = t.files[0];
+    const isImg = /^image\//.test(file.type || "");
+    const cid = "clip-" + Date.now();
+    const clips = _ensurePresetClips(st.preset);
+    clips.push({
+      clipId: cid,
+      type: isImg ? "image" : "video",
+      name: (file.name || (isImg ? "Photo" : "Video")).replace(/\.[^.]+$/, "").slice(0, 18),
+      src: "",
+      trimStart: 0,
+      trimEnd: 61.5,
+      photoDurationSec: 3.0,
+      photoMotion: "static",
+      playbackRate: 1.0,
+      volume: 100,
+      transition: "cut"
+    });
+    if (typeof window.saveCustomIntroVideoBlob === "function") window.saveCustomIntroVideoBlob(cid, file);
+    window.saveJchIntroPresets(st.list);
+    window._seqState.activeClipIdx = clips.length - 1;
+    window._renderIntroClipSequence();
+    _cancelSeqTimers();
+  });
+})();
+
+
+/* v0.2.81 BETA: Full-Screen Intros Vertical Gallery, Lock/Unlock & Persistent Startup Hydration */
+(function () {
+  window._captureVideoThumb = function (videoEl, cb) {
+    try {
+      const c = document.createElement("canvas");
+      c.width = 320; c.height = 180;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#05080f"; ctx.fillRect(0, 0, 320, 180);
+      if (videoEl && videoEl.videoWidth > 0) ctx.drawImage(videoEl, 0, 0, 320, 180);
+      cb(c.toDataURL("image/jpeg", 0.82));
+    } catch (_) { cb(""); }
+  };
+
+  window.renderJchIntroGallery = function () {
+    const list = (typeof window.getJchIntroPresets === "function") ? window.getJchIntroPresets() : [];
+    const activeId = (typeof window.getJchActiveIntroId === "function") ? window.getJchActiveIntroId() : "m4vrik-default";
+    const active = list.find(p => p.id === activeId) || list[0];
+    if (active) {
+      const tImg = document.getElementById("introActiveThumbImg");
+      const nLbl = document.getElementById("introActiveNameLabel");
+      const lBdg = document.getElementById("introActiveLockBadge");
+      const rpBtn = document.getElementById("replayM4vrikIntroBtn");
+      const lockBtn = document.getElementById("toggleIntroLockBtn");
+      const delBtn = document.getElementById("deletePresetBtn");
+      if (tImg) tImg.src = active.thumb || active.poster || "assets/video/m4vrik_ui_poster.jpg";
+      if (nLbl) nLbl.textContent = "Active Startup Intro: " + (active.label || active.id);
+      if (lBdg) lBdg.textContent = active.locked ? "🔒 Locked" : "Unlocked";
+      if (rpBtn) rpBtn.textContent = "Play " + (active.label || active.id);
+      if (lockBtn) lockBtn.textContent = active.locked ? "Unlock Preset" : "Lock Preset";
+      if (delBtn) { delBtn.disabled = Boolean(active.locked); delBtn.style.opacity = active.locked ? "0.45" : "1"; }
+    }
+    const gList = document.getElementById("introGalleryList");
+    if (!gList) return;
+    gList.innerHTML = list.map(function (p) {
+      const isAct = p.id === activeId;
+      const thumb = p.thumb || p.poster || "assets/video/m4vrik_ui_poster.jpg";
+      return '<button type="button" class="intro-gallery-card' + (isAct ? " active" : "") + '" data-select-gallery-intro="' + String(p.id).replace(/"/g, "&quot;") + '">' +
+        '<img class="intro-gallery-thumb" src="' + String(thumb).replace(/"/g, "&quot;") + '" alt="' + String(p.label || p.id).replace(/"/g, "&quot;") + '">' +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-size:0.86rem;font-weight:600;color:var(--text);">' + String(p.label || p.id).replace(/</g, "&lt;") + (p.locked ? " 🔒" : "") + '</div>' +
+          '<div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--cyan-soft);">' + String(p.ratio || "imax-wide").toUpperCase() + (isAct ? " • ACTIVE" : "") + '</div>' +
+        '</div>' +
+      '</button>';
+    }).join("");
+  };
+
+  window.hydrateActiveStartupIntro = function (cb) {
+    const list = (typeof window.getJchIntroPresets === "function") ? window.getJchIntroPresets() : [];
+    const activeId = (typeof window.getJchActiveIntroId === "function") ? window.getJchActiveIntroId() : "m4vrik-default";
+    const active = list.find(p => p.id === activeId) || list[0];
+    const mainVid = document.getElementById("m4vrikVideoIntro");
+    const pvVid = document.getElementById("m4vrikPreviewVideo");
+    const applySrc = function (url) {
+      if (mainVid && url && mainVid.getAttribute("src") !== url) {
+        mainVid.setAttribute("src", url);
+        if (active && active.poster) mainVid.setAttribute("poster", active.poster);
+      }
+      if (pvVid && url && pvVid.getAttribute("src") !== url) {
+        pvVid.setAttribute("src", url);
+      }
+      if (typeof window.syncIntroControlsToVideo === "function") window.syncIntroControlsToVideo(pvVid || mainVid, active);
+      if (cb) cb(active);
+    };
+    if (active && active.src) applySrc(active.src);
+    else if (active && typeof window.loadCustomIntroVideoBlob === "function") {
+      window.loadCustomIntroVideoBlob(active.id, function (blob) {
+        if (blob && typeof URL !== "undefined" && URL.createObjectURL) applySrc(URL.createObjectURL(blob));
+        else applySrc("assets/video/m4vrik_ui_intro.mp4");
+      });
+    } else applySrc("assets/video/m4vrik_ui_intro.mp4");
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    window.renderJchIntroGallery();
+    window.hydrateActiveStartupIntro();
+  });
+
+  document.addEventListener("click", function (ev) {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#openIntroGalleryBtn")) {
+      const sub = document.getElementById("subpageIntroGallery");
+      if (sub) { window.renderJchIntroGallery(); sub.classList.add("open"); sub.setAttribute("aria-hidden", "false"); }
+      return;
+    }
+    if (t.closest("#addNewIntroPresetBtn")) {
+      const row = document.getElementById("newIntroNameRow");
+      if (row) row.style.display = (row.style.display === "flex" ? "none" : "flex");
+      return;
+    }
+    if (t.closest("#confirmNewIntroPresetBtn")) {
+      const inp = document.getElementById("newIntroPresetNameInput");
+      const name = (inp && inp.value.trim()) || "Custom Intro";
+      const list = window.getJchIntroPresets();
+      const newId = "intro-" + Date.now();
+      list.push({ id: newId, label: name, locked: false, ratio: "imax-wide", src: "", poster: "", thumb: "", holdDelay: 0.5, expandSec: 18.5, expandTrig: 9.5, rollinTrig: 47.5, rollinSpeed: 7.6, calibrated: false });
+      window.saveJchIntroPresets(list);
+      window.setJchActiveIntroId(newId);
+      if (inp) inp.value = "";
+      window.renderJchIntroGallery();
+      const fi = document.getElementById("introCustomVideoInput");
+      if (fi) fi.click();
+      return;
+    }
+    if (t.closest("#toggleIntroLockBtn")) {
+      const list = window.getJchIntroPresets();
+      const active = list.find(p => p.id === window.getJchActiveIntroId()) || list[0];
+      if (!active) return;
+      active.locked = !active.locked;
+      window.saveJchIntroPresets(list);
+      window.renderJchIntroGallery();
+      if (typeof window._renderIntroClipSequence === "function") window._renderIntroClipSequence();
+      return;
+    }
+    if (t.closest("#replacePresetVideoBtn")) {
+      const list = window.getJchIntroPresets();
+      const active = list.find(p => p.id === window.getJchActiveIntroId()) || list[0];
+      if (!active || active.locked) return;
+      const fi = document.getElementById("introCustomVideoInput");
+      if (fi) fi.click();
+      return;
+    }
+    if (t.closest("#renamePresetBtn")) {
+      const list = window.getJchIntroPresets();
+      const active = list.find(p => p.id === window.getJchActiveIntroId()) || list[0];
+      if (!active || active.locked) return;
+      const row = document.getElementById("newIntroNameRow");
+      const inp = document.getElementById("newIntroPresetNameInput");
+      if (row) row.style.display = "flex";
+      if (inp) { inp.value = active.label || ""; inp.focus(); }
+      return;
+    }
+    if (t.closest("#deletePresetBtn")) {
+      const list = window.getJchIntroPresets();
+      const id = window.getJchActiveIntroId();
+      const idx = list.findIndex(p => p.id === id);
+      if (idx === -1 || list[idx].locked) return;
+      list.splice(idx, 1);
+      window.saveJchIntroPresets(list);
+      window.setJchActiveIntroId("m4vrik-default");
+      window.renderJchIntroGallery();
+      window.hydrateActiveStartupIntro();
+      return;
+    }
+    const card = t.closest("[data-select-gallery-intro]");
+    if (card) {
+      const pid = card.getAttribute("data-select-gallery-intro");
+      window.setJchActiveIntroId(pid);
+      window.renderJchIntroGallery();
+      window.hydrateActiveStartupIntro();
+      const sub = document.getElementById("subpageIntroGallery");
+      if (sub) { sub.classList.remove("open"); sub.setAttribute("aria-hidden", "true"); }
+      if (typeof window._renderIntroClipSequence === "function") window._renderIntroClipSequence();
+      return;
+    }
+  });
+})();
+
+
+/* v0.2.81 BETA: Single-Source-of-Truth UI Audio Router (120ms debounce) */
 (function () {
   let _lastUiAudioTs = 0;
   window.playUiEvent = function (kind) {
@@ -9496,4 +11260,172 @@ document.addEventListener("submit", function (ev) {
   };
 })();
 
-window._jchSpidermanPreset = { id: "spiderman-intro", label: "Spider-Man Intro", locked: false, ratio: "imax-wide", src: "assets/video/spiderman_ui_intro.mp4", poster: "assets/video/spiderman_ui_poster.jpg" };
+
+/* v0.2.81 BETA: Multi-Transition IMAX Curtain Timeline + spiderman-intro preset */
+(function () {
+  window._jchActiveImaxTrIdx = 0;
+  window._jchSpidermanPreset = {
+    id: "spiderman-intro",
+    label: "Spider-Man Intro",
+    locked: false,
+    ratio: "imax-wide",
+    src: "assets/video/spiderman_ui_intro.mp4",
+    poster: "assets/video/spiderman_ui_poster.jpg",
+    holdDelay: 0.5,
+    imaxTransitions: [
+      { id: "sp-1", type: "roll-out", timeSec: 9.5, durationSec: 18.5 },
+      { id: "sp-2", type: "roll-in", timeSec: 47.5, durationSec: 7.6 }
+    ],
+    calibrated: false
+  };
+
+  window._ensureImaxTransitions = function (preset) {
+    if (!preset) return [];
+    if (!Array.isArray(preset.imaxTransitions) || preset.imaxTransitions.length === 0) {
+      preset.imaxTransitions = [
+        { id: "tr-1", type: "roll-out", timeSec: Number(preset.expandTrig) || 9.5, durationSec: Number(preset.expandSec) || 18.5 },
+        { id: "tr-2", type: "roll-in", timeSec: Number(preset.rollinTrig) || 47.5, durationSec: Number(preset.rollinSpeed) || 7.6 }
+      ];
+    }
+    return preset.imaxTransitions;
+  };
+
+  window._evalImaxTransitions = function (curTime, preset, ovEl) {
+    if (!ovEl || !preset) return;
+    const list = window._ensureImaxTransitions(preset).slice().sort(function (a, b) {
+      return (Number(a.timeSec) || 0) - (Number(b.timeSec) || 0);
+    });
+    let active = null;
+    for (let i = 0; i < list.length; i++) {
+      if ((Number(list[i].timeSec) || 0) <= curTime) active = list[i];
+    }
+    if (!active) {
+      ovEl.classList.remove("is-expanded", "was-expanded");
+      return;
+    }
+    const dur = Math.max(0.2, Number(active.durationSec) || 6.0);
+    if (active.type === "roll-out") {
+      ovEl.style.setProperty("--m4-exp-dur", dur.toFixed(1) + "s");
+      ovEl.classList.add("is-expanded", "was-expanded");
+    } else {
+      ovEl.style.setProperty("--m4-rollin-dur", dur.toFixed(1) + "s");
+      ovEl.classList.remove("is-expanded");
+      ovEl.classList.add("was-expanded");
+    }
+  };
+
+  window.renderImaxTransitionStrip = function () {
+    const strip = document.getElementById("imaxTransitionStrip");
+    if (!strip || typeof window.getJchIntroPresets !== "function") return;
+    const list = window.getJchIntroPresets();
+    const preset = list.find(p => p.id === window.getJchActiveIntroId()) || list[0];
+    if (!preset) return;
+    const trs = window._ensureImaxTransitions(preset);
+    if (window._jchActiveImaxTrIdx >= trs.length) window._jchActiveImaxTrIdx = 0;
+    const locked = Boolean(preset.locked);
+    strip.innerHTML = trs.map(function (tr, idx) {
+      const cls = "intro-clip-pill" + (idx === window._jchActiveImaxTrIdx ? " active" : "");
+      const lbl = (idx + 1) + ". " + (tr.type === "roll-out" ? "OPEN" : "CLOSE") + " @" + Number(tr.timeSec).toFixed(1) + "s";
+      return '<button type="button" class="' + cls + '" data-imax-tr-idx="' + idx + '">' + lbl + '</button>';
+    }).join("");
+    const sel = trs[window._jchActiveImaxTrIdx];
+    if (sel) {
+      const outB = document.getElementById("imaxTrTypeOutBtn");
+      const inB = document.getElementById("imaxTrTypeInBtn");
+      const tS = document.getElementById("imaxTrTimeSlider");
+      const tV = document.getElementById("imaxTrTimeVal");
+      const spS = document.getElementById("imaxTrSpeedSlider");
+      const spV = document.getElementById("imaxTrSpeedVal");
+      if (outB) { outB.classList.toggle("active", sel.type === "roll-out"); outB.disabled = locked; }
+      if (inB) { inB.classList.toggle("active", sel.type === "roll-in"); inB.disabled = locked; }
+      if (tS) { tS.value = Number(sel.timeSec).toFixed(1); tS.disabled = locked; }
+      if (tV) tV.textContent = Number(sel.timeSec).toFixed(1) + "s";
+      if (spS) { spS.value = Number(sel.durationSec).toFixed(1); spS.disabled = locked; }
+      if (spV) spV.textContent = Number(sel.durationSec).toFixed(1) + "s";
+    }
+    ["imaxAddTransitionBtn", "imaxMoveTrUpBtn", "imaxMoveTrDownBtn", "imaxDelTrBtn", "imaxTrSetNowBtn"].forEach(function (id) {
+      const b = document.getElementById(id);
+      if (b) b.disabled = locked;
+    });
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    // Ensure spiderman-intro is seeded in jch_intro_presets_v1
+    if (typeof window.getJchIntroPresets === "function") {
+      const list = window.getJchIntroPresets();
+      if (!list.find(p => p && p.id === "spiderman-intro")) {
+        list.push(Object.assign({}, window._jchSpidermanPreset));
+        if (typeof window.saveJchIntroPresets === "function") window.saveJchIntroPresets(list);
+      }
+    }
+    window.renderImaxTransitionStrip();
+  });
+
+  document.addEventListener("click", function (ev) {
+    const t = ev.target;
+    if (!t || !t.closest || typeof window.getJchIntroPresets !== "function") return;
+    const pill = t.closest("[data-imax-tr-idx]");
+    if (pill) {
+      window._jchActiveImaxTrIdx = parseInt(pill.getAttribute("data-imax-tr-idx"), 10) || 0;
+      window.renderImaxTransitionStrip();
+      return;
+    }
+    const list = window.getJchIntroPresets();
+    const preset = list.find(p => p.id === window.getJchActiveIntroId()) || list[0];
+    if (!preset || preset.locked) return;
+    const trs = window._ensureImaxTransitions(preset);
+    if (t.closest("#imaxAddTransitionBtn")) {
+      const lastType = trs.length ? trs[trs.length - 1].type : "roll-in";
+      const lastT = trs.length ? Number(trs[trs.length - 1].timeSec) : 0;
+      trs.push({ id: "tr-" + Date.now(), type: lastType === "roll-out" ? "roll-in" : "roll-out", timeSec: +(lastT + 5).toFixed(1), durationSec: 6.0 });
+      window._jchActiveImaxTrIdx = trs.length - 1;
+      window.saveJchIntroPresets(list); window.renderImaxTransitionStrip(); return;
+    }
+    if (t.closest("#imaxMoveTrUpBtn") && window._jchActiveImaxTrIdx > 0) {
+      const i = window._jchActiveImaxTrIdx;
+      const tmp = trs[i - 1]; trs[i - 1] = trs[i]; trs[i] = tmp;
+      window._jchActiveImaxTrIdx = i - 1;
+      window.saveJchIntroPresets(list); window.renderImaxTransitionStrip(); return;
+    }
+    if (t.closest("#imaxMoveTrDownBtn") && window._jchActiveImaxTrIdx < trs.length - 1) {
+      const i = window._jchActiveImaxTrIdx;
+      const tmp = trs[i + 1]; trs[i + 1] = trs[i]; trs[i] = tmp;
+      window._jchActiveImaxTrIdx = i + 1;
+      window.saveJchIntroPresets(list); window.renderImaxTransitionStrip(); return;
+    }
+    if (t.closest("#imaxDelTrBtn") && trs.length > 0) {
+      trs.splice(window._jchActiveImaxTrIdx, 1);
+      window._jchActiveImaxTrIdx = Math.max(0, window._jchActiveImaxTrIdx - 1);
+      window.saveJchIntroPresets(list); window.renderImaxTransitionStrip(); return;
+    }
+    if (t.closest("#imaxTrTypeOutBtn") && trs[window._jchActiveImaxTrIdx]) {
+      trs[window._jchActiveImaxTrIdx].type = "roll-out";
+      window.saveJchIntroPresets(list); window.renderImaxTransitionStrip(); return;
+    }
+    if (t.closest("#imaxTrTypeInBtn") && trs[window._jchActiveImaxTrIdx]) {
+      trs[window._jchActiveImaxTrIdx].type = "roll-in";
+      window.saveJchIntroPresets(list); window.renderImaxTransitionStrip(); return;
+    }
+    if (t.closest("#imaxTrSetNowBtn") && trs[window._jchActiveImaxTrIdx]) {
+      const pv = document.getElementById("m4vrikPreviewVideo");
+      trs[window._jchActiveImaxTrIdx].timeSec = +(pv && isFinite(pv.currentTime) ? pv.currentTime : 0).toFixed(1);
+      window.saveJchIntroPresets(list); window.renderImaxTransitionStrip(); return;
+    }
+  });
+
+  document.addEventListener("input", function (ev) {
+    const t = ev.target;
+    if (!t || (t.id !== "imaxTrTimeSlider" && t.id !== "imaxTrSpeedSlider")) return;
+    if (typeof window.getJchIntroPresets !== "function") return;
+    const list = window.getJchIntroPresets();
+    const preset = list.find(p => p.id === window.getJchActiveIntroId()) || list[0];
+    if (!preset || preset.locked) return;
+    const trs = window._ensureImaxTransitions(preset);
+    const sel = trs[window._jchActiveImaxTrIdx];
+    if (!sel) return;
+    if (t.id === "imaxTrTimeSlider") sel.timeSec = Number(t.value) || 0;
+    if (t.id === "imaxTrSpeedSlider") sel.durationSec = Number(t.value) || 6.0;
+    window.saveJchIntroPresets(list);
+    window.renderImaxTransitionStrip();
+  });
+})();

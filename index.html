@@ -11,20 +11,41 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23050b14'/%3E%3Ccircle cx='64' cy='64' r='46' fill='none' stroke='%2300e5ff' stroke-width='4' stroke-dasharray='18 10' opacity='0.55'/%3E%3Ccircle cx='64' cy='64' r='34' fill='none' stroke='%2300e5ff' stroke-width='5'/%3E%3Ccircle cx='64' cy='64' r='16' fill='%237ceeff'/%3E%3Ccircle cx='64' cy='64' r='9' fill='%23ffffff'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23050b14'/%3E%3Ccircle cx='64' cy='64' r='46' fill='none' stroke='%2300e5ff' stroke-width='4' stroke-dasharray='18 10' opacity='0.55'/%3E%3Ccircle cx='64' cy='64' r='34' fill='none' stroke='%2300e5ff' stroke-width='5'/%3E%3Ccircle cx='64' cy='64' r='16' fill='%237ceeff'/%3E%3Ccircle cx='64' cy='64' r='9' fill='%23ffffff'/%3E%3C/svg%3E">
 <title>Jarvis Command Hub</title>
-<link rel="stylesheet" href="./styles.css?v=0.2.80">
+<link rel="stylesheet" href="./styles.css?v=0.2.81">
 <script>(function(){try{var t=localStorage.getItem("jarvis_command_hub_theme_mode_v1");if(t==="007")document.documentElement.classList.add("init-007");var _bo0=document.getElementById("bootOverlay");if(_bo0)_bo0.classList.add("theme-007");}catch(_){}})();</script>
 </head>
 <body class="crt-enabled boot-locked">
-  <!-- v0.2.80 BETA: Private Pre-Boot M4VRIK UI Poster Frame + START Button Below Video (#000000) -->
+  <!-- v0.2.81 BETA: Private Pre-Boot M4VRIK UI Poster Frame + START Button Below Video (#000000) -->
   <div id="m4vrikBrandIntro" role="dialog" aria-label="M4VRIK UI Intro">
     <div id="m4vrikVideoFrame">
       <canvas id="m4vrikAmbientCanvas" width="32" height="18" aria-hidden="true"></canvas>
       <video id="m4vrikVideoIntro" src="assets/video/spiderman_ui_intro.mp4" poster="assets/video/spiderman_ui_poster.jpg" playsinline webkit-playsinline preload="auto"></video>
       <div id="m4vrikCurtainTop" aria-hidden="true"></div><div id="m4vrikCurtainBot" aria-hidden="true"></div>
+      <div id="m4vrikBrandImageStage" aria-hidden="true"></div><div id="m4vrikBrandOverlayLayer" aria-hidden="true"></div>
     </div>
     <button id="m4vrikStartBtn" type="button">START</button>
-    <div id="m4vrikVersionTag" class="m4vrik-version-tag" data-app-version>v0.2.80 BETA</div>
+    <div id="m4vrikVersionTag" class="m4vrik-version-tag" data-app-version>v0.2.81 BETA</div>
     <button type="button" id="m4vrikSkipBtn" aria-label="Skip intro">Skip Intro &rarr;</button>
+    <button type="button" id="m4vrikEditBackBtn" class="back-hub-btn m4vrik-edit-hdr-btn" aria-label="Back">&larr; Back</button>
+    <button type="button" id="m4vrikEditDoneBtn" class="back-hub-btn m4vrik-edit-hdr-btn" aria-label="Done">&#10003; Done</button>
+    <div id="m4vrikContextPill" class="m4vrik-context-pill" role="menu" aria-label="Intro Video Options">
+      <button type="button" id="m4vrikEditBordersBtn" role="menuitem">Edit Borders</button>
+      <button type="button" id="m4vrikEditTimingBtn" role="menuitem">Timing</button>
+    </div>
+    <div id="m4vrikTimingPopover" class="m4vrik-timing-popover" role="dialog" aria-label="Intro Timing">
+      <div class="m4vrik-timing-row">
+        <label for="m4vrikPopStartSlider"><span>Start Delay</span><span id="m4vrikPopStartVal">0.5s</span></label>
+        <input type="range" id="m4vrikPopStartSlider" min="0" max="4" step="0.1" value="0.5">
+      </div>
+      <div class="m4vrik-timing-row">
+        <label for="m4vrikPopEndSlider"><span>End Name Hold</span><span id="m4vrikPopEndVal">2.0s</span></label>
+        <input type="range" id="m4vrikPopEndSlider" min="0" max="5" step="0.1" value="2.0">
+      </div>
+    </div>
+    <div class="m4vrik-border-bubble top-left" data-bcorner="tl" aria-hidden="true"></div>
+    <div class="m4vrik-border-bubble top-right" data-bcorner="tr" aria-hidden="true"></div>
+    <div class="m4vrik-border-bubble bottom-left" data-bcorner="bl" aria-hidden="true"></div>
+    <div class="m4vrik-border-bubble bottom-right" data-bcorner="br" aria-hidden="true"></div>
 
   </div>
 
@@ -41,7 +62,7 @@
   <div class="boot-overlay" id="bootOverlay" role="dialog" aria-label="Jarvis Command Hub Boot Sequence">
     <div class="boot-core">
       <div class="boot-qwatch-bars" aria-hidden="true">
-        <div class="qw-top-bar"><span>&#9679; Q-WATCH <span data-app-version>v0.2.80 BETA</span></span><span>HEALTH / ARMOR</span></div>
+        <div class="qw-top-bar"><span>&#9679; Q-WATCH <span data-app-version>v0.2.81 BETA</span></span><span>HEALTH / ARMOR</span></div>
         <svg class="qw-arc-svg" viewBox="0 0 560 560" fill="none" aria-hidden="true" style="position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:min(98vw, 560px); height:min(98vw, 560px); pointer-events:none; z-index:1;">
           <!-- LEFT 8-segment curved arc: Red (top) -> Red-Orange -> Orange -> Yellow (bottom) — NO overlapping masks! -->
           <path d="M 162 48 A 256 256 0 0 0 112 86"  stroke="#ff1e00" stroke-width="20" class="qw-arc-health"/>
@@ -173,7 +194,7 @@
         <span class="boot-pct" id="bootPct">0%</span>
       </div>
       <button type="button" class="boot-engage-btn" id="bootEngageBtn">ENGAGE HUD</button>
-      <div class="boot-version-tag" data-app-version>v0.2.80 BETA</div>
+      <div class="boot-version-tag" data-app-version>v0.2.81 BETA</div>
     </div>
   </div>
   <div class="app-shell">
@@ -312,7 +333,7 @@
           <canvas id="pp7Canvas3D" width="352" height="300" aria-hidden="true"></canvas>
           <div class="qw-crt-hud-text" aria-hidden="true">
             <div class="qw-hud-top">
-              <strong>Q WATCH <span data-app-version>v0.2.80 BETA</span></strong>
+              <strong>Q WATCH <span data-app-version>v0.2.81 BETA</span></strong>
               <span>MISSION STATUS: <em class="qw-pulse-inc">INCOMPLETE</em></span>
               <div class="qw-hud-mid-inline"><span id="qwAbortBtn" role="button">ABORT:</span><span id="qwAbortCancelBtn" role="button">CANCEL</span><span id="qwAbortConfirmBtn" role="button">CONFIRM</span></div>
             </div>
@@ -361,7 +382,7 @@
               <circle cx="130" cy="130" r="14" fill="#38bdf8"/>
             </g>
           </svg>
-          <div class="jarvis-arc-label">J.A.R.V.I.S. CORE &middot; <span data-app-version>v0.2.80 BETA</span></div>
+          <div class="jarvis-arc-label">J.A.R.V.I.S. CORE &middot; <span data-app-version>v0.2.81 BETA</span></div>
         </div>
         <div class="qw-6tile-grid" id="qw6TileGrid" aria-label="6 Hub Tiles">
           <button type="button" class="qw-side-tile mod-style" data-open-kind="kpi-open" data-open-id="kpi-open">
@@ -548,7 +569,7 @@
       </div>
       <div class="detail-body">
         <div class="settings-nav-grid">
-          <button type="button" class="settings-nav-card settings-nav-card-full" data-open-subpage="subpageM4vrikIntro"><strong>Layout Editor &amp; Branding</strong><span>4-Corner HUD Layout Editor, curve radius, HUD branding &amp; backup.</span></button>
+          <button type="button" class="settings-nav-card settings-nav-card-full" data-open-subpage="subpageM4vrikIntro"><strong>M4VRIK UI &amp; Layout Editor</strong><span>Live intro video simulator, 7 aspect ratios, IMAX expand timing, 4-Corner HUD Layout Editor &amp; branding.</span></button>
           <button type="button" class="settings-nav-card" data-open-subpage="subpageTheme">
             <strong>Theme &amp; Sound Map</strong>
             <span>Switch between 007 Q-Watch and J.A.R.V.I.S. Stark intro, music, distortion &amp; tile click SFX.</span>
@@ -586,14 +607,203 @@
   </div>
 
   <!-- FULL-SCREEN SETTINGS SUBPAGES (100dvh) -->
-  <!-- v0.2.80 BETA: Consolidated M4VRIK UI Intro & Branding Settings Subpage (Private Only) -->
-  <div class="settings-subpage" id="subpageM4vrikIntro" role="dialog" aria-label="Layout Editor and Branding">
+  <!-- v0.2.81 BETA: Consolidated M4VRIK UI Intro & Branding Settings Subpage (Private Only) -->
+  <div class="settings-subpage" id="subpageM4vrikIntro" role="dialog" aria-label="M4VRIK UI Intro Settings">
     <div class="settings-subpage-head">
-      <span class="tag">LAYOUT EDITOR &amp; BRANDING</span>
+      <span class="tag">M4VRIK UI &amp; LAYOUT EDITOR</span>
       <button type="button" class="back-hub-btn" data-close-subpage="subpageM4vrikIntro">&larr; Back</button>
     </div>
     <div class="settings-subpage-body">
+      <div class="m4vrik-preview-wrap" style="flex-direction:column; gap:8px;">
+      <div id="introPresetControlsWrap" style="width:100%; display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
+              <div id="introActiveSelectorCard" style="width:100%;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(6,14,26,0.85);margin-bottom:8px;">
+        <img id="introActiveThumbImg" src="assets/video/m4vrik_ui_poster.jpg" alt="Active Intro" style="width:64px;height:36px;object-fit:cover;border-radius:6px;border:1px solid var(--line);">
+        <div style="flex:1;min-width:0;">
+          <div id="introActiveNameLabel" style="font-size:0.78rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Active Startup Intro: M4VRIK UI</div>
+          <div id="introActiveLockBadge" style="font-family:var(--font-mono);font-size:0.65rem;color:var(--cyan-soft);">🔒 Locked Default</div>
+        </div>
+        <button type="button" class="btn primary sm" id="openIntroGalleryBtn">Intros</button>
+      </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="file" id="introCustomVideoInput" accept="video/mp4,video/webm,video/quicktime,video/*" style="display:none;">
+          <button type="button" class="btn sm" id="introUploadVideoBtn" style="flex:1; justify-content:center;">+ Upload Intro Video</button>
+          <button type="button" class="btn sm" id="introExportPresetBtn" style="flex:1; justify-content:center;">Export Preset Values</button>
+        </div>
+      </div>
+        <div id="m4vrikRatioPreviewBox" data-ratio="imax-wide">
+          <div id="m4vrikPreviewFrame">
+            <video id="m4vrikPreviewVideo" src="assets/video/spiderman_ui_intro.mp4" poster="assets/video/spiderman_ui_poster.jpg" muted playsinline webkit-playsinline loop preload="auto"></video>
+            <div id="m4vrikPreviewCurtainTop" aria-hidden="true"></div><div id="m4vrikPreviewCurtainBot" aria-hidden="true"></div>
+            <div id="m4vrikPreviewImageStage" aria-hidden="true"></div><div id="m4vrikPreviewOverlayLayer" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="m4vrik-preview-scrub" style="width:100%; display:flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:0.70rem; color:var(--cyan-soft);"><span id="m4vrikPreviewTimeReadout" style="min-width:86px;">0.0s / 61.5s</span><input type="range" id="m4vrikPreviewScrubSlider" min="0" max="61.5" step="0.1" value="8.5" style="flex:1;" aria-label="Preview video timeline scrubber"></div>
+        <button type="button" class="btn sm" id="m4vrikPreviewReplayBtn">Replay IMAX</button>
+      </div>
+      <div class="m4vrik-ratio-grid">
+        <button type="button" class="m4vrik-ratio-card" data-intro-ratio="fullscreen"><strong>Full Screen (Edge-to-Edge)</strong><span>Full viewport edge-to-edge</span></button>
+        <button type="button" class="m4vrik-ratio-card" data-intro-ratio="dynamic-expand"><strong>IMAX</strong><span>16:9 &rarr; Full Screen &rarr; Revert</span></button>
+        <button type="button" class="m4vrik-ratio-card" data-intro-ratio="imax-wide"><strong>IMAX Wide</strong><span>21:9 &rarr; 9:16 &rarr; Revert</span></button>
+        <button type="button" class="m4vrik-ratio-card" data-intro-ratio="ambient-glow"><strong>Ambient Glow</strong><span>16:9 + Live Border Glow</span></button>
+      </div>
+      <div class="ff-subtile-list" id="m4vrikEditorFoldersWrap">
+        <div class="ff-subtile is-collapsed" id="imaxSettingsFolder">
+          <button type="button" class="ff-subtile-head" data-toggle-ff-folder="imaxSettingsFolder">
+            <span>IMAX Curtain &amp; Timing</span><span class="ff-subtile-chev">&#9662;</span>
+          </button>
+          <div class="ff-subtile-body">
+            <div class="m4vrik-timing-sliders">
+              <div class="m4vrik-timing-row">
+                <label for="introHoldDelaySlider"><span>Hold Delay (s)</span><span id="introHoldDelayVal">0.5s</span></label>
+                <input type="range" id="introHoldDelaySlider" min="0" max="5" step="0.5" value="0.5">
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:8px;">
+              <button type="button" class="btn primary sm" id="imaxAddTransitionBtn" style="flex:1;justify-content:center;">+ Add Transition</button>
+              <button type="button" class="btn sm" id="imaxMoveTrUpBtn" title="Move Up">&uarr;</button>
+              <button type="button" class="btn sm" id="imaxMoveTrDownBtn" title="Move Down">&darr;</button>
+              <button type="button" class="btn sm" id="imaxDelTrBtn" style="border-color:rgba(239,68,68,0.5);color:#fca5a5;">Delete</button>
+            </div>
+            <div id="imaxTransitionStrip" class="intro-clip-strip" aria-label="IMAX transitions timeline" style="margin-top:6px;"></div>
+            <div id="imaxSelectedTrControls" style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="owner-tab-btn active" id="imaxTrTypeOutBtn" style="flex:1;">Roll-Out (Open Curtains)</button>
+                <button type="button" class="owner-tab-btn" id="imaxTrTypeInBtn" style="flex:1;">Roll-In (Close Curtains)</button>
+              </div>
+              <div class="m4vrik-timing-sliders">
+                <div class="m4vrik-timing-row">
+                  <label for="imaxTrTimeSlider"><span>Trigger Time (s)</span><span id="imaxTrTimeVal">9.5s</span></label>
+                  <input type="range" id="imaxTrTimeSlider" min="0.0" max="61.5" step="0.1" value="9.5">
+                  <button type="button" class="btn sm" id="imaxTrSetNowBtn" style="margin-top:4px;">Set @ Playhead</button>
+                </div>
+                <div class="m4vrik-timing-row">
+                  <label for="imaxTrSpeedSlider"><span>Transition Speed (s)</span><span id="imaxTrSpeedVal">18.5s</span></label>
+                  <input type="range" id="imaxTrSpeedSlider" min="0.2" max="42.0" step="0.1" value="18.5">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ff-subtile is-collapsed" id="videoTrimEditorFolder">
+          <button type="button" class="ff-subtile-head" data-toggle-ff-folder="videoTrimEditorFolder">
+            <span>Timeline Clips, Trim &amp; Transitions</span><span class="ff-subtile-chev">&#9662;</span>
+          </button>
+          <div class="ff-subtile-body" style="display:flex;flex-direction:column;gap:10px;padding:10px;">
+            <div id="introClipSequenceList" class="intro-clip-strip" aria-label="Intro clip sequence"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="file" id="introAddSeqClipInput" accept="video/mp4,video/quicktime,video/*,image/*" style="display:none;">
+              <button type="button" class="btn sm" id="introAddSeqClipBtn" style="flex:1;justify-content:center;">+ Add Video or Photo</button>
+              <button type="button" class="btn sm" id="deleteClipBtn" style="flex:1;justify-content:center;border-color:rgba(239,68,68,0.5);color:#fca5a5;">Remove Selected Clip</button>
+            </div>
+            <div id="introVideoClipControls" class="m4vrik-timing-sliders">
+              <div class="m4vrik-timing-row">
+                <label for="introTrimStartSlider"><span>Trim Start (s)</span><span id="introTrimStartVal">0.0s</span></label>
+                <input type="range" id="introTrimStartSlider" min="0" max="61.5" step="0.1" value="0">
+                <button type="button" class="btn sm" id="setTrimStartNowBtn" style="margin-top:4px;">Set Start Here</button>
+              </div>
+              <div class="m4vrik-timing-row">
+                <label for="introTrimEndSlider"><span>Trim End (s)</span><span id="introTrimEndVal">61.5s</span></label>
+                <input type="range" id="introTrimEndSlider" min="0" max="61.5" step="0.1" value="61.5">
+                <button type="button" class="btn sm" id="setTrimEndNowBtn" style="margin-top:4px;">Set Out @ Playhead</button>
+              </div>
+              <div class="m4vrik-timing-row">
+                <label for="introSpeedRateSlider"><span>Clip Speed</span><span id="introSpeedRateVal">1.0x</span></label>
+                <input type="range" id="introSpeedRateSlider" min="0.5" max="2.0" step="0.1" value="1.0">
+              </div>
+            </div>
+            <div id="introImageClipControls" class="m4vrik-timing-sliders" style="display:none;">
+              <div class="m4vrik-timing-row">
+                <label for="introPhotoDurSlider"><span>Photo Display Duration (s)</span><span id="introPhotoDurVal">3.0s</span></label>
+                <input type="range" id="introPhotoDurSlider" min="0.5" max="15.0" step="0.1" value="3.0">
+              </div>
+              <div class="m4vrik-timing-row">
+                <label for="introPhotoMotionSelect"><span>Photo Motion</span></label>
+                <select id="introPhotoMotionSelect" class="hud-dark-select">
+                  <option value="static">Static</option>
+                  <option value="zoom-in">Slow Zoom In</option>
+                  <option value="zoom-out">Slow Zoom Out</option>
+                </select>
+              </div>
+            </div>
+            <div class="m4vrik-timing-sliders">
+              <div class="m4vrik-timing-row">
+                <label for="introClipVolSlider"><span>Clip Volume</span><span id="introClipVolVal">100%</span></label>
+                <input type="range" id="introClipVolSlider" min="0" max="100" step="5" value="100">
+              </div>
+              <div class="m4vrik-timing-row">
+                <label for="introClipTransSelect"><span>Next Transition</span></label>
+                <select id="introClipTransSelect" class="hud-dark-select">
+                  <option value="cut">Cut</option>
+                  <option value="crossfade">Crossfade 0.5s</option>
+                  <option value="fade-black">Fade Black 0.5s</option>
+                </select>
+              </div>
+              <div class="m4vrik-timing-row">
+                <label for="introFadeInSlider"><span>Master Fade In (s)</span><span id="introFadeInVal">0.0s</span></label>
+                <input type="range" id="introFadeInSlider" min="0" max="5.0" step="0.1" value="0.0">
+              </div>
+              <div class="m4vrik-timing-row">
+                <label for="introFadeOutSlider"><span>Master Fade Out (s)</span><span id="introFadeOutVal">0.0s</span></label>
+                <input type="range" id="introFadeOutSlider" min="0" max="5.0" step="0.1" value="0.0">
+              </div>
+            </div>
+            <div id="introTrimDurationReadout" style="font-family:var(--font-mono);font-size:0.70rem;color:var(--cyan-soft);text-align:right;">Total: 61.5s</div>
+          </div>
+        </div>
+
+        <div class="ff-subtile is-collapsed" id="videoOverlayEditorFolder">
+          <button type="button" class="ff-subtile-head" data-toggle-ff-folder="videoOverlayEditorFolder">
+            <span>Text Boxes, Stickers &amp; Color Grade</span><span class="ff-subtile-chev">&#9662;</span>
+          </button>
+          <div class="ff-subtile-body" style="display:flex;flex-direction:column;gap:10px;padding:10px;">
+            <label style="font-size:0.74rem;color:var(--muted);">Text Content<input type="text" id="introOverlayTextInput" placeholder="Add title or caption" style="width:100%;margin-top:4px;"></label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <label style="flex:1;font-size:0.74rem;color:var(--muted);">Font Style
+                <select id="introTextFontSelect" class="hud-dark-select" style="width:100%;margin-top:4px;">
+                  <option value="sans">Sans</option>
+                  <option value="mono">Mono HUD</option>
+                  <option value="display">Display</option>
+                </select>
+              </label>
+              <label style="font-size:0.74rem;color:var(--muted);">Color<input type="color" id="introTextColorInput" value="#e2f5ff" style="display:block;width:44px;height:34px;margin-top:4px;border:1px solid var(--line);border-radius:6px;background:transparent;"></label>
+              <label style="flex:1;font-size:0.74rem;color:var(--muted);">Backdrop
+                <select id="introTextBgSelect" class="hud-dark-select" style="width:100%;margin-top:4px;">
+                  <option value="none">None</option>
+                  <option value="glass">Dark Glass</option>
+                  <option value="solid">Solid Black</option>
+                </select>
+              </label>
+            </div>
+            <div class="m4vrik-timing-sliders">
+              <div class="m4vrik-timing-row"><label for="introTextSizeSlider"><span>Text Size (px)</span><span id="introTextSizeVal">20px</span></label><input type="range" id="introTextSizeSlider" min="12" max="54" step="1" value="20"></div>
+              <div class="m4vrik-timing-row"><label for="introOverlayXSlider"><span>X Position (%)</span><span id="introOverlayXVal">50%</span></label><input type="range" id="introOverlayXSlider" min="0" max="100" step="1" value="50"></div>
+              <div class="m4vrik-timing-row"><label for="introOverlayYSlider"><span>Y Position (%)</span><span id="introOverlayYVal">80%</span></label><input type="range" id="introOverlayYSlider" min="0" max="100" step="1" value="80"></div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <label style="flex:1;font-size:0.74rem;color:var(--muted);">Show From (s)<input type="number" id="introTextStartInput" min="0" step="0.1" value="0" style="width:100%;margin-top:4px;"></label>
+              <label style="flex:1;font-size:0.74rem;color:var(--muted);">Show Until (s)<input type="number" id="introTextEndInput" min="0" step="0.1" value="5" style="width:100%;margin-top:4px;"></label>
+            </div>
+            <button type="button" class="btn primary sm" id="saveIntroTextBoxBtn" style="width:100%;justify-content:center;">+ Add / Update Text Box</button>
+            <div id="introTextBoxList" style="display:flex;flex-direction:column;gap:6px;"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="file" id="introOverlayImgInput" accept="image/*" style="display:none;">
+              <button type="button" class="btn sm" id="introUploadOverlayImgBtn" style="flex:1;justify-content:center;">+ Upload Logo / Sticker</button>
+              <button type="button" class="btn sm" id="clearIntroOverlayBtn" style="flex:1;justify-content:center;">Clear Sticker</button>
+            </div>
+            <div class="m4vrik-timing-sliders">
+              <div class="m4vrik-timing-row"><label for="introOverlayOpacitySlider"><span>Sticker Opacity</span><span id="introOverlayOpacityVal">100%</span></label><input type="range" id="introOverlayOpacitySlider" min="0" max="100" step="5" value="100"></div>
+              <div class="m4vrik-timing-row"><label for="introOverlayScaleSlider"><span>Sticker Scale</span><span id="introOverlayScaleVal">100%</span></label><input type="range" id="introOverlayScaleSlider" min="20" max="200" step="5" value="100"></div>
+              <div class="m4vrik-timing-row"><label for="introGradeBrightnessSlider"><span>Brightness</span><span id="introGradeBrightnessVal">100%</span></label><input type="range" id="introGradeBrightnessSlider" min="50" max="150" step="5" value="100"></div>
+              <div class="m4vrik-timing-row"><label for="introGradeContrastSlider"><span>Contrast</span><span id="introGradeContrastVal">100%</span></label><input type="range" id="introGradeContrastSlider" min="50" max="150" step="5" value="100"></div>
+              <div class="m4vrik-timing-row"><label for="introGradeSatSlider"><span>Saturation</span><span id="introGradeSatVal">100%</span></label><input type="range" id="introGradeSatSlider" min="0" max="200" step="5" value="100"></div>
+            </div>
+          </div>
+        </div>
+      </div>
       <div style="margin:12px 0; display:flex; flex-direction:column; gap:8px;">
+        <button type="button" class="back-hub-btn" id="replayM4vrikIntroBtn" style="width:100%; justify-content:center;">Play M4VRIK UI Intro</button>
+        <button type="button" class="back-hub-btn" id="openIntroBorderEditorBtn" style="width:100%; justify-content:center;">Edit Video Borders &amp; Timing</button>
         <button type="button" class="btn primary" id="enterLayoutBorderEditorBtn" style="width:100%; justify-content:center; padding:11px 16px;">Enter 4-Corner HUD Layout Editor</button>
       </div>
       <div class="brand-edit-box" style="border-top:1px solid rgba(255,255,255,0.06);">
@@ -805,7 +1015,7 @@
         </div>
       </div>
 
-      <!-- v0.2.80 BETA: 3D Gun Auto-Rotation Toggle & 2-Level Weapon Settings Trigger -->
+      <!-- v0.2.81 BETA: 3D Gun Auto-Rotation Toggle & 2-Level Weapon Settings Trigger -->
       <div class="custom-color-box" style="margin-top:12px;">
         <div class="cslider-row" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <label for="qwSubSpinToggle" style="font-family:var(--font-mono);font-size:0.78rem;font-weight:700;letter-spacing:0.06em;color:var(--accent);cursor:pointer;">3D Gun Auto-Rotation</label>
@@ -819,7 +1029,7 @@
     </div>
   </div>
 
-    <!-- v0.2.80 BETA: Level 1 Full-Screen Weapon Settings List -->
+    <!-- v0.2.81 BETA: Level 1 Full-Screen Weapon Settings List -->
     <div class="settings-subpage" id="subpageWeaponList" aria-hidden="true">
       <div class="settings-subpage-head">
         <span class="tag">WEAPON SETTINGS</span>
@@ -833,7 +1043,7 @@
       </div>
     </div>
 
-    <!-- v0.2.80 BETA: Level 2 Full-Screen Weapon Detail w/ Live Octagonal 3D Preview -->
+    <!-- v0.2.81 BETA: Level 2 Full-Screen Weapon Detail w/ Live Octagonal 3D Preview -->
     <div class="settings-subpage" id="subpageWeaponDetail" aria-hidden="true">
       <div class="settings-subpage-head">
         <span class="tag" id="qwWeaponDetailTitle">WEAPON</span>
@@ -1031,12 +1241,12 @@
     <div class="ff-lb-hint" id="ffLbHint">Tap photo for full-screen zoom (98vw &times; 94dvh)</div>
   </div>
 </div>
-  <script src="./data.js?v=0.2.80"></script>
-  <script src="./audio.js?v=0.2.80"></script>
-  <script src="./watch3d.js?v=0.2.80"></script>
-  <script src="./collabs.js?v=0.2.80"></script>
-  <script src="./qwatch-ui.js?v=0.2.80"></script>
-  <script src="./app.js?v=0.2.80"></script>
+  <script src="./data.js?v=0.2.81"></script>
+  <script src="./audio.js?v=0.2.81"></script>
+  <script src="./watch3d.js?v=0.2.81"></script>
+  <script src="./collabs.js?v=0.2.81"></script>
+  <script src="./qwatch-ui.js?v=0.2.81"></script>
+  <script src="./app.js?v=0.2.81"></script>
 
   <div id="jchHudEditorBar" role="toolbar" aria-label="Visual Layout Editor">
     <label>Curve <input type="range" id="jchCurveRadiusSlider" min="12" max="56" step="1" value="38"><span id="jchCurveRadiusVal">38px</span></label>
@@ -1048,5 +1258,28 @@
   <div class="jch-corner-bubble ne" data-corner="ne" aria-hidden="true"></div>
   <div class="jch-corner-bubble sw" data-corner="sw" aria-hidden="true"></div>
   <div class="jch-corner-bubble se" data-corner="se" aria-hidden="true"></div>
+  <div class="settings-subpage" id="subpageIntroGallery" role="dialog" aria-label="Intros Gallery">
+    <div class="settings-subpage-head">
+      <span class="tag">INTROS</span>
+      <button type="button" class="back-hub-btn" data-close-subpage="subpageIntroGallery">&larr; Back</button>
+    </div>
+    <div class="settings-subpage-body" style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn primary sm" id="addNewIntroPresetBtn" style="flex:1;justify-content:center;">+ New Intro</button>
+        <button type="button" class="btn sm" id="toggleIntroLockBtn" style="flex:1;justify-content:center;">Unlock Preset</button>
+      </div>
+      <div id="newIntroNameRow" style="display:none;gap:8px;align-items:center;">
+        <input type="text" id="newIntroPresetNameInput" placeholder="Intro preset name" style="flex:1;background:rgba(6,11,20,0.88);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 11px;">
+        <button type="button" class="btn primary sm" id="confirmNewIntroPresetBtn">Save &amp; Pick Video</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn sm" id="replacePresetVideoBtn" style="flex:1;justify-content:center;">Replace Video</button>
+        <button type="button" class="btn sm" id="renamePresetBtn" style="flex:1;justify-content:center;">Rename</button>
+        <button type="button" class="btn sm" id="deletePresetBtn" style="flex:1;justify-content:center;border-color:rgba(239,68,68,0.5);color:#fca5a5;">Delete</button>
+      </div>
+      <div id="introGalleryList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
 </body>
 </html>
